@@ -2,13 +2,16 @@ import React from "react";
 import { StyleSheet, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle, Defs, Pattern, Rect } from "react-native-svg";
-import { colors } from "@/lib/theme";
+import { useColors } from "@/lib/theme";
+
+const GLOW_STOPS = ["rgba(99,102,241,0.05)", "rgba(99,102,241,0)"] as const;
 
 export function Aurora({ intense = false }: { intense?: boolean }) {
+  const colors = useColors();
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.root]}>
       <LinearGradient
-        colors={intense ? ["#14161A", "#0A0B0E"] : ["#101216", colors.bg]}
+        colors={[colors.sceneTop, colors.bg]}
         locations={[0, 0.7]}
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
@@ -18,7 +21,7 @@ export function Aurora({ intense = false }: { intense?: boolean }) {
       <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
         <Defs>
           <Pattern id="ledger-dots" width={26} height={26} patternUnits="userSpaceOnUse">
-            <Circle cx={1} cy={1} r={0.9} fill="#FFFFFF" opacity={0.055} />
+            <Circle cx={1} cy={1} r={0.9} fill={colors.dotsFill} opacity={0.055} />
           </Pattern>
         </Defs>
         <Rect width="100%" height="100%" fill="url(#ledger-dots)" />
@@ -26,7 +29,7 @@ export function Aurora({ intense = false }: { intense?: boolean }) {
 
       <View style={[styles.glow, intense && styles.glowIntense]}>
         <LinearGradient
-          colors={["rgba(255,255,255,0.075)", "rgba(255,255,255,0.024)", "rgba(255,255,255,0)"]}
+          colors={[colors.sceneGlow, GLOW_STOPS[0], GLOW_STOPS[1]]}
           start={{ x: 0.5, y: 0 }}
           end={{ x: 0.5, y: 1 }}
           style={StyleSheet.absoluteFill}
@@ -34,7 +37,7 @@ export function Aurora({ intense = false }: { intense?: boolean }) {
       </View>
 
       <LinearGradient
-        colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.22)"]}
+        colors={["rgba(0,0,0,0)", colors.vignette]}
         locations={[0.55, 1]}
         style={StyleSheet.absoluteFill}
       />
@@ -45,7 +48,6 @@ export function Aurora({ intense = false }: { intense?: boolean }) {
 const styles = StyleSheet.create({
   root: {
     overflow: "hidden",
-    backgroundColor: colors.bg,
   },
   glow: {
     position: "absolute",

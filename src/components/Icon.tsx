@@ -1,6 +1,6 @@
 import React from "react";
 import Svg, { Circle, Path, Rect, Line } from "react-native-svg";
-import { colors } from "@/lib/theme";
+import { useColors } from "@/lib/theme";
 
 export type IconName =
   | "home"
@@ -33,6 +33,7 @@ export type IconName =
   | "plus"
   | "calendar"
   | "moon"
+  | "sun"
   | "trophy"
   | "lock"
   | "edit"
@@ -233,6 +234,20 @@ function shapes(name: IconName, color: string, sw: number) {
       );
     case "moon":
       return <Path d="M20 14.6A8.4 8.4 0 1 1 9.4 4a7 7 0 0 0 10.6 10.6Z" {...common} />;
+    case "sun":
+      return (
+        <>
+          <Circle cx="12" cy="12" r="4.1" {...common} />
+          <Line x1="12" y1="2.6" x2="12" y2="5" {...common} />
+          <Line x1="12" y1="19" x2="12" y2="21.4" {...common} />
+          <Line x1="2.6" y1="12" x2="5" y2="12" {...common} />
+          <Line x1="19" y1="12" x2="21.4" y2="12" {...common} />
+          <Line x1="5.4" y1="5.4" x2="7.1" y2="7.1" {...common} />
+          <Line x1="16.9" y1="16.9" x2="18.6" y2="18.6" {...common} />
+          <Line x1="18.6" y1="5.4" x2="16.9" y2="7.1" {...common} />
+          <Line x1="7.1" y1="16.9" x2="5.4" y2="18.6" {...common} />
+        </>
+      );
     case "trophy":
       return (
         <>
@@ -291,10 +306,11 @@ function shapes(name: IconName, color: string, sw: number) {
   }
 }
 
-export function Icon({ name, size = 22, color = colors.text, strokeWidth = 1.7 }: Props) {
+export function Icon({ name, size = 22, color, strokeWidth = 1.7 }: Props) {
+  const colors = useColors();
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      {shapes(name, color, strokeWidth)}
+      {shapes(name, color ?? colors.text, strokeWidth)}
     </Svg>
   );
 }

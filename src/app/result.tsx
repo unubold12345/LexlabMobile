@@ -10,7 +10,7 @@ import { useBank } from "@/lib/bank";
 import { useProgress } from "@/lib/progress";
 import { readLaunch, type QuizLaunch } from "@/lib/quizLaunch";
 import { clock } from "@/lib/format";
-import { colors, fonts } from "@/lib/theme";
+import { fonts, useColors, useThemedStyles, type Palette } from "@/lib/theme";
 import type { BankQuestion, QuizMode } from "@/lib/types";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
@@ -28,6 +28,8 @@ type ReviewStatus = "correct" | "wrong" | "skipped";
 type ReviewItem = { question: BankQuestion; index: number; status: ReviewStatus };
 
 export default function Result() {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const bank = useBank();
   const progress = useProgress();
@@ -245,7 +247,7 @@ export default function Result() {
                     scaleTo={0.99}
                   >
                     <View style={styles.reviewHead}>
-                      <View style={[styles.statusDot, statusStyle(item.status)]}>
+                      <View style={[styles.statusDot, statusStyle(colors, item.status)]}>
                         <Text style={styles.statusText}>
                           {item.status === "correct" ? "✓" : item.status === "wrong" ? "✗" : "○"}
                         </Text>
@@ -366,6 +368,7 @@ export default function Result() {
 }
 
 function StatCard({ value, label, color }: { value: string; label: string; color: string }) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.statCard}>
       <Text style={[styles.statValue, { color }]}>{value}</Text>
@@ -375,6 +378,7 @@ function StatCard({ value, label, color }: { value: string; label: string; color
 }
 
 function FilterChip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <PressableScale onPress={onPress} scaleTo={0.95}>
       <View style={[styles.filterChip, active && styles.filterActive]}>
@@ -384,161 +388,162 @@ function FilterChip({ label, active, onPress }: { label: string; active: boolean
   );
 }
 
-function statusStyle(status: ReviewStatus) {
+function statusStyle(colors: Palette, status: ReviewStatus) {
   if (status === "correct") return { backgroundColor: "rgba(52,211,153,0.18)", borderColor: "rgba(52,211,153,0.36)" };
   if (status === "wrong") return { backgroundColor: "rgba(251,113,133,0.16)", borderColor: "rgba(251,113,133,0.34)" };
-  return { backgroundColor: "rgba(255,255,255,0.05)", borderColor: "rgba(255,255,255,0.12)" };
+  return { backgroundColor: colors.veil(0.05), borderColor: colors.veil(0.12) };
 }
 
-const styles = StyleSheet.create({
-  summary: { marginTop: 18, padding: 20, alignItems: "center" },
-  ringWrap: { alignItems: "center", justifyContent: "center" },
-  ringPct: { fontFamily: fonts.display, fontSize: 32, color: colors.text, letterSpacing: -1 },
-  ringCount: { fontFamily: fonts.body, fontSize: 10.5, color: colors.dim, marginTop: 4 },
-  badges: { flexDirection: "row", gap: 6, marginTop: 14 },
-  badge: {
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-    backgroundColor: "rgba(255,255,255,0.04)",
-  },
-  badgePass: { borderColor: "rgba(52,211,153,0.28)", backgroundColor: "rgba(52,211,153,0.08)" },
-  badgeFail: { borderColor: "rgba(251,113,133,0.28)", backgroundColor: "rgba(251,113,133,0.08)" },
-  badgeText: { fontFamily: fonts.bodyBold, fontSize: 8.5, letterSpacing: 0.4, textTransform: "uppercase" },
-  message: { fontFamily: fonts.body, fontSize: 11, lineHeight: 17, color: colors.muted, textAlign: "center", marginTop: 12, maxWidth: 280 },
-  statsRow: { flexDirection: "row", gap: 8, marginTop: 14 },
-  statCard: {
-    flex: 1,
-    minHeight: 62,
-    borderRadius: 14,
-    padding: 10,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "rgba(255,255,255,0.035)",
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-  },
-  statValue: { fontFamily: fonts.display, fontSize: 18, letterSpacing: -0.4 },
-  statLabel: { fontFamily: fonts.body, fontSize: 8.5, color: colors.dim, marginTop: 3 },
-  xpCard: { flexDirection: "row", alignItems: "center", gap: 11, marginTop: 12, padding: 14 },
-  xpIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 13,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.055)",
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-  },
-  xpValue: { fontFamily: fonts.display, fontSize: 17, color: colors.text },
-  xpLabel: { fontFamily: fonts.body, fontSize: 9, color: colors.dim, marginTop: 2 },
-  breakdown: { padding: 14, gap: 11 },
-  breakdownRow: { gap: 5 },
-  breakdownHead: { flexDirection: "row", alignItems: "center", gap: 8 },
-  breakdownName: { flex: 1, fontFamily: fonts.body, fontSize: 10, color: colors.muted },
-  breakdownValue: { fontFamily: fonts.bodySemi, fontSize: 9.5, color: colors.dim },
-  filters: { flexDirection: "row", gap: 6, marginBottom: 10 },
-  filterChip: {
-    height: 34,
-    paddingHorizontal: 11,
-    borderRadius: 999,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-    backgroundColor: "rgba(255,255,255,0.03)",
-  },
-  filterActive: { borderColor: "rgba(255,255,255,0.22)", backgroundColor: "rgba(255,255,255,0.09)" },
-  filterText: { fontFamily: fonts.bodySemi, fontSize: 9.5, color: colors.dim },
-  filterTextActive: { color: colors.text },
-  reviewList: { gap: 9 },
-  reviewCard: { padding: 13 },
-  reviewHead: { flexDirection: "row", alignItems: "flex-start", gap: 9 },
-  statusDot: {
-    width: 26,
-    height: 26,
-    borderRadius: 9,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  statusText: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.text },
-  reviewIndex: { fontFamily: fonts.bodyBold, fontSize: 8, letterSpacing: 0.8, color: colors.dim, textTransform: "uppercase" },
-  reviewQuestion: { fontFamily: fonts.bodyMedium, fontSize: 11, lineHeight: 17, color: colors.text, marginTop: 3 },
-  reviewBody: { marginTop: 12, paddingTop: 11, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.05)", gap: 6 },
-  reviewOption: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 8,
-    padding: 9,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-    backgroundColor: "rgba(255,255,255,0.025)",
-  },
-  reviewOptionCorrect: { borderColor: "rgba(52,211,153,0.3)", backgroundColor: "rgba(52,211,153,0.08)" },
-  reviewOptionWrong: { borderColor: "rgba(251,113,133,0.3)", backgroundColor: "rgba(251,113,133,0.07)" },
-  reviewLetter: { width: 14, fontFamily: fonts.bodyBold, fontSize: 10, color: colors.dim },
-  reviewOptionText: { flex: 1, fontFamily: fonts.body, fontSize: 10, lineHeight: 15, color: colors.muted },
-  reviewExplanation: { fontFamily: fonts.body, fontSize: 10, lineHeight: 16, color: colors.muted, marginTop: 5 },
-  reviewLaw: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 7 },
-  reviewLawText: { flex: 1, fontFamily: fonts.body, fontSize: 8.5, color: colors.dim },
-  markBtn: {
-    alignSelf: "flex-start",
-    height: 32,
-    paddingHorizontal: 10,
-    borderRadius: 10,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    marginTop: 8,
-    borderWidth: 1,
-    borderColor: "rgba(251,113,133,0.24)",
-    backgroundColor: "rgba(251,113,133,0.06)",
-  },
-  markedBtn: { borderColor: "rgba(52,211,153,0.24)", backgroundColor: "rgba(52,211,153,0.06)" },
-  markText: { fontFamily: fonts.bodySemi, fontSize: 8.5, color: colors.rose },
-  showAll: {
-    height: 42,
-    borderRadius: 13,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 5,
-    marginTop: 10,
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-    backgroundColor: "rgba(255,255,255,0.035)",
-  },
-  showAllText: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: colors.muted },
-  actions: { flexDirection: "row", gap: 9, marginTop: 22 },
-  restartBtn: {
-    height: 50,
-    borderRadius: 15,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 7,
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-    backgroundColor: "rgba(255,255,255,0.04)",
-  },
-  restartText: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.text },
-  homeBtn: {
-    height: 50,
-    borderRadius: 15,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 7,
-    backgroundColor: "#4F5763",
-  },
-  homeText: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.white },
-  setupLink: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 12 },
-  setupText: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim },
-  footer: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 18, opacity: 0.7 },
-  footerText: { flex: 1, fontFamily: fonts.body, fontSize: 9, color: colors.dim },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    summary: { marginTop: 18, padding: 20, alignItems: "center" },
+    ringWrap: { alignItems: "center", justifyContent: "center" },
+    ringPct: { fontFamily: fonts.display, fontSize: 32, color: colors.text, letterSpacing: -1 },
+    ringCount: { fontFamily: fonts.body, fontSize: 10.5, color: colors.dim, marginTop: 4 },
+    badges: { flexDirection: "row", gap: 6, marginTop: 14 },
+    badge: {
+      paddingHorizontal: 9,
+      paddingVertical: 4,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+      backgroundColor: colors.veil(0.04),
+    },
+    badgePass: { borderColor: "rgba(52,211,153,0.28)", backgroundColor: "rgba(52,211,153,0.08)" },
+    badgeFail: { borderColor: "rgba(251,113,133,0.28)", backgroundColor: "rgba(251,113,133,0.08)" },
+    badgeText: { fontFamily: fonts.bodyBold, fontSize: 8.5, letterSpacing: 0.4, textTransform: "uppercase" },
+    message: { fontFamily: fonts.body, fontSize: 11, lineHeight: 17, color: colors.muted, textAlign: "center", marginTop: 12, maxWidth: 280 },
+    statsRow: { flexDirection: "row", gap: 8, marginTop: 14 },
+    statCard: {
+      flex: 1,
+      minHeight: 62,
+      borderRadius: 14,
+      padding: 10,
+      justifyContent: "center",
+      alignItems: "center",
+      backgroundColor: colors.veil(0.035),
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+    },
+    statValue: { fontFamily: fonts.display, fontSize: 18, letterSpacing: -0.4 },
+    statLabel: { fontFamily: fonts.body, fontSize: 8.5, color: colors.dim, marginTop: 3 },
+    xpCard: { flexDirection: "row", alignItems: "center", gap: 11, marginTop: 12, padding: 14 },
+    xpIcon: {
+      width: 38,
+      height: 38,
+      borderRadius: 13,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.veil(0.055),
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+    },
+    xpValue: { fontFamily: fonts.display, fontSize: 17, color: colors.text },
+    xpLabel: { fontFamily: fonts.body, fontSize: 9, color: colors.dim, marginTop: 2 },
+    breakdown: { padding: 14, gap: 11 },
+    breakdownRow: { gap: 5 },
+    breakdownHead: { flexDirection: "row", alignItems: "center", gap: 8 },
+    breakdownName: { flex: 1, fontFamily: fonts.body, fontSize: 10, color: colors.muted },
+    breakdownValue: { fontFamily: fonts.bodySemi, fontSize: 9.5, color: colors.dim },
+    filters: { flexDirection: "row", gap: 6, marginBottom: 10 },
+    filterChip: {
+      height: 34,
+      paddingHorizontal: 11,
+      borderRadius: 999,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+      backgroundColor: colors.veil(0.03),
+    },
+    filterActive: { borderColor: colors.veil(0.22), backgroundColor: colors.veil(0.09) },
+    filterText: { fontFamily: fonts.bodySemi, fontSize: 9.5, color: colors.dim },
+    filterTextActive: { color: colors.text },
+    reviewList: { gap: 9 },
+    reviewCard: { padding: 13 },
+    reviewHead: { flexDirection: "row", alignItems: "flex-start", gap: 9 },
+    statusDot: {
+      width: 26,
+      height: 26,
+      borderRadius: 9,
+      borderWidth: 1,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    statusText: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.text },
+    reviewIndex: { fontFamily: fonts.bodyBold, fontSize: 8, letterSpacing: 0.8, color: colors.dim, textTransform: "uppercase" },
+    reviewQuestion: { fontFamily: fonts.bodyMedium, fontSize: 11, lineHeight: 17, color: colors.text, marginTop: 3 },
+    reviewBody: { marginTop: 12, paddingTop: 11, borderTopWidth: 1, borderTopColor: colors.veil(0.05), gap: 6 },
+    reviewOption: {
+      flexDirection: "row",
+      alignItems: "flex-start",
+      gap: 8,
+      padding: 9,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+      backgroundColor: colors.veil(0.025),
+    },
+    reviewOptionCorrect: { borderColor: "rgba(52,211,153,0.3)", backgroundColor: "rgba(52,211,153,0.08)" },
+    reviewOptionWrong: { borderColor: "rgba(251,113,133,0.3)", backgroundColor: "rgba(251,113,133,0.07)" },
+    reviewLetter: { width: 14, fontFamily: fonts.bodyBold, fontSize: 10, color: colors.dim },
+    reviewOptionText: { flex: 1, fontFamily: fonts.body, fontSize: 10, lineHeight: 15, color: colors.muted },
+    reviewExplanation: { fontFamily: fonts.body, fontSize: 10, lineHeight: 16, color: colors.muted, marginTop: 5 },
+    reviewLaw: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 7 },
+    reviewLawText: { flex: 1, fontFamily: fonts.body, fontSize: 8.5, color: colors.dim },
+    markBtn: {
+      alignSelf: "flex-start",
+      height: 32,
+      paddingHorizontal: 10,
+      borderRadius: 10,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 5,
+      marginTop: 8,
+      borderWidth: 1,
+      borderColor: "rgba(251,113,133,0.24)",
+      backgroundColor: "rgba(251,113,133,0.06)",
+    },
+    markedBtn: { borderColor: "rgba(52,211,153,0.24)", backgroundColor: "rgba(52,211,153,0.06)" },
+    markText: { fontFamily: fonts.bodySemi, fontSize: 8.5, color: colors.rose },
+    showAll: {
+      height: 42,
+      borderRadius: 13,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 5,
+      marginTop: 10,
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+      backgroundColor: colors.veil(0.035),
+    },
+    showAllText: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: colors.muted },
+    actions: { flexDirection: "row", gap: 9, marginTop: 22 },
+    restartBtn: {
+      height: 50,
+      borderRadius: 15,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 7,
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+      backgroundColor: colors.veil(0.04),
+    },
+    restartText: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.text },
+    homeBtn: {
+      height: 50,
+      borderRadius: 15,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 7,
+      backgroundColor: colors.indigo,
+    },
+    homeText: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.white },
+    setupLink: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 12 },
+    setupText: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim },
+    footer: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 18, opacity: 0.7 },
+    footerText: { flex: 1, fontFamily: fonts.body, fontSize: 9, color: colors.dim },
+  });

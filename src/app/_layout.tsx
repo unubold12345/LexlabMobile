@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { View } from "react-native";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -11,11 +12,11 @@ import {
   Manrope_700Bold,
   Manrope_800ExtraBold,
 } from "@expo-google-fonts/manrope";
-import { AuthProvider } from "@/lib/auth";
+import { AuthProvider, useAuth } from "@/lib/auth";
 import { BankProvider } from "@/lib/bank";
 import { ProgressProvider } from "@/lib/progress";
+import { ThemeProvider, useColors } from "@/lib/theme";
 import { LoadingScreen } from "@/components/LoadingScreen";
-import { colors } from "@/lib/theme";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 SplashScreen.setOptions({ duration: 350, fade: true });
@@ -28,7 +29,6 @@ export default function RootLayout() {
     Manrope_700Bold,
     Manrope_800ExtraBold,
   });
-  const [booted, setBooted] = useState(false);
 
   useEffect(() => {
     if (fontsLoaded || fontError) SplashScreen.hide();
@@ -38,34 +38,69 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <AuthProvider>
-        <ProgressProvider>
-          <BankProvider>
-            <StatusBar style="light" />
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                animation: "fade",
-                contentStyle: { backgroundColor: colors.bg },
-              }}
-            >
-              <Stack.Screen name="(tabs)" />
-              <Stack.Screen name="quiz" options={{ animation: "slide_from_bottom" }} />
-              <Stack.Screen name="exam-setup" options={{ animation: "slide_from_right" }} />
-              <Stack.Screen name="saved" options={{ animation: "slide_from_right" }} />
-              <Stack.Screen name="mistakes" options={{ animation: "slide_from_right" }} />
-              <Stack.Screen name="custom" options={{ animation: "slide_from_right" }} />
-              <Stack.Screen name="browse" options={{ animation: "slide_from_right" }} />
-              <Stack.Screen name="drill" options={{ animation: "slide_from_right" }} />
-              <Stack.Screen name="plan" options={{ animation: "slide_from_right" }} />
-              <Stack.Screen name="upgrade" options={{ animation: "slide_from_right" }} />
-              <Stack.Screen name="result" options={{ animation: "fade" }} />
-              <Stack.Screen name="login" options={{ animation: "slide_from_bottom" }} />
-            </Stack>
-            {!booted ? <LoadingScreen onFinish={() => setBooted(true)} /> : null}
-          </BankProvider>
-        </ProgressProvider>
-      </AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <ProgressProvider>
+            <BankProvider>
+              <ThemedApp />
+            </BankProvider>
+          </ProgressProvider>
+        </AuthProvider>
+      </ThemeProvider>
     </SafeAreaProvider>
+  );
+}
+
+function ThemedApp() {
+  const colors = useColors();
+  const [booted, setBooted] = useState(false);
+
+  return (
+    <>
+      <StatusBar style={colors.statusBarStyle} />
+      <AppStack />
+      <BootOverlay booted={booted} onFinish={() => setBooted(true)} />
+    </>
+  );
+}
+
+function BootOverlay({ booted, onFinish }: { booted: boolean; onFinish: () => void }) {
+  const auth = useAuth();
+  if (booted) return null;
+  return <LoadingScreen ready={auth.hydrated} onFinish={onFinish} />;
+}
+
+function AppStack() {
+  const auth = useAuth();
+  const colors = useColors();
+  if (!auth.hydrated) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
+  const signedIn = !!auth.user;
+
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        animation: "fade",
+        contentStyle: { backgroundColor: colors.bg },
+      }}
+    >
+      <Stack.Protected guard={signedIn} redirectTo="/login">
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="quiz" options={{ animation: "slide_from_bottom" }} />
+        <Stack.Screen name="exam-setup" options={{ animation: "slide_from_right" }} />
+        <Stack.Screen name="saved" options={{ animation: "slide_from_right" }} />
+        <Stack.Screen name="mistakes" options={{ animation: "slide_from_right" }} />
+        <Stack.Screen name="custom" options={{ animation: "slide_from_right" }} />
+        <Stack.Screen name="browse" options={{ animation: "slide_from_right" }} />
+        <Stack.Screen name="drill" options={{ animation: "slide_from_right" }} />
+        <Stack.Screen name="plan" options={{ animation: "slide_from_right" }} />
+        <Stack.Screen name="upgrade" options={{ animation: "slide_from_right" }} />
+        <Stack.Screen name="result" options={{ animation: "fade" }} />
+      </Stack.Protected>
+
+      <Stack.Protected guard={!signedIn} redirectTo="/">
+        <Stack.Screen name="login" options={{ animation: "fade" }} />
+      </Stack.Protected>
+    </Stack>
   );
 }

@@ -10,7 +10,7 @@ import Animated, {
   FadeIn,
 } from "react-native-reanimated";
 import { LinearGradient } from "expo-linear-gradient";
-import { colors, fonts, radii } from "@/lib/theme";
+import { fonts, radii, useColors, useThemedStyles, type Palette } from "@/lib/theme";
 import { tap } from "@/lib/haptics";
 import { Icon, IconName } from "@/components/Icon";
 
@@ -67,6 +67,7 @@ export function GlassCard({
   style?: StyleProp<ViewStyle>;
   padded?: boolean;
 }) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={[styles.glass, padded && { padding: 18 }, style]}>
       <View pointerEvents="none" style={styles.sheen} />
@@ -102,6 +103,8 @@ export function SectionHeader({
   action?: string;
   onAction?: () => void;
 }) {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.sectionRow}>
       <View style={{ flex: 1 }}>
@@ -131,6 +134,8 @@ export function Chip({
   onPress?: () => void;
   icon?: IconName;
 }) {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   return (
     <PressableScale onPress={onPress} scaleTo={0.95}>
       {active ? (
@@ -151,9 +156,9 @@ export function Chip({
 export function ProgressBar({
   progress,
   height = 6,
-  from = "#7C8490",
-  to = "#D8DBDF",
-  track = "rgba(255,255,255,0.08)",
+  from,
+  to,
+  track,
 }: {
   progress: number;
   height?: number;
@@ -161,6 +166,11 @@ export function ProgressBar({
   to?: string;
   track?: string;
 }) {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
+  const fillFrom = from ?? colors.gradAccent[0];
+  const fillTo = to ?? colors.gradAccent[1];
+  const trackColor = track ?? colors.veil(0.08);
   const p = useSharedValue(0);
   useEffect(() => {
     p.value = withTiming(Math.max(0, Math.min(1, progress)), {
@@ -171,10 +181,10 @@ export function ProgressBar({
   const fill = useAnimatedStyle(() => ({ width: `${p.value * 100}%` }));
   return (
     <View style={[styles.track, { height, borderRadius: height }]}>
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: track, borderRadius: height }]} />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: trackColor, borderRadius: height }]} />
       <Animated.View style={[{ height, borderRadius: height, overflow: "hidden" }, fill]}>
         <LinearGradient
-          colors={[from, to]}
+          colors={[fillFrom, fillTo]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
           style={StyleSheet.absoluteFill}
@@ -230,7 +240,7 @@ export function StatTile({
   icon,
   value,
   label,
-  tint = colors.lilac,
+  tint,
   delay = 0,
 }: {
   icon: IconName;
@@ -239,11 +249,14 @@ export function StatTile({
   tint?: string;
   delay?: number;
 }) {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
+  const tone = tint ?? colors.lilac;
   return (
     <Reveal delay={delay} style={{ flex: 1 }}>
       <GlassCard style={styles.statCard}>
-        <View style={[styles.statIcon, { backgroundColor: `${tint}18`, borderColor: `${tint}30` }]}>
-          <Icon name={icon} size={15} color={tint} strokeWidth={1.9} />
+        <View style={[styles.statIcon, { backgroundColor: `${tone}18`, borderColor: `${tone}30` }]}>
+          <Icon name={icon} size={15} color={tone} strokeWidth={1.9} />
         </View>
         <Text style={styles.statValue}>{value}</Text>
         <Text style={styles.statLabel}>{label}</Text>
@@ -252,15 +265,19 @@ export function StatTile({
   );
 }
 
-export function Tag({ text, tint = colors.lilac }: { text: string; tint?: string }) {
+export function Tag({ text, tint }: { text: string; tint?: string }) {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
+  const tone = tint ?? colors.lilac;
   return (
-    <View style={[styles.tag, { backgroundColor: `${tint}16`, borderColor: `${tint}2e` }]}>
-      <Text style={[styles.tagText, { color: tint }]}>{text}</Text>
+    <View style={[styles.tag, { backgroundColor: `${tone}16`, borderColor: `${tone}2e` }]}>
+      <Text style={[styles.tagText, { color: tone }]}>{text}</Text>
     </View>
   );
 }
 
 export function ScreenTitle({ title, subtitle }: { title: string; subtitle?: string }) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <Reveal>
       <Text style={styles.screenKicker}>LEXLAB</Text>
@@ -271,6 +288,8 @@ export function ScreenTitle({ title, subtitle }: { title: string; subtitle?: str
 }
 
 export function EmptyNote({ text }: { text: string }) {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   return (
     <Animated.View entering={FadeIn.duration(400)}>
       <GlassCard style={styles.empty}>
@@ -281,90 +300,91 @@ export function EmptyNote({ text }: { text: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  glass: {
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.lg,
-    overflow: "hidden",
-  },
-  sheen: {
-    position: "absolute",
-    top: 0,
-    left: 18,
-    right: 18,
-    height: 1,
-    backgroundColor: "rgba(255,255,255,0.10)",
-  },
-  sectionRow: {
-    flexDirection: "row",
-    alignItems: "flex-end",
-    justifyContent: "space-between",
-    marginTop: 30,
-    marginBottom: 14,
-  },
-  sectionTitle: {
-    fontFamily: fonts.display,
-    fontSize: 19,
-    color: colors.text,
-    letterSpacing: -0.3,
-  },
-  sectionCaption: {
-    fontFamily: fonts.body,
-    fontSize: 12.5,
-    color: colors.dim,
-    marginTop: 3,
-  },
-  sectionAction: { flexDirection: "row", alignItems: "center", gap: 4, paddingBottom: 2 },
-  sectionActionText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.lilac },
-  chip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: radii.pill,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-  },
-  chipActive: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: radii.pill,
-    backgroundColor: "rgba(255,255,255,0.10)",
-    borderColor: "rgba(255,255,255,0.16)",
-  },
-  chipText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.muted },
-  chipTextActive: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.white },
-  track: { width: "100%", overflow: "hidden" },
-  statCard: { padding: 12, paddingBottom: 13, gap: 7 },
-  statIcon: {
-    width: 26,
-    height: 26,
-    borderRadius: 9,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  statValue: { fontFamily: fonts.display, fontSize: 21, color: colors.text, letterSpacing: -0.4 },
-  statLabel: { fontFamily: fonts.body, fontSize: 10.5, color: colors.dim },
-  tag: { alignSelf: "flex-start", borderRadius: radii.pill, borderWidth: 1, paddingHorizontal: 9, paddingVertical: 4 },
-  tagText: { fontFamily: fonts.bodyBold, fontSize: 10, letterSpacing: 0.5, textTransform: "uppercase" },
-  screenKicker: {
-    fontFamily: fonts.bodyBold,
-    fontSize: 10,
-    letterSpacing: 2.6,
-    color: colors.lilac,
-    opacity: 0.8,
-    marginBottom: 8,
-  },
-  screenTitle: { fontFamily: fonts.display, fontSize: 30, color: colors.text, letterSpacing: -0.8 },
-  screenSubtitle: { fontFamily: fonts.body, fontSize: 13.5, color: colors.muted, marginTop: 6, lineHeight: 20 },
-  empty: { padding: 18, flexDirection: "row", alignItems: "center", gap: 10 },
-  emptyText: { fontFamily: fonts.body, fontSize: 13, color: colors.muted, flex: 1 },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    glass: {
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: radii.lg,
+      overflow: "hidden",
+    },
+    sheen: {
+      position: "absolute",
+      top: 0,
+      left: 18,
+      right: 18,
+      height: 1,
+      backgroundColor: colors.veil(0.1),
+    },
+    sectionRow: {
+      flexDirection: "row",
+      alignItems: "flex-end",
+      justifyContent: "space-between",
+      marginTop: 30,
+      marginBottom: 14,
+    },
+    sectionTitle: {
+      fontFamily: fonts.display,
+      fontSize: 19,
+      color: colors.text,
+      letterSpacing: -0.3,
+    },
+    sectionCaption: {
+      fontFamily: fonts.body,
+      fontSize: 12.5,
+      color: colors.dim,
+      marginTop: 3,
+    },
+    sectionAction: { flexDirection: "row", alignItems: "center", gap: 4, paddingBottom: 2 },
+    sectionActionText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.lilac },
+    chip: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      paddingHorizontal: 14,
+      paddingVertical: 9,
+      borderRadius: radii.pill,
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+    },
+    chipActive: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      paddingHorizontal: 14,
+      paddingVertical: 9,
+      borderRadius: radii.pill,
+      backgroundColor: colors.veil(0.1),
+      borderColor: colors.veil(0.16),
+    },
+    chipText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.muted },
+    chipTextActive: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text },
+    track: { width: "100%", overflow: "hidden" },
+    statCard: { padding: 12, paddingBottom: 13, gap: 7 },
+    statIcon: {
+      width: 26,
+      height: 26,
+      borderRadius: 9,
+      borderWidth: 1,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    statValue: { fontFamily: fonts.display, fontSize: 21, color: colors.text, letterSpacing: -0.4 },
+    statLabel: { fontFamily: fonts.body, fontSize: 10.5, color: colors.dim },
+    tag: { alignSelf: "flex-start", borderRadius: radii.pill, borderWidth: 1, paddingHorizontal: 9, paddingVertical: 4 },
+    tagText: { fontFamily: fonts.bodyBold, fontSize: 10, letterSpacing: 0.5, textTransform: "uppercase" },
+    screenKicker: {
+      fontFamily: fonts.bodyBold,
+      fontSize: 10,
+      letterSpacing: 2.6,
+      color: colors.lilac,
+      opacity: 0.8,
+      marginBottom: 8,
+    },
+    screenTitle: { fontFamily: fonts.display, fontSize: 30, color: colors.text, letterSpacing: -0.8 },
+    screenSubtitle: { fontFamily: fonts.body, fontSize: 13.5, color: colors.muted, marginTop: 6, lineHeight: 20 },
+    empty: { padding: 18, flexDirection: "row", alignItems: "center", gap: 10 },
+    emptyText: { fontFamily: fonts.body, fontSize: 13, color: colors.muted, flex: 1 },
+  });

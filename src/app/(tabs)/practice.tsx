@@ -8,7 +8,7 @@ import { PressableScale, Reveal } from "@/components/ui";
 import { useBank } from "@/lib/bank";
 import { useProgress } from "@/lib/progress";
 import { useResponsive } from "@/lib/responsive";
-import { colors, fonts } from "@/lib/theme";
+import { fonts, useColors, useThemedStyles, type Palette } from "@/lib/theme";
 
 type Mode = {
   key: string;
@@ -50,6 +50,8 @@ const MODES: Mode[] = [
 ];
 
 export default function Practice() {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const bank = useBank();
@@ -139,67 +141,68 @@ export default function Practice() {
   );
 }
 
-const styles = StyleSheet.create({
-  content: { flex: 1 },
-  metaRow: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 18 },
-  metaItem: { gap: 2 },
-  metaValue: { fontFamily: fonts.display, fontSize: 16, color: colors.text },
-  metaLabel: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim },
-  metaDivider: { width: 1, height: 24, backgroundColor: colors.borderSoft },
-  sync: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    borderRadius: 999,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-  },
-  syncDot: { width: 5, height: 5, borderRadius: 3 },
-  syncText: { fontFamily: fonts.bodySemi, fontSize: 10, color: colors.muted },
-  grid: { flex: 1, gap: 10, marginTop: 18 },
-  gridTablet: { flexDirection: "row", flexWrap: "wrap" },
-  cell: { flexGrow: 1, flexBasis: 0, minHeight: 88 },
-  cellTablet: { flexGrow: 0, flexShrink: 0, flexBasis: "auto", height: "48%", minHeight: 176 },
-  tile: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-    paddingHorizontal: 16,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.075)",
-    backgroundColor: "rgba(255,255,255,0.042)",
-    overflow: "hidden",
-  },
-  tileTablet: { paddingHorizontal: 22 },
-  iconWrap: {
-    width: 50,
-    height: 50,
-    borderRadius: 17,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.055)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.09)",
-  },
-  iconWrapTablet: { width: 58, height: 58, borderRadius: 19 },
-  copy: { flex: 1, minWidth: 0 },
-  title: { fontFamily: fonts.display, fontSize: 19, color: colors.text, letterSpacing: -0.4 },
-  titleTablet: { fontSize: 22 },
-  desc: { fontFamily: fonts.body, fontSize: 10, lineHeight: 15, color: colors.dim, marginTop: 4 },
-  descTablet: { fontSize: 11.5, lineHeight: 17, marginTop: 6 },
-  arrow: {
-    width: 32,
-    height: 32,
-    borderRadius: 11,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.035)",
-  },
-  tip: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 14, opacity: 0.75 },
-  tipText: { flex: 1, fontFamily: fonts.body, fontSize: 10, lineHeight: 15, color: colors.dim },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    content: { flex: 1 },
+    metaRow: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 18 },
+    metaItem: { gap: 2 },
+    metaValue: { fontFamily: fonts.display, fontSize: 16, color: colors.text },
+    metaLabel: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim },
+    metaDivider: { width: 1, height: 24, backgroundColor: colors.borderSoft },
+    sync: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      paddingHorizontal: 10,
+      paddingVertical: 7,
+      borderRadius: 999,
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+    },
+    syncDot: { width: 5, height: 5, borderRadius: 3 },
+    syncText: { fontFamily: fonts.bodySemi, fontSize: 10, color: colors.muted },
+    grid: { flex: 1, gap: 10, marginTop: 18 },
+    gridTablet: { flexDirection: "row", flexWrap: "wrap" },
+    cell: { flexGrow: 1, flexBasis: 0, minHeight: 88 },
+    cellTablet: { flexGrow: 0, flexShrink: 0, flexBasis: "auto", height: "48%", minHeight: 176 },
+    tile: {
+      flex: 1,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 14,
+      paddingHorizontal: 16,
+      borderRadius: 22,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.card,
+      overflow: "hidden",
+    },
+    tileTablet: { paddingHorizontal: 22 },
+    iconWrap: {
+      width: 50,
+      height: 50,
+      borderRadius: 17,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.veil(0.055),
+      borderWidth: 1,
+      borderColor: colors.veil(0.09),
+    },
+    iconWrapTablet: { width: 58, height: 58, borderRadius: 19 },
+    copy: { flex: 1, minWidth: 0 },
+    title: { fontFamily: fonts.display, fontSize: 19, color: colors.text, letterSpacing: -0.4 },
+    titleTablet: { fontSize: 22 },
+    desc: { fontFamily: fonts.body, fontSize: 10, lineHeight: 15, color: colors.dim, marginTop: 4 },
+    descTablet: { fontSize: 11.5, lineHeight: 17, marginTop: 6 },
+    arrow: {
+      width: 32,
+      height: 32,
+      borderRadius: 11,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.veil(0.035),
+    },
+    tip: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 14, opacity: 0.75 },
+    tipText: { flex: 1, fontFamily: fonts.body, fontSize: 10, lineHeight: 15, color: colors.dim },
+  });

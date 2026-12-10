@@ -10,11 +10,13 @@ import { useAuth } from "@/lib/auth";
 import { useBank } from "@/lib/bank";
 import { useProgress } from "@/lib/progress";
 import { createLaunch } from "@/lib/quizLaunch";
-import { colors, fonts } from "@/lib/theme";
+import { fonts, useColors, useThemedStyles, type Palette } from "@/lib/theme";
 
 type MistakeRow = { questionId: string; wrongCount: number; manual: boolean };
 
 export default function Mistakes() {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const auth = useAuth();
   const bank = useBank();
@@ -82,9 +84,9 @@ export default function Mistakes() {
       {rows.length > 0 ? (
         <>
           <Reveal delay={60}>
-            <LinearGradient colors={["#1B1E23", "#111317"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+            <LinearGradient colors={colors.gradBrand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
               <View style={styles.heroIcon}>
-                <Icon name="trending" size={18} color={colors.lilac} />
+                <Icon name="trending" size={18} color={colors.white} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.heroTitle}>{rows.length} асуулт</Text>
@@ -101,9 +103,9 @@ export default function Mistakes() {
           <Reveal delay={90}>
             <PressableScale onPress={startExam} scaleTo={0.98}>
               <View style={styles.startBtn}>
-                <Icon name="play" size={15} color={colors.white} strokeWidth={2.4} />
+                <Icon name="play" size={15} color={colors.text} strokeWidth={2.4} />
                 <Text style={styles.startText}>Эдгээрээр шалгалт өгөх</Text>
-                <Icon name="arrowRight" size={15} color={colors.white} />
+                <Icon name="arrowRight" size={15} color={colors.text} />
               </View>
             </PressableScale>
           </Reveal>
@@ -186,118 +188,119 @@ export default function Mistakes() {
   );
 }
 
-const styles = StyleSheet.create({
-  hero: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    marginTop: 18,
-    padding: 15,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    overflow: "hidden",
-  },
-  heroIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.08)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.12)",
-  },
-  heroTitle: { fontFamily: fonts.display, fontSize: 17, color: colors.white },
-  heroText: { fontFamily: fonts.body, fontSize: 9.5, lineHeight: 14, color: "rgba(255,255,255,0.55)", marginTop: 3 },
-  heroBtn: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.12)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.16)",
-  },
-  startBtn: {
-    height: 50,
-    borderRadius: 15,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    marginTop: 12,
-    backgroundColor: "rgba(255,255,255,0.07)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.12)",
-  },
-  startText: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.text },
-  list: { gap: 10, marginTop: 16 },
-  card: { padding: 14 },
-  cardHead: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
-  cardIndex: {
-    width: 28,
-    height: 28,
-    borderRadius: 9,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(251,113,133,0.10)",
-    borderWidth: 1,
-    borderColor: "rgba(251,113,133,0.20)",
-  },
-  cardIndexText: { fontFamily: fonts.bodyBold, fontSize: 10, color: colors.rose },
-  question: { fontFamily: fonts.bodyMedium, fontSize: 11.5, lineHeight: 17, color: colors.text },
-  category: { fontFamily: fonts.body, fontSize: 9, color: colors.dim, marginTop: 5 },
-  cardFooter: { flexDirection: "row", justifyContent: "flex-end", marginTop: 10 },
-  deleteBtn: {
-    height: 32,
-    paddingHorizontal: 10,
-    borderRadius: 10,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    borderWidth: 1,
-    borderColor: "rgba(251,113,133,0.22)",
-    backgroundColor: "rgba(251,113,133,0.06)",
-  },
-  deleteText: { fontFamily: fonts.bodySemi, fontSize: 9, color: colors.rose },
-  pager: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 14, marginTop: 16 },
-  pageBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-    backgroundColor: "rgba(255,255,255,0.035)",
-  },
-  pageText: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: colors.muted },
-  empty: { marginTop: 24, padding: 24, alignItems: "center" },
-  emptyIcon: {
-    width: 54,
-    height: 54,
-    borderRadius: 18,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.045)",
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-  },
-  emptyTitle: { fontFamily: fonts.display, fontSize: 16, color: colors.text, marginTop: 14 },
-  emptyText: { fontFamily: fonts.body, fontSize: 10.5, lineHeight: 16, color: colors.dim, marginTop: 6, textAlign: "center" },
-  emptyBtn: {
-    height: 44,
-    paddingHorizontal: 18,
-    borderRadius: 14,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 7,
-    marginTop: 18,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.14)",
-    backgroundColor: "rgba(255,255,255,0.06)",
-  },
-  emptyBtnText: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.text },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    hero: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      marginTop: 18,
+      padding: 15,
+      borderRadius: 20,
+      borderWidth: 1,
+      borderColor: colors.onBrand(0.1),
+      overflow: "hidden",
+    },
+    heroIcon: {
+      width: 44,
+      height: 44,
+      borderRadius: 14,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.onBrand(0.08),
+      borderWidth: 1,
+      borderColor: colors.onBrand(0.12),
+    },
+    heroTitle: { fontFamily: fonts.display, fontSize: 17, color: colors.white },
+    heroText: { fontFamily: fonts.body, fontSize: 9.5, lineHeight: 14, color: colors.onBrand(0.55), marginTop: 3 },
+    heroBtn: {
+      width: 42,
+      height: 42,
+      borderRadius: 14,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.onBrand(0.12),
+      borderWidth: 1,
+      borderColor: colors.onBrand(0.16),
+    },
+    startBtn: {
+      height: 50,
+      borderRadius: 15,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 8,
+      marginTop: 12,
+      backgroundColor: colors.veil(0.07),
+      borderWidth: 1,
+      borderColor: colors.veil(0.12),
+    },
+    startText: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.text },
+    list: { gap: 10, marginTop: 16 },
+    card: { padding: 14 },
+    cardHead: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
+    cardIndex: {
+      width: 28,
+      height: 28,
+      borderRadius: 9,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: "rgba(251,113,133,0.10)",
+      borderWidth: 1,
+      borderColor: "rgba(251,113,133,0.20)",
+    },
+    cardIndexText: { fontFamily: fonts.bodyBold, fontSize: 10, color: colors.rose },
+    question: { fontFamily: fonts.bodyMedium, fontSize: 11.5, lineHeight: 17, color: colors.text },
+    category: { fontFamily: fonts.body, fontSize: 9, color: colors.dim, marginTop: 5 },
+    cardFooter: { flexDirection: "row", justifyContent: "flex-end", marginTop: 10 },
+    deleteBtn: {
+      height: 32,
+      paddingHorizontal: 10,
+      borderRadius: 10,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 5,
+      borderWidth: 1,
+      borderColor: "rgba(251,113,133,0.22)",
+      backgroundColor: "rgba(251,113,133,0.06)",
+    },
+    deleteText: { fontFamily: fonts.bodySemi, fontSize: 9, color: colors.rose },
+    pager: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 14, marginTop: 16 },
+    pageBtn: {
+      width: 38,
+      height: 38,
+      borderRadius: 12,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+      backgroundColor: colors.veil(0.035),
+    },
+    pageText: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: colors.muted },
+    empty: { marginTop: 24, padding: 24, alignItems: "center" },
+    emptyIcon: {
+      width: 54,
+      height: 54,
+      borderRadius: 18,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.veil(0.045),
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+    },
+    emptyTitle: { fontFamily: fonts.display, fontSize: 16, color: colors.text, marginTop: 14 },
+    emptyText: { fontFamily: fonts.body, fontSize: 10.5, lineHeight: 16, color: colors.dim, marginTop: 6, textAlign: "center" },
+    emptyBtn: {
+      height: 44,
+      paddingHorizontal: 18,
+      borderRadius: 14,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 7,
+      marginTop: 18,
+      borderWidth: 1,
+      borderColor: colors.veil(0.14),
+      backgroundColor: colors.veil(0.06),
+    },
+    emptyBtnText: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.text },
+  });

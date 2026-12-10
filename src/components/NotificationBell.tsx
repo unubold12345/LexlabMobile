@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/Icon";
 import { PressableScale } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
-import { colors, fonts, radii } from "@/lib/theme";
+import { fonts, radii, useColors, useThemedStyles, type Palette } from "@/lib/theme";
 
 type Announcement = {
   id: string;
@@ -21,6 +21,8 @@ function when(iso: string): string {
 }
 
 export function NotificationBell() {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const auth = useAuth();
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
@@ -145,98 +147,99 @@ export function NotificationBell() {
   );
 }
 
-const styles = StyleSheet.create({
-  bell: {
-    width: 34,
-    height: 34,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
-  },
-  dot: {
-    position: "absolute",
-    top: 8,
-    right: 8,
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: colors.rose,
-    borderWidth: 1.5,
-    borderColor: colors.bg,
-  },
-  overlay: { flex: 1, justifyContent: "flex-end" },
-  backdrop: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: "rgba(3,3,8,0.72)",
-  },
-  panel: {
-    maxHeight: "78%",
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    borderWidth: 1,
-    borderBottomWidth: 0,
-    borderColor: "rgba(255,255,255,0.1)",
-    backgroundColor: "#0C0C13",
-    paddingHorizontal: 20,
-    paddingTop: 20,
-  },
-  head: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 8.5, letterSpacing: 1.8, color: colors.lilac },
-  titleRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 },
-  title: { fontFamily: fonts.display, fontSize: 22, color: colors.text },
-  unreadPill: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: radii.pill,
-    backgroundColor: "rgba(251,113,133,0.14)",
-    borderWidth: 1,
-    borderColor: "rgba(251,113,133,0.24)",
-  },
-  unreadText: { fontFamily: fonts.bodyBold, fontSize: 9, color: colors.rose },
-  close: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-  },
-  markAll: {
-    marginTop: 16,
-    alignSelf: "flex-start",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: radii.pill,
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-  },
-  markAllText: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: colors.lilac },
-  list: { paddingTop: 14, gap: 9, paddingBottom: 8 },
-  empty: { alignItems: "center", gap: 9, paddingVertical: 42 },
-  emptyText: { fontFamily: fonts.body, fontSize: 12, color: colors.dim },
-  item: {
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-    backgroundColor: "rgba(255,255,255,0.028)",
-    padding: 14,
-  },
-  itemUnread: { backgroundColor: "rgba(255,255,255,0.055)", borderColor: "rgba(255,255,255,0.1)" },
-  itemHead: { flexDirection: "row", alignItems: "center", gap: 7 },
-  itemDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.lilac },
-  itemDate: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim },
-  itemBody: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 19, color: colors.text, marginTop: 7 },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    bell: {
+      width: 34,
+      height: 34,
+      borderRadius: 12,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.veil(0.05),
+      borderWidth: 1,
+      borderColor: colors.veil(0.1),
+    },
+    dot: {
+      position: "absolute",
+      top: 8,
+      right: 8,
+      width: 7,
+      height: 7,
+      borderRadius: 4,
+      backgroundColor: colors.rose,
+      borderWidth: 1.5,
+      borderColor: colors.bg,
+    },
+    overlay: { flex: 1, justifyContent: "flex-end" },
+    backdrop: {
+      position: "absolute",
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      backgroundColor: colors.scrim,
+    },
+    panel: {
+      maxHeight: "78%",
+      borderTopLeftRadius: 28,
+      borderTopRightRadius: 28,
+      borderWidth: 1,
+      borderBottomWidth: 0,
+      borderColor: colors.veil(0.1),
+      backgroundColor: colors.sheet,
+      paddingHorizontal: 20,
+      paddingTop: 20,
+    },
+    head: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
+    eyebrow: { fontFamily: fonts.bodyBold, fontSize: 8.5, letterSpacing: 1.8, color: colors.lilac },
+    titleRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 },
+    title: { fontFamily: fonts.display, fontSize: 22, color: colors.text },
+    unreadPill: {
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: radii.pill,
+      backgroundColor: "rgba(251,113,133,0.14)",
+      borderWidth: 1,
+      borderColor: "rgba(251,113,133,0.24)",
+    },
+    unreadText: { fontFamily: fonts.bodyBold, fontSize: 9, color: colors.rose },
+    close: {
+      width: 36,
+      height: 36,
+      borderRadius: 12,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+    },
+    markAll: {
+      marginTop: 16,
+      alignSelf: "flex-start",
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+      borderRadius: radii.pill,
+      backgroundColor: colors.veil(0.05),
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+    },
+    markAllText: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: colors.lilac },
+    list: { paddingTop: 14, gap: 9, paddingBottom: 8 },
+    empty: { alignItems: "center", gap: 9, paddingVertical: 42 },
+    emptyText: { fontFamily: fonts.body, fontSize: 12, color: colors.dim },
+    item: {
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+      backgroundColor: colors.veil(0.028),
+      padding: 14,
+    },
+    itemUnread: { backgroundColor: colors.veil(0.055), borderColor: colors.veil(0.1) },
+    itemHead: { flexDirection: "row", alignItems: "center", gap: 7 },
+    itemDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.lilac },
+    itemDate: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim },
+    itemBody: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 19, color: colors.text, marginTop: 7 },
+  });

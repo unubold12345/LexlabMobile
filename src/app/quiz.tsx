@@ -15,7 +15,7 @@ import { useResponsive } from "@/lib/responsive";
 import { useSavedExams, getSavedExamLocal, type SavedExam } from "@/lib/savedExams";
 import { buildOptionOrder, createLaunch, readLaunch, shuffle, updateLaunch, type QuizLaunch } from "@/lib/quizLaunch";
 import { clock } from "@/lib/format";
-import { colors, fonts } from "@/lib/theme";
+import { fonts, useColors, useThemedStyles, type Palette } from "@/lib/theme";
 import type { AnswerRow, BankQuestion, QuizMode } from "@/lib/types";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
@@ -52,6 +52,8 @@ type Boot = {
 };
 
 export default function Quiz() {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { gutter, maxContentWidth, isTablet } = useResponsive();
@@ -552,7 +554,7 @@ export default function Quiz() {
           </View>
 
           {boot.mode === "practice" && isChecked ? (
-            <View style={[styles.feedback, { borderColor: selected === current.answer ? "rgba(52,211,153,0.22)" : "rgba(251,113,133,0.22)" }]}>
+            <View style={[styles.feedback, { borderColor: selected === current.answer ? `${colors.emerald}38` : `${colors.rose}38` }]}>
               <View style={styles.feedbackHead}>
                 <Icon
                   name={selected === current.answer ? "check" : "close"}
@@ -597,7 +599,7 @@ export default function Quiz() {
       </View>
 
       <LinearGradient
-        colors={["rgba(8,9,11,0)", colors.bg]}
+        colors={[`${colors.bg}00`, colors.bg]}
         start={{ x: 0, y: 0 }}
         end={{ x: 0, y: 1 }}
         style={styles.bottomFade}
@@ -619,7 +621,7 @@ export default function Quiz() {
             style={{ flex: 1 }}
           >
             <LinearGradient
-              colors={["#4F5763", "#30353D"]}
+              colors={colors.gradAction}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={[
@@ -653,7 +655,7 @@ export default function Quiz() {
             <Text style={styles.pauseTime}>{boot.minutes > 0 ? clock(timeLeft) : clock(elapsed)}</Text>
             <Text style={styles.pauseHint}>Хугацаа зогссон. Үргэлжлүүлэхэд бэлэн болсон үедээ дарна уу.</Text>
             <PressableScale onPress={() => setPaused(false)} scaleTo={0.98}>
-              <LinearGradient colors={["#4F5763", "#30353D"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.pauseBtn}>
+              <LinearGradient colors={colors.gradAction} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.pauseBtn}>
                 <Icon name="play" size={15} color={colors.white} strokeWidth={2.4} />
                 <Text style={styles.pauseBtnText}>Үргэлжлүүлэх</Text>
               </LinearGradient>
@@ -686,7 +688,7 @@ export default function Quiz() {
               </View>
             </PressableScale>
             <PressableScale onPress={() => void saveDraft()} scaleTo={0.98}>
-              <LinearGradient colors={["#4F5763", "#30353D"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.exitPrimary}>
+              <LinearGradient colors={colors.gradAction} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.exitPrimary}>
                 <Icon name="bookmark" size={14} color={colors.white} />
                 <Text style={styles.exitPrimaryText}>Хадгалах</Text>
               </LinearGradient>
@@ -703,228 +705,229 @@ export default function Quiz() {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg },
-  column: { flex: 1, width: "100%", alignSelf: "center" },
-  readingColumn: { width: "100%", alignSelf: "center" },
-  center: { flex: 1, backgroundColor: colors.bg, alignItems: "center", justifyContent: "center", padding: 30 },
-  loadingText: { fontFamily: fonts.body, fontSize: 12, color: colors.dim },
-  emptyIcon: {
-    width: 60,
-    height: 60,
-    borderRadius: 20,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.045)",
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-  },
-  emptyTitle: { fontFamily: fonts.display, fontSize: 18, color: colors.text, marginTop: 16 },
-  emptyText: { fontFamily: fonts.body, fontSize: 11, lineHeight: 17, color: colors.dim, marginTop: 7, textAlign: "center" },
-  emptyBtn: {
-    height: 44,
-    paddingHorizontal: 20,
-    borderRadius: 14,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 18,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.14)",
-    backgroundColor: "rgba(255,255,255,0.06)",
-  },
-  emptyBtnText: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.text },
-  top: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 20, paddingBottom: 10 },
-  topBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 13,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-  },
-  counterWrap: { flex: 1, minWidth: 0 },
-  counter: { fontFamily: fonts.display, fontSize: 15, color: colors.text },
-  counterMuted: { fontFamily: fonts.body, fontSize: 11, color: colors.dim },
-  counterTag: { fontFamily: fonts.body, fontSize: 9, color: colors.dim, marginTop: 2 },
-  timerPill: {
-    height: 34,
-    paddingHorizontal: 10,
-    borderRadius: 11,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-    backgroundColor: colors.card,
-  },
-  timerDanger: { borderColor: "rgba(251,113,133,0.28)", backgroundColor: "rgba(251,113,133,0.08)" },
-  timerText: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: colors.muted, fontVariant: ["tabular-nums"] },
-  controlRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 20, marginTop: 2 },
-  smallBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 11,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-    backgroundColor: colors.card,
-  },
-  pauseIcon: { flexDirection: "row", gap: 3 },
-  pauseBar: { width: 3, height: 12, borderRadius: 2, backgroundColor: colors.muted },
-  scroll: { paddingHorizontal: 20, paddingTop: 20 },
-  metaRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  category: { flexShrink: 1, fontFamily: fonts.body, fontSize: 9.5, color: colors.dim, maxWidth: "46%" },
-  bookmark: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-    backgroundColor: colors.card,
-  },
-  bookmarkActive: { borderColor: "rgba(205,210,218,0.32)", backgroundColor: "rgba(255,255,255,0.09)" },
-  question: {
-    fontFamily: fonts.displayMedium,
-    fontSize: 19,
-    lineHeight: 28,
-    color: colors.text,
-    marginTop: 18,
-    marginBottom: 20,
-    letterSpacing: -0.2,
-  },
-  questionTablet: { fontSize: 21, lineHeight: 31 },
-  options: { gap: 10 },
-  feedback: { marginTop: 16, padding: 14, borderRadius: 16, borderWidth: 1, backgroundColor: "rgba(255,255,255,0.035)" },
-  feedbackHead: { flexDirection: "row", alignItems: "center", gap: 6 },
-  feedbackTitle: { fontFamily: fonts.bodyBold, fontSize: 12.5 },
-  xp: { marginLeft: "auto", fontFamily: fonts.bodySemi, fontSize: 10, color: colors.emerald },
-  correctAnswer: { marginTop: 11, paddingTop: 10, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.06)" },
-  correctLabel: { fontFamily: fonts.bodyBold, fontSize: 8, letterSpacing: 1.2, color: colors.dim, textTransform: "uppercase" },
-  correctText: { fontFamily: fonts.bodyMedium, fontSize: 11.5, lineHeight: 17, color: colors.text, marginTop: 4 },
-  explanation: { fontFamily: fonts.body, fontSize: 11, lineHeight: 18, color: colors.muted, marginTop: 10 },
-  lawRef: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 10 },
-  lawRefText: { flex: 1, fontFamily: fonts.body, fontSize: 9.5, lineHeight: 14, color: colors.dim },
-  examHint: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 7,
-    marginTop: 16,
-    padding: 12,
-    borderRadius: 14,
-    backgroundColor: "rgba(255,255,255,0.03)",
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-  },
-  examHintText: { flex: 1, fontFamily: fonts.body, fontSize: 9.5, lineHeight: 14, color: colors.dim },
-  bottomFade: { position: "absolute", left: 0, right: 0, bottom: 0, height: 130 },
-  bottom: { position: "absolute", left: 0, right: 0, bottom: 0, alignItems: "center", paddingTop: 8 },
-  bottomInner: { width: "100%", alignSelf: "center" },
-  bottomRow: { flexDirection: "row", alignItems: "center", gap: 9 },
-  prevBtn: {
-    height: 52,
-    paddingHorizontal: 13,
-    borderRadius: 15,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-    backgroundColor: "rgba(8,9,11,0.85)",
-  },
-  prevText: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: colors.muted },
-  primary: {
-    height: 52,
-    borderRadius: 15,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-  },
-  primaryText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.white },
-  skipLink: { fontFamily: fonts.bodySemi, fontSize: 10, color: colors.dim, textAlign: "center", marginTop: 9 },
-  pauseOverlay: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: "rgba(8,9,11,0.96)",
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 24,
-    zIndex: 20,
-  },
-  pauseCard: { width: "100%", maxWidth: 340, alignItems: "center" },
-  pauseCardTablet: { maxWidth: 400 },
-  pauseIconWrap: {
-    width: 64,
-    height: 64,
-    borderRadius: 22,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  pauseIconBig: { flexDirection: "row", gap: 5 },
-  pauseBarBig: { width: 5, height: 22, borderRadius: 3, backgroundColor: colors.lilac },
-  pauseTitle: { fontFamily: fonts.display, fontSize: 20, color: colors.text, marginTop: 18 },
-  pauseTime: { fontFamily: fonts.display, fontSize: 28, color: colors.lilac, marginTop: 8, fontVariant: ["tabular-nums"] },
-  pauseHint: { fontFamily: fonts.body, fontSize: 10, lineHeight: 16, color: colors.dim, textAlign: "center", marginTop: 8 },
-  pauseBtn: {
-    height: 50,
-    borderRadius: 15,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    marginTop: 20,
-    paddingHorizontal: 30,
-  },
-  pauseBtnText: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.white },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(3,3,8,0.72)",
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 20,
-  },
-  exitCard: {
-    width: "100%",
-    maxWidth: 360,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
-    backgroundColor: "#101018",
-    padding: 20,
-  },
-  exitCardTablet: { maxWidth: 420, padding: 24 },
-  exitTitle: { fontFamily: fonts.display, fontSize: 17, color: colors.text },
-  exitText: { fontFamily: fonts.body, fontSize: 10.5, lineHeight: 16, color: colors.dim, marginTop: 6, marginBottom: 14 },
-  exitGhost: {
-    height: 46,
-    borderRadius: 14,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-  },
-  exitGhostText: { fontFamily: fonts.bodySemi, fontSize: 11.5, color: colors.muted },
-  exitPrimary: {
-    height: 48,
-    borderRadius: 14,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 7,
-    marginTop: 8,
-  },
-  exitPrimaryText: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.white },
-  exitDanger: { height: 42, alignItems: "center", justifyContent: "center", marginTop: 4 },
-  exitDangerText: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: colors.rose },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    root: { flex: 1, backgroundColor: colors.bg },
+    column: { flex: 1, width: "100%", alignSelf: "center" },
+    readingColumn: { width: "100%", alignSelf: "center" },
+    center: { flex: 1, backgroundColor: colors.bg, alignItems: "center", justifyContent: "center", padding: 30 },
+    loadingText: { fontFamily: fonts.body, fontSize: 12, color: colors.dim },
+    emptyIcon: {
+      width: 60,
+      height: 60,
+      borderRadius: 20,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.veil(0.045),
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+    },
+    emptyTitle: { fontFamily: fonts.display, fontSize: 18, color: colors.text, marginTop: 16 },
+    emptyText: { fontFamily: fonts.body, fontSize: 11, lineHeight: 17, color: colors.dim, marginTop: 7, textAlign: "center" },
+    emptyBtn: {
+      height: 44,
+      paddingHorizontal: 20,
+      borderRadius: 14,
+      alignItems: "center",
+      justifyContent: "center",
+      marginTop: 18,
+      borderWidth: 1,
+      borderColor: colors.veil(0.14),
+      backgroundColor: colors.veil(0.06),
+    },
+    emptyBtnText: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.text },
+    top: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 20, paddingBottom: 10 },
+    topBtn: {
+      width: 38,
+      height: 38,
+      borderRadius: 13,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+    },
+    counterWrap: { flex: 1, minWidth: 0 },
+    counter: { fontFamily: fonts.display, fontSize: 15, color: colors.text },
+    counterMuted: { fontFamily: fonts.body, fontSize: 11, color: colors.dim },
+    counterTag: { fontFamily: fonts.body, fontSize: 9, color: colors.dim, marginTop: 2 },
+    timerPill: {
+      height: 34,
+      paddingHorizontal: 10,
+      borderRadius: 11,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 5,
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+      backgroundColor: colors.card,
+    },
+    timerDanger: { borderColor: `${colors.rose}47`, backgroundColor: `${colors.rose}14` },
+    timerText: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: colors.muted, fontVariant: ["tabular-nums"] },
+    controlRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 20, marginTop: 2 },
+    smallBtn: {
+      width: 34,
+      height: 34,
+      borderRadius: 11,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+      backgroundColor: colors.card,
+    },
+    pauseIcon: { flexDirection: "row", gap: 3 },
+    pauseBar: { width: 3, height: 12, borderRadius: 2, backgroundColor: colors.muted },
+    scroll: { paddingHorizontal: 20, paddingTop: 20 },
+    metaRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+    category: { flexShrink: 1, fontFamily: fonts.body, fontSize: 9.5, color: colors.dim, maxWidth: "46%" },
+    bookmark: {
+      width: 36,
+      height: 36,
+      borderRadius: 12,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+      backgroundColor: colors.card,
+    },
+    bookmarkActive: { borderColor: `${colors.lilac}52`, backgroundColor: colors.veil(0.09) },
+    question: {
+      fontFamily: fonts.displayMedium,
+      fontSize: 19,
+      lineHeight: 28,
+      color: colors.text,
+      marginTop: 18,
+      marginBottom: 20,
+      letterSpacing: -0.2,
+    },
+    questionTablet: { fontSize: 21, lineHeight: 31 },
+    options: { gap: 10 },
+    feedback: { marginTop: 16, padding: 14, borderRadius: 16, borderWidth: 1, backgroundColor: colors.veil(0.035) },
+    feedbackHead: { flexDirection: "row", alignItems: "center", gap: 6 },
+    feedbackTitle: { fontFamily: fonts.bodyBold, fontSize: 12.5 },
+    xp: { marginLeft: "auto", fontFamily: fonts.bodySemi, fontSize: 10, color: colors.emerald },
+    correctAnswer: { marginTop: 11, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.veil(0.06) },
+    correctLabel: { fontFamily: fonts.bodyBold, fontSize: 8, letterSpacing: 1.2, color: colors.dim, textTransform: "uppercase" },
+    correctText: { fontFamily: fonts.bodyMedium, fontSize: 11.5, lineHeight: 17, color: colors.text, marginTop: 4 },
+    explanation: { fontFamily: fonts.body, fontSize: 11, lineHeight: 18, color: colors.muted, marginTop: 10 },
+    lawRef: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 10 },
+    lawRefText: { flex: 1, fontFamily: fonts.body, fontSize: 9.5, lineHeight: 14, color: colors.dim },
+    examHint: {
+      flexDirection: "row",
+      alignItems: "flex-start",
+      gap: 7,
+      marginTop: 16,
+      padding: 12,
+      borderRadius: 14,
+      backgroundColor: colors.veil(0.03),
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+    },
+    examHintText: { flex: 1, fontFamily: fonts.body, fontSize: 9.5, lineHeight: 14, color: colors.dim },
+    bottomFade: { position: "absolute", left: 0, right: 0, bottom: 0, height: 130 },
+    bottom: { position: "absolute", left: 0, right: 0, bottom: 0, alignItems: "center", paddingTop: 8 },
+    bottomInner: { width: "100%", alignSelf: "center" },
+    bottomRow: { flexDirection: "row", alignItems: "center", gap: 9 },
+    prevBtn: {
+      height: 52,
+      paddingHorizontal: 13,
+      borderRadius: 15,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 4,
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+      backgroundColor: colors.barTint,
+    },
+    prevText: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: colors.muted },
+    primary: {
+      height: 52,
+      borderRadius: 15,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 8,
+    },
+    primaryText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.white },
+    skipLink: { fontFamily: fonts.bodySemi, fontSize: 10, color: colors.dim, textAlign: "center", marginTop: 9 },
+    pauseOverlay: {
+      position: "absolute",
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      backgroundColor: colors.bg,
+      alignItems: "center",
+      justifyContent: "center",
+      padding: 24,
+      zIndex: 20,
+    },
+    pauseCard: { width: "100%", maxWidth: 340, alignItems: "center" },
+    pauseCardTablet: { maxWidth: 400 },
+    pauseIconWrap: {
+      width: 64,
+      height: 64,
+      borderRadius: 22,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.veil(0.05),
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    pauseIconBig: { flexDirection: "row", gap: 5 },
+    pauseBarBig: { width: 5, height: 22, borderRadius: 3, backgroundColor: colors.lilac },
+    pauseTitle: { fontFamily: fonts.display, fontSize: 20, color: colors.text, marginTop: 18 },
+    pauseTime: { fontFamily: fonts.display, fontSize: 28, color: colors.lilac, marginTop: 8, fontVariant: ["tabular-nums"] },
+    pauseHint: { fontFamily: fonts.body, fontSize: 10, lineHeight: 16, color: colors.dim, textAlign: "center", marginTop: 8 },
+    pauseBtn: {
+      height: 50,
+      borderRadius: 15,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 8,
+      marginTop: 20,
+      paddingHorizontal: 30,
+    },
+    pauseBtnText: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.white },
+    modalOverlay: {
+      flex: 1,
+      backgroundColor: colors.scrim,
+      alignItems: "center",
+      justifyContent: "center",
+      padding: 20,
+    },
+    exitCard: {
+      width: "100%",
+      maxWidth: 360,
+      borderRadius: 22,
+      borderWidth: 1,
+      borderColor: colors.veil(0.1),
+      backgroundColor: colors.sheet,
+      padding: 20,
+    },
+    exitCardTablet: { maxWidth: 420, padding: 24 },
+    exitTitle: { fontFamily: fonts.display, fontSize: 17, color: colors.text },
+    exitText: { fontFamily: fonts.body, fontSize: 10.5, lineHeight: 16, color: colors.dim, marginTop: 6, marginBottom: 14 },
+    exitGhost: {
+      height: 46,
+      borderRadius: 14,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+    },
+    exitGhostText: { fontFamily: fonts.bodySemi, fontSize: 11.5, color: colors.muted },
+    exitPrimary: {
+      height: 48,
+      borderRadius: 14,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 7,
+      marginTop: 8,
+    },
+    exitPrimaryText: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.white },
+    exitDanger: { height: 42, alignItems: "center", justifyContent: "center", marginTop: 4 },
+    exitDangerText: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: colors.rose },
+  });

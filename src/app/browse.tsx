@@ -12,7 +12,7 @@ import { PressableScale, Tag } from "@/components/ui";
 import { useBank } from "@/lib/bank";
 import { useProgress } from "@/lib/progress";
 import { useResponsive } from "@/lib/responsive";
-import { colors, fonts, radii } from "@/lib/theme";
+import { fonts, radii, useColors, useThemedStyles, type Palette } from "@/lib/theme";
 
 const LETTERS = ["A", "B", "C", "D", "E"];
 
@@ -29,6 +29,8 @@ function difficultyLabel(value?: string): string {
 }
 
 export default function Browse() {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const params = useLocalSearchParams<{ main?: string; sub?: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -275,51 +277,52 @@ export default function Browse() {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg },
-  column: { flex: 1, width: "100%", alignSelf: "center" },
-  emptyRoot: { alignItems: "center", justifyContent: "center", padding: 32 },
-  emptyTitle: { fontFamily: fonts.display, fontSize: 20, color: colors.text, marginTop: 14 },
-  emptyText: { fontFamily: fonts.body, fontSize: 12.5, color: colors.muted, marginTop: 6, textAlign: "center" },
-  emptyBtn: { paddingHorizontal: 18, paddingVertical: 11, borderRadius: radii.pill, backgroundColor: "rgba(255,255,255,0.08)", borderWidth: 1, borderColor: "rgba(255,255,255,0.16)" },
-  emptyBtnText: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.text },
-  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 20, gap: 9 },
-  headerCenter: { flex: 1, alignItems: "center" },
-  headerScope: { maxWidth: 200, fontFamily: fonts.displayMedium, fontSize: 13, color: colors.text },
-  headerScopeTablet: { maxWidth: 420, fontSize: 15 },
-  headerActions: { flexDirection: "row", alignItems: "center", gap: 6 },
-  iconBtn: { width: 38, height: 38, borderRadius: 13, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderSoft, alignItems: "center", justifyContent: "center" },
-  iconBtnActive: { borderColor: "rgba(255,255,255,0.24)", backgroundColor: "rgba(255,255,255,0.09)" },
-  navBar: { flexDirection: "row", alignItems: "center", marginHorizontal: 20, marginTop: 14, padding: 5, borderRadius: 16, borderWidth: 1, borderColor: colors.borderSoft, backgroundColor: "rgba(255,255,255,0.035)" },
-  navButton: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", height: 36, paddingHorizontal: 10, borderRadius: 11, backgroundColor: "rgba(255,255,255,0.045)" },
-  navContent: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, width: "100%" },
-  navDisabled: { opacity: 0.4 },
-  navText: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: colors.muted },
-  navTextDisabled: { color: colors.dim },
-  navCountWrap: { width: 112, height: 36, borderRadius: 11, backgroundColor: "rgba(255,255,255,0.045)", overflow: "hidden" },
-  navCountContent: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, width: "100%" },
-  navCount: { fontFamily: fonts.display, fontSize: 13, color: colors.text },
-  navCountDim: { fontFamily: fonts.bodySemi, fontSize: 10, color: colors.dim },
-  scroll: { paddingHorizontal: 20, paddingTop: 14 },
-  card: { borderRadius: 22, borderWidth: 1, borderColor: colors.borderSoft, backgroundColor: "rgba(255,255,255,0.032)", padding: 17 },
-  cardTablet: { padding: 24, maxWidth: 840, width: "100%", alignSelf: "center" },
-  questionHead: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
-  questionNumber: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.dim, marginTop: 2 },
-  question: { flex: 1, fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 23, color: colors.text },
-  questionTablet: { fontSize: 18, lineHeight: 27 },
-  metaRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 14 },
-  difficulty: { fontFamily: fonts.body, fontSize: 10, color: colors.dim, textTransform: "capitalize" },
-  cardActions: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8, marginTop: 16 },
-  revealButton: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 11, paddingVertical: 8, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.borderSoft, backgroundColor: "rgba(255,255,255,0.035)" },
-  revealText: { fontFamily: fonts.bodySemi, fontSize: 10, color: colors.muted },
-  pickHint: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim },
-  options: { gap: 9, marginTop: 12 },
-  answerCard: { marginTop: 16, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: "rgba(52,211,153,0.3)", backgroundColor: "rgba(16,185,129,0.08)" },
-  answerHead: { flexDirection: "row", alignItems: "center", gap: 7 },
-  answerIcon: { width: 24, height: 24, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(52,211,153,0.16)" },
-  answerTitle: { fontFamily: fonts.bodyBold, fontSize: 10, letterSpacing: 1.1, color: colors.emerald },
-  answerText: { fontFamily: fonts.bodySemi, fontSize: 12.5, lineHeight: 18, color: colors.text, marginTop: 9 },
-  explanation: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 18, color: colors.muted, marginTop: 8 },
-  lawRef: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 10, paddingTop: 9, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.07)" },
-  lawRefText: { flex: 1, fontFamily: fonts.body, fontSize: 9.5, color: colors.dim },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    root: { flex: 1, backgroundColor: colors.bg },
+    column: { flex: 1, width: "100%", alignSelf: "center" },
+    emptyRoot: { alignItems: "center", justifyContent: "center", padding: 32 },
+    emptyTitle: { fontFamily: fonts.display, fontSize: 20, color: colors.text, marginTop: 14 },
+    emptyText: { fontFamily: fonts.body, fontSize: 12.5, color: colors.muted, marginTop: 6, textAlign: "center" },
+    emptyBtn: { paddingHorizontal: 18, paddingVertical: 11, borderRadius: radii.pill, backgroundColor: colors.veil(0.08), borderWidth: 1, borderColor: colors.veil(0.16) },
+    emptyBtnText: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.text },
+    header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 20, gap: 9 },
+    headerCenter: { flex: 1, alignItems: "center" },
+    headerScope: { maxWidth: 200, fontFamily: fonts.displayMedium, fontSize: 13, color: colors.text },
+    headerScopeTablet: { maxWidth: 420, fontSize: 15 },
+    headerActions: { flexDirection: "row", alignItems: "center", gap: 6 },
+    iconBtn: { width: 38, height: 38, borderRadius: 13, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderSoft, alignItems: "center", justifyContent: "center" },
+    iconBtnActive: { borderColor: colors.veil(0.24), backgroundColor: colors.veil(0.09) },
+    navBar: { flexDirection: "row", alignItems: "center", marginHorizontal: 20, marginTop: 14, padding: 5, borderRadius: 16, borderWidth: 1, borderColor: colors.borderSoft, backgroundColor: colors.veil(0.035) },
+    navButton: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", height: 36, paddingHorizontal: 10, borderRadius: 11, backgroundColor: colors.veil(0.045) },
+    navContent: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, width: "100%" },
+    navDisabled: { opacity: 0.4 },
+    navText: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: colors.muted },
+    navTextDisabled: { color: colors.dim },
+    navCountWrap: { width: 112, height: 36, borderRadius: 11, backgroundColor: colors.veil(0.045), overflow: "hidden" },
+    navCountContent: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, width: "100%" },
+    navCount: { fontFamily: fonts.display, fontSize: 13, color: colors.text },
+    navCountDim: { fontFamily: fonts.bodySemi, fontSize: 10, color: colors.dim },
+    scroll: { paddingHorizontal: 20, paddingTop: 14 },
+    card: { borderRadius: 22, borderWidth: 1, borderColor: colors.borderSoft, backgroundColor: colors.card, padding: 17 },
+    cardTablet: { padding: 24, maxWidth: 840, width: "100%", alignSelf: "center" },
+    questionHead: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
+    questionNumber: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.dim, marginTop: 2 },
+    question: { flex: 1, fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 23, color: colors.text },
+    questionTablet: { fontSize: 18, lineHeight: 27 },
+    metaRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 14 },
+    difficulty: { fontFamily: fonts.body, fontSize: 10, color: colors.dim, textTransform: "capitalize" },
+    cardActions: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8, marginTop: 16 },
+    revealButton: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 11, paddingVertical: 8, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.borderSoft, backgroundColor: colors.veil(0.035) },
+    revealText: { fontFamily: fonts.bodySemi, fontSize: 10, color: colors.muted },
+    pickHint: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim },
+    options: { gap: 9, marginTop: 12 },
+    answerCard: { marginTop: 16, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: `${colors.emerald}4d`, backgroundColor: `${colors.emeraldDeep}14` },
+    answerHead: { flexDirection: "row", alignItems: "center", gap: 7 },
+    answerIcon: { width: 24, height: 24, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: `${colors.emerald}29` },
+    answerTitle: { fontFamily: fonts.bodyBold, fontSize: 10, letterSpacing: 1.1, color: colors.emerald },
+    answerText: { fontFamily: fonts.bodySemi, fontSize: 12.5, lineHeight: 18, color: colors.text, marginTop: 9 },
+    explanation: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 18, color: colors.muted, marginTop: 8 },
+    lawRef: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 10, paddingTop: 9, borderTopWidth: 1, borderTopColor: colors.veil(0.07) },
+    lawRefText: { flex: 1, fontFamily: fonts.body, fontSize: 9.5, color: colors.dim },
+  });

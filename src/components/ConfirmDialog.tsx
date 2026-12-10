@@ -1,7 +1,7 @@
 import React from "react";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { PressableScale } from "@/components/ui";
-import { colors, fonts, radii } from "@/lib/theme";
+import { fonts, radii, useThemedStyles, type Palette } from "@/lib/theme";
 
 type ConfirmDialogProps = {
   visible: boolean;
@@ -24,6 +24,7 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <Modal
       visible={visible}
@@ -56,94 +57,95 @@ export function ConfirmDialog({
   );
 }
 
-const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 26,
-  },
-  backdrop: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: "rgba(3,3,8,0.78)",
-  },
-  card: {
-    width: "100%",
-    maxWidth: 340,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
-    backgroundColor: "#12121B",
-    padding: 22,
-    overflow: "hidden",
-    shadowColor: "#000",
-    shadowOpacity: 0.45,
-    shadowRadius: 30,
-    shadowOffset: { width: 0, height: 18 },
-    elevation: 18,
-  },
-  marker: {
-    width: 38,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.lilac,
-    marginBottom: 18,
-  },
-  markerDanger: {
-    backgroundColor: colors.rose,
-  },
-  title: {
-    fontFamily: fonts.display,
-    fontSize: 19,
-    lineHeight: 25,
-    color: colors.text,
-  },
-  message: {
-    fontFamily: fonts.body,
-    fontSize: 12,
-    lineHeight: 18,
-    color: colors.muted,
-    marginTop: 8,
-  },
-  actions: {
-    flexDirection: "row",
-    gap: 9,
-    marginTop: 22,
-  },
-  action: {
-    flex: 1,
-  },
-  cancelButton: {
-    height: 46,
-    borderRadius: 14,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.055)",
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-  },
-  cancelText: {
-    fontFamily: fonts.bodySemi,
-    fontSize: 12.5,
-    color: colors.muted,
-  },
-  confirmButton: {
-    height: 46,
-    borderRadius: 14,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.indigo,
-  },
-  confirmDanger: {
-    backgroundColor: colors.roseDeep,
-  },
-  confirmText: {
-    fontFamily: fonts.bodyBold,
-    fontSize: 12.5,
-    color: colors.white,
-  },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    overlay: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      padding: 26,
+    },
+    backdrop: {
+      position: "absolute",
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      backgroundColor: colors.scrim,
+    },
+    card: {
+      width: "100%",
+      maxWidth: 340,
+      borderRadius: radii.lg,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.sheet,
+      padding: 22,
+      overflow: "hidden",
+      shadowColor: colors.shadow,
+      shadowOpacity: 0.45,
+      shadowRadius: 30,
+      shadowOffset: { width: 0, height: 18 },
+      elevation: 18,
+    },
+    marker: {
+      width: 38,
+      height: 4,
+      borderRadius: 2,
+      backgroundColor: colors.lilac,
+      marginBottom: 18,
+    },
+    markerDanger: {
+      backgroundColor: colors.rose,
+    },
+    title: {
+      fontFamily: fonts.display,
+      fontSize: 19,
+      lineHeight: 25,
+      color: colors.text,
+    },
+    message: {
+      fontFamily: fonts.body,
+      fontSize: 12,
+      lineHeight: 18,
+      color: colors.muted,
+      marginTop: 8,
+    },
+    actions: {
+      flexDirection: "row",
+      gap: 9,
+      marginTop: 22,
+    },
+    action: {
+      flex: 1,
+    },
+    cancelButton: {
+      height: 46,
+      borderRadius: 14,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.veil(0.055),
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+    },
+    cancelText: {
+      fontFamily: fonts.bodySemi,
+      fontSize: 12.5,
+      color: colors.muted,
+    },
+    confirmButton: {
+      height: 46,
+      borderRadius: 14,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.indigo,
+    },
+    confirmDanger: {
+      backgroundColor: colors.roseDeep,
+    },
+    confirmText: {
+      fontFamily: fonts.bodyBold,
+      fontSize: 12.5,
+      color: colors.white,
+    },
+  });

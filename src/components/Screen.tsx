@@ -1,9 +1,9 @@
 import React from "react";
-import { RefreshControl, ScrollView, StyleSheet, View, ViewStyle, StyleProp } from "react-native";
+import { Platform, RefreshControl, ScrollView, StyleSheet, View, ViewStyle, StyleProp, type ScrollViewProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Aurora } from "@/components/Aurora";
 import { useResponsive } from "@/lib/responsive";
-import { colors } from "@/lib/theme";
+import { useColors, useThemedStyles, type Palette } from "@/lib/theme";
 
 export function Screen({
   children,
@@ -11,15 +11,21 @@ export function Screen({
   contentStyle,
   refreshing,
   onRefresh,
+  keyboardShouldPersistTaps = "handled",
+  keyboardDismissMode = Platform.OS === "ios" ? "interactive" : "on-drag",
 }: {
   children: React.ReactNode;
   scroll?: boolean;
   contentStyle?: StyleProp<ViewStyle>;
   refreshing?: boolean;
   onRefresh?: () => void;
+  keyboardShouldPersistTaps?: ScrollViewProps["keyboardShouldPersistTaps"];
+  keyboardDismissMode?: ScrollViewProps["keyboardDismissMode"];
 }) {
   const insets = useSafeAreaInsets();
   const { gutter, maxContentWidth } = useResponsive();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   if (!scroll) {
     return (
       <View style={styles.root}>
@@ -35,6 +41,8 @@ export function Screen({
       <Aurora />
       <ScrollView
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps={keyboardShouldPersistTaps}
+        keyboardDismissMode={keyboardDismissMode}
         contentContainerStyle={[
           {
             paddingTop: insets.top + 6,
@@ -56,8 +64,9 @@ export function Screen({
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg },
-  column: { flex: 1, width: "100%", alignSelf: "center" },
-  scrollColumn: { width: "100%", alignSelf: "center" },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    root: { flex: 1, backgroundColor: colors.bg },
+    column: { flex: 1, width: "100%", alignSelf: "center" },
+    scrollColumn: { width: "100%", alignSelf: "center" },
+  });

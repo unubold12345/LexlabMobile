@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/Icon";
 import { PressableScale } from "@/components/ui";
 import { useResponsive } from "@/lib/responsive";
-import { colors, fonts, radii } from "@/lib/theme";
+import { fonts, useColors, useThemedStyles, type Palette } from "@/lib/theme";
 import type { QuizMode } from "@/lib/types";
 
 function shortName(name: string): string {
@@ -23,6 +23,7 @@ function CountSlider({
   max: number;
   onChange: (value: number) => void;
 }) {
+  const styles = useThemedStyles(makeStyles);
   const [width, setWidth] = useState(0);
   const widthRef = useRef(0);
   const maxRef = useRef(max);
@@ -107,6 +108,8 @@ export function QuizSetupSheet({
   onClose: () => void;
   onStart: (mode: QuizMode, count: number) => void;
 }) {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const { isTablet } = useResponsive();
   const [mode, setMode] = useState<QuizMode>(initialMode);
@@ -186,7 +189,7 @@ export function QuizSetupSheet({
             style={count <= 0 ? styles.startDisabled : undefined}
           >
             <LinearGradient
-              colors={["#4F5763", "#30353D"]}
+              colors={colors.gradAction}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.start}
@@ -217,6 +220,8 @@ function ModeCard({
   caption: string;
   onPress: () => void;
 }) {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   return (
     <PressableScale onPress={onPress} scaleTo={0.97} style={{ flex: 1 }}>
       <View style={[styles.modeCard, active && styles.modeCardActive]}>
@@ -233,85 +238,86 @@ function ModeCard({
   );
 }
 
-const styles = StyleSheet.create({
-  overlay: { flex: 1, justifyContent: "flex-end" },
-  backdrop: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: "rgba(3,3,8,0.76)",
-  },
-  sheet: {
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    borderWidth: 1,
-    borderBottomWidth: 0,
-    borderColor: "rgba(255,255,255,0.1)",
-    backgroundColor: "#101018",
-    paddingHorizontal: 20,
-    paddingTop: 9,
-    shadowColor: "#000",
-    shadowOpacity: 0.5,
-    shadowRadius: 30,
-    shadowOffset: { width: 0, height: -12 },
-    elevation: 22,
-  },
-  sheetTablet: {
-    width: "100%",
-    alignSelf: "center",
-    paddingHorizontal: 26,
-    borderBottomWidth: 1,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
-  },
-  handle: { alignSelf: "center", width: 38, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.18)" },
-  head: { flexDirection: "row", alignItems: "flex-start", gap: 12, marginTop: 18 },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 8.5, letterSpacing: 1.8, color: colors.lilac },
-  title: { fontFamily: fonts.display, fontSize: 20, lineHeight: 26, color: colors.text, marginTop: 5 },
-  meta: { fontFamily: fonts.body, fontSize: 10.5, color: colors.dim, marginTop: 5 },
-  close: { width: 34, height: 34, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderSoft },
-  label: { fontFamily: fonts.bodyBold, fontSize: 8.5, letterSpacing: 1.5, color: colors.dim, marginTop: 22, marginBottom: 9 },
-  modeRow: { flexDirection: "row", gap: 9 },
-  modeCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 9,
-    padding: 11,
-    borderRadius: 15,
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-    backgroundColor: "rgba(255,255,255,0.035)",
-  },
-  modeCardActive: { borderColor: "rgba(255,255,255,0.22)", backgroundColor: "rgba(255,255,255,0.09)" },
-  modeIcon: { width: 31, height: 31, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.05)" },
-  modeIconActive: { backgroundColor: "rgba(255,255,255,0.14)" },
-  modeTitle: { fontFamily: fonts.bodySemi, fontSize: 11.5, color: colors.muted },
-  modeTitleActive: { color: colors.text },
-  modeCaption: { fontFamily: fonts.body, fontSize: 8.8, color: colors.dim, marginTop: 2 },
-  radio: { width: 15, height: 15, borderRadius: 8, borderWidth: 1.5, borderColor: "rgba(255,255,255,0.2)", alignItems: "center", justifyContent: "center" },
-  radioActive: { borderColor: colors.lilac },
-  radioDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.lilac },
-  countHeader: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: 22, marginBottom: 2 },
-  labelInline: { fontFamily: fonts.bodyBold, fontSize: 8.5, letterSpacing: 1.5, color: colors.dim },
-  countValue: { fontFamily: fonts.display, fontSize: 18, color: colors.text },
-  countValueDim: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.dim },
-  sliderHit: { height: 44, justifyContent: "center", marginTop: 2 },
-  sliderRail: { position: "absolute", left: THUMB_SIZE / 2, right: THUMB_SIZE / 2, top: 19.5, height: 5, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.10)" },
-  sliderFill: { position: "absolute", left: THUMB_SIZE / 2, top: 19.5, height: 5, borderRadius: 3, backgroundColor: colors.lilac },
-  sliderThumb: { position: "absolute", top: 11, width: THUMB_SIZE, height: THUMB_SIZE, borderRadius: THUMB_SIZE / 2, borderWidth: 3, borderColor: "#101018", backgroundColor: colors.text },
-  sliderScale: { flexDirection: "row", justifyContent: "space-between", marginTop: -2 },
-  sliderScaleText: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim },
-  startDisabled: { opacity: 0.45 },
-  start: {
-    height: 54,
-    borderRadius: 16,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 9,
-    marginTop: 22,
-  },
-  startText: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.white },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    overlay: { flex: 1, justifyContent: "flex-end" },
+    backdrop: {
+      position: "absolute",
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      backgroundColor: colors.scrim,
+    },
+    sheet: {
+      borderTopLeftRadius: 28,
+      borderTopRightRadius: 28,
+      borderWidth: 1,
+      borderBottomWidth: 0,
+      borderColor: colors.veil(0.1),
+      backgroundColor: colors.sheet,
+      paddingHorizontal: 20,
+      paddingTop: 9,
+      shadowColor: colors.shadow,
+      shadowOpacity: 0.5,
+      shadowRadius: 30,
+      shadowOffset: { width: 0, height: -12 },
+      elevation: 22,
+    },
+    sheetTablet: {
+      width: "100%",
+      alignSelf: "center",
+      paddingHorizontal: 26,
+      borderBottomWidth: 1,
+      borderBottomLeftRadius: 28,
+      borderBottomRightRadius: 28,
+    },
+    handle: { alignSelf: "center", width: 38, height: 4, borderRadius: 2, backgroundColor: colors.veil(0.18) },
+    head: { flexDirection: "row", alignItems: "flex-start", gap: 12, marginTop: 18 },
+    eyebrow: { fontFamily: fonts.bodyBold, fontSize: 8.5, letterSpacing: 1.8, color: colors.lilac },
+    title: { fontFamily: fonts.display, fontSize: 20, lineHeight: 26, color: colors.text, marginTop: 5 },
+    meta: { fontFamily: fonts.body, fontSize: 10.5, color: colors.dim, marginTop: 5 },
+    close: { width: 34, height: 34, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderSoft },
+    label: { fontFamily: fonts.bodyBold, fontSize: 8.5, letterSpacing: 1.5, color: colors.dim, marginTop: 22, marginBottom: 9 },
+    modeRow: { flexDirection: "row", gap: 9 },
+    modeCard: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 9,
+      padding: 11,
+      borderRadius: 15,
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+      backgroundColor: colors.veil(0.035),
+    },
+    modeCardActive: { borderColor: colors.veil(0.22), backgroundColor: colors.veil(0.09) },
+    modeIcon: { width: 31, height: 31, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: colors.veil(0.05) },
+    modeIconActive: { backgroundColor: colors.veil(0.14) },
+    modeTitle: { fontFamily: fonts.bodySemi, fontSize: 11.5, color: colors.muted },
+    modeTitleActive: { color: colors.text },
+    modeCaption: { fontFamily: fonts.body, fontSize: 8.8, color: colors.dim, marginTop: 2 },
+    radio: { width: 15, height: 15, borderRadius: 8, borderWidth: 1.5, borderColor: colors.veil(0.2), alignItems: "center", justifyContent: "center" },
+    radioActive: { borderColor: colors.lilac },
+    radioDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.lilac },
+    countHeader: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: 22, marginBottom: 2 },
+    labelInline: { fontFamily: fonts.bodyBold, fontSize: 8.5, letterSpacing: 1.5, color: colors.dim },
+    countValue: { fontFamily: fonts.display, fontSize: 18, color: colors.text },
+    countValueDim: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.dim },
+    sliderHit: { height: 44, justifyContent: "center", marginTop: 2 },
+    sliderRail: { position: "absolute", left: THUMB_SIZE / 2, right: THUMB_SIZE / 2, top: 19.5, height: 5, borderRadius: 3, backgroundColor: colors.veil(0.10) },
+    sliderFill: { position: "absolute", left: THUMB_SIZE / 2, top: 19.5, height: 5, borderRadius: 3, backgroundColor: colors.lilac },
+    sliderThumb: { position: "absolute", top: 11, width: THUMB_SIZE, height: THUMB_SIZE, borderRadius: THUMB_SIZE / 2, borderWidth: 3, borderColor: colors.sheet, backgroundColor: colors.text },
+    sliderScale: { flexDirection: "row", justifyContent: "space-between", marginTop: -2 },
+    sliderScaleText: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim },
+    startDisabled: { opacity: 0.45 },
+    start: {
+      height: 54,
+      borderRadius: 16,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 9,
+      marginTop: 22,
+    },
+    startText: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.white },
+  });

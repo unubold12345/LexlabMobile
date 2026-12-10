@@ -14,7 +14,7 @@ import Animated, {
 import Svg, { Circle } from "react-native-svg";
 import { Aurora } from "@/components/Aurora";
 import { LogoMark } from "@/components/LogoMark";
-import { colors, fonts } from "@/lib/theme";
+import { fonts, useColors, useThemedStyles, type Palette } from "@/lib/theme";
 
 const STATUS_LINES = [
   "Асуултын санг бэлтгэж байна",
@@ -23,6 +23,8 @@ const STATUS_LINES = [
 ];
 
 export function LoadingScreen({ ready = true, onFinish }: { ready?: boolean; onFinish: () => void }) {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const [minElapsed, setMinElapsed] = useState(false);
   const [statusIndex, setStatusIndex] = useState(0);
   const progress = useSharedValue(0);
@@ -85,12 +87,12 @@ export function LoadingScreen({ ready = true, onFinish }: { ready?: boolean; onF
                 cx={84}
                 cy={84}
                 r={72}
-                stroke="rgba(255,255,255,0.14)"
+                stroke={colors.veil(0.14)}
                 strokeWidth={1}
                 strokeDasharray="26 26"
                 fill="none"
               />
-              <Circle cx={84} cy={8} r={3} fill="#D4D7DC" />
+              <Circle cx={84} cy={8} r={3} fill={colors.lilac} />
             </Svg>
           </Animated.View>
           <View style={styles.markGlow} />
@@ -125,58 +127,59 @@ export function LoadingScreen({ ready = true, onFinish }: { ready?: boolean; onF
   );
 }
 
-const styles = StyleSheet.create({
-  root: { backgroundColor: colors.bg, zIndex: 100, alignItems: "center", justifyContent: "center" },
-  content: { flex: 1, width: "100%", alignItems: "center", justifyContent: "center", paddingHorizontal: 36 },
-  markWrap: { width: 168, height: 168, alignItems: "center", justifyContent: "center" },
-  ring: { alignItems: "center", justifyContent: "center" },
-  markGlow: {
-    position: "absolute",
-    width: 130,
-    height: 130,
-    borderRadius: 65,
-    backgroundColor: "rgba(255,255,255,0.10)",
-    ...Platform.select({ android: { elevation: 0 }, default: {} }),
-  },
-  wordmark: {
-    fontFamily: fonts.display,
-    fontSize: 34,
-    letterSpacing: 8,
-    color: colors.text,
-    marginTop: 24,
-    marginLeft: 8,
-  },
-  tagline: {
-    fontFamily: fonts.body,
-    fontSize: 12.5,
-    color: colors.muted,
-    letterSpacing: 1.2,
-    marginTop: 8,
-  },
-  bottom: { position: "absolute", bottom: 74, left: 36, right: 36 },
-  track: {
-    height: 4,
-    borderRadius: 4,
-    backgroundColor: "rgba(255,255,255,0.08)",
-    overflow: "hidden",
-  },
-  fill: { height: 4, borderRadius: 4, backgroundColor: "#B6BCC5", overflow: "hidden" },
-  fillGlow: { flex: 1, backgroundColor: "#F4F4F5", opacity: 0.25 },
-  status: {
-    fontFamily: fonts.body,
-    fontSize: 12,
-    color: colors.dim,
-    marginTop: 14,
-    textAlign: "center",
-    letterSpacing: 0.2,
-  },
-  footRow: {
-    position: "absolute",
-    bottom: 34,
-    left: 36,
-    right: 36,
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  footText: { fontFamily: fonts.body, fontSize: 10, letterSpacing: 1.5, color: "rgba(255,255,255,0.28)" },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    root: { backgroundColor: colors.bg, zIndex: 100, alignItems: "center", justifyContent: "center" },
+    content: { flex: 1, width: "100%", alignItems: "center", justifyContent: "center", paddingHorizontal: 36 },
+    markWrap: { width: 168, height: 168, alignItems: "center", justifyContent: "center" },
+    ring: { alignItems: "center", justifyContent: "center" },
+    markGlow: {
+      position: "absolute",
+      width: 130,
+      height: 130,
+      borderRadius: 65,
+      backgroundColor: colors.isDark ? colors.veil(0.1) : "rgba(99,102,241,0.1)",
+      ...Platform.select({ android: { elevation: 0 }, default: {} }),
+    },
+    wordmark: {
+      fontFamily: fonts.display,
+      fontSize: 34,
+      letterSpacing: 8,
+      color: colors.text,
+      marginTop: 24,
+      marginLeft: 8,
+    },
+    tagline: {
+      fontFamily: fonts.body,
+      fontSize: 12.5,
+      color: colors.muted,
+      letterSpacing: 1.2,
+      marginTop: 8,
+    },
+    bottom: { position: "absolute", bottom: 74, left: 36, right: 36 },
+    track: {
+      height: 4,
+      borderRadius: 4,
+      backgroundColor: colors.veil(0.08),
+      overflow: "hidden",
+    },
+    fill: { height: 4, borderRadius: 4, backgroundColor: colors.violet, overflow: "hidden" },
+    fillGlow: { flex: 1, backgroundColor: colors.lilac, opacity: 0.25 },
+    status: {
+      fontFamily: fonts.body,
+      fontSize: 12,
+      color: colors.dim,
+      marginTop: 14,
+      textAlign: "center",
+      letterSpacing: 0.2,
+    },
+    footRow: {
+      position: "absolute",
+      bottom: 34,
+      left: 36,
+      right: 36,
+      flexDirection: "row",
+      justifyContent: "space-between",
+    },
+    footText: { fontFamily: fonts.body, fontSize: 10, letterSpacing: 1.5, color: colors.veil(0.28) },
+  });

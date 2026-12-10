@@ -8,7 +8,7 @@ import { Screen } from "@/components/Screen";
 import { GlassCard, PressableScale, Reveal, Tag } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { useBank } from "@/lib/bank";
-import { colors, fonts, radii } from "@/lib/theme";
+import { fonts, radii, useColors, useThemedStyles, type Palette } from "@/lib/theme";
 
 type PaymentRequest = { id: string; status: string; createdAt: string };
 
@@ -26,6 +26,8 @@ const STEPS = [
 ];
 
 export default function Upgrade() {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const auth = useAuth();
   const bank = useBank();
   const mounted = useRef(true);
@@ -115,7 +117,7 @@ export default function Upgrade() {
             <Text style={styles.successDesc}>Танд бүх ангилал, шалгалт, хадгалах цэс нээлттэй.</Text>
             <PressableScale onPress={() => router.push("/subjects")} scaleTo={0.98}>
               <LinearGradient
-                colors={["#4F5763", "#30353D"]}
+                colors={colors.gradAction}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.primaryButton}
@@ -228,22 +230,7 @@ export default function Upgrade() {
         <GlassCard style={styles.payCard}>
           <Text style={styles.payTitle}>Төлбөр төлснөө мэдэгдэх</Text>
 
-          {!auth.user ? (
-            <>
-              <Text style={styles.payDesc}>Хүсэлт илгээхийн тулд бүртгэлдээ нэвтэрнэ үү.</Text>
-              <PressableScale onPress={() => router.push("/login")} scaleTo={0.98}>
-                <LinearGradient
-                  colors={["#4F5763", "#30353D"]}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={styles.primaryButton}
-                >
-                  <Text style={styles.primaryText}>Нэвтрэх</Text>
-                  <Icon name="arrowRight" size={16} color={colors.white} strokeWidth={2} />
-                </LinearGradient>
-              </PressableScale>
-            </>
-          ) : pending ? (
+          {pending ? (
             <>
               <View style={styles.pendingBox}>
                 <View style={styles.pendingDot} />
@@ -277,7 +264,7 @@ export default function Upgrade() {
               {error ? <Text style={styles.errorText}>{error}</Text> : null}
               <PressableScale onPress={() => void sendRequest()} scaleTo={0.98} disabled={!accepted || sending}>
                 <LinearGradient
-                  colors={accepted ? ["#4F5763", "#30353D"] : ["rgba(255,255,255,0.10)", "rgba(255,255,255,0.06)"]}
+                  colors={accepted ? colors.gradAction : ([colors.veil(0.1), colors.veil(0.06)] as const)}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                   style={styles.primaryButton}
@@ -304,6 +291,7 @@ export default function Upgrade() {
 }
 
 function BankRow({ label, value }: { label: string; value: string }) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.bankRow}>
       <Text style={styles.bankLabel}>{label}</Text>
@@ -314,60 +302,61 @@ function BankRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  hero: { marginTop: 10, padding: 18 },
-  heroTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  heroTitle: { fontFamily: fonts.display, fontSize: 26, color: colors.text, letterSpacing: -0.6, marginTop: 18 },
-  heroPrice: { fontFamily: fonts.display, fontSize: 38, color: colors.text, letterSpacing: -1.4, marginTop: 2 },
-  heroMeta: { fontFamily: fonts.bodyMedium, fontSize: 11.5, color: colors.muted, marginTop: 4 },
-  compare: { marginTop: 18, borderRadius: radii.md, borderWidth: 1, borderColor: colors.borderSoft, backgroundColor: "rgba(255,255,255,0.03)", padding: 12 },
-  compareRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 4 },
-  compareIcon: { width: 28, height: 28, borderRadius: 9, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: colors.borderSoft },
-  compareIconActive: { backgroundColor: `${colors.emerald}14`, borderColor: `${colors.emerald}35` },
-  compareLabel: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.muted },
-  compareValue: { fontFamily: fonts.body, fontSize: 10.5, lineHeight: 15, color: colors.dim, marginTop: 1 },
-  compareDivider: { height: 1, backgroundColor: colors.borderSoft, marginVertical: 8 },
-  featureCard: { marginTop: 12, padding: 16, gap: 10 },
-  cardEyebrow: { fontFamily: fonts.bodyBold, fontSize: 8.5, letterSpacing: 1.7, color: colors.dim, marginBottom: 2 },
-  featureRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  featureCheck: { width: 22, height: 22, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: `${colors.emerald}14`, borderWidth: 1, borderColor: `${colors.emerald}30` },
-  featureText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 12.5, color: colors.text, lineHeight: 18 },
-  bankCard: { marginTop: 12, padding: 16 },
-  bankHead: { flexDirection: "row", alignItems: "center", gap: 11, marginBottom: 12 },
-  bankIcon: { width: 38, height: 38, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: colors.borderSoft },
-  bankTitle: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text },
-  bankSub: { fontFamily: fonts.body, fontSize: 10, color: colors.dim, marginTop: 2 },
-  bankRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 14, paddingVertical: 9, borderTopWidth: 1, borderTopColor: colors.borderSoft },
-  bankLabel: { fontFamily: fonts.body, fontSize: 11, color: colors.dim },
-  bankValue: { flexShrink: 1, fontFamily: fonts.bodySemi, fontSize: 11.5, color: colors.text, textAlign: "right" },
-  steps: { marginTop: 16, gap: 12, paddingHorizontal: 4 },
-  stepRow: { flexDirection: "row", gap: 11, alignItems: "flex-start" },
-  stepNum: { width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.07)", borderWidth: 1, borderColor: colors.borderSoft },
-  stepNumText: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.lilac },
-  stepTitle: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: colors.text },
-  stepDesc: { fontFamily: fonts.body, fontSize: 10.5, lineHeight: 15, color: colors.dim, marginTop: 2 },
-  payCard: { marginTop: 16, padding: 16 },
-  payTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.text },
-  payDesc: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 17, color: colors.muted, marginTop: 6 },
-  termsRow: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 44, marginTop: 12 },
-  checkbox: { width: 21, height: 21, borderRadius: 7, borderWidth: 1.5, borderColor: "rgba(255,255,255,0.2)", alignItems: "center", justifyContent: "center" },
-  checkboxOn: { backgroundColor: colors.lilac, borderColor: colors.lilac },
-  termsText: { flex: 1, fontFamily: fonts.body, fontSize: 11, color: colors.muted },
-  errorText: { fontFamily: fonts.body, fontSize: 11, color: colors.rose, marginTop: 8 },
-  primaryButton: { height: 50, borderRadius: 15, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 12 },
-  primaryText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.white },
-  ghostButton: { height: 48, borderRadius: 15, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: "rgba(255,255,255,0.035)" },
-  ghostText: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: colors.muted },
-  pendingBox: { flexDirection: "row", gap: 10, padding: 12, borderRadius: radii.md, borderWidth: 1, borderColor: `${colors.amber}35`, backgroundColor: `${colors.amber}10`, marginTop: 12 },
-  pendingDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.amber, marginTop: 5 },
-  pendingTitle: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.text },
-  pendingDesc: { fontFamily: fonts.body, fontSize: 10.5, lineHeight: 15, color: colors.muted, marginTop: 2 },
-  statusRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10 },
-  statusLabel: { fontFamily: fonts.body, fontSize: 10.5, color: colors.dim },
-  loadingRow: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 12 },
-  loadingText: { fontFamily: fonts.body, fontSize: 10.5, color: colors.dim },
-  successCard: { marginTop: 10, padding: 20, alignItems: "center" },
-  successIcon: { width: 58, height: 58, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: `${colors.emerald}12`, borderWidth: 1, borderColor: `${colors.emerald}30` },
-  successTitle: { fontFamily: fonts.display, fontSize: 24, color: colors.text, marginTop: 16 },
-  successDesc: { fontFamily: fonts.body, fontSize: 12, lineHeight: 18, color: colors.muted, textAlign: "center", marginTop: 6, marginBottom: 12 },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    hero: { marginTop: 10, padding: 18 },
+    heroTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+    heroTitle: { fontFamily: fonts.display, fontSize: 26, color: colors.text, letterSpacing: -0.6, marginTop: 18 },
+    heroPrice: { fontFamily: fonts.display, fontSize: 38, color: colors.text, letterSpacing: -1.4, marginTop: 2 },
+    heroMeta: { fontFamily: fonts.bodyMedium, fontSize: 11.5, color: colors.muted, marginTop: 4 },
+    compare: { marginTop: 18, borderRadius: radii.md, borderWidth: 1, borderColor: colors.borderSoft, backgroundColor: colors.veil(0.03), padding: 12 },
+    compareRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 4 },
+    compareIcon: { width: 28, height: 28, borderRadius: 9, alignItems: "center", justifyContent: "center", backgroundColor: colors.veil(0.05), borderWidth: 1, borderColor: colors.borderSoft },
+    compareIconActive: { backgroundColor: `${colors.emerald}14`, borderColor: `${colors.emerald}35` },
+    compareLabel: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.muted },
+    compareValue: { fontFamily: fonts.body, fontSize: 10.5, lineHeight: 15, color: colors.dim, marginTop: 1 },
+    compareDivider: { height: 1, backgroundColor: colors.borderSoft, marginVertical: 8 },
+    featureCard: { marginTop: 12, padding: 16, gap: 10 },
+    cardEyebrow: { fontFamily: fonts.bodyBold, fontSize: 8.5, letterSpacing: 1.7, color: colors.dim, marginBottom: 2 },
+    featureRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+    featureCheck: { width: 22, height: 22, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: `${colors.emerald}14`, borderWidth: 1, borderColor: `${colors.emerald}30` },
+    featureText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 12.5, color: colors.text, lineHeight: 18 },
+    bankCard: { marginTop: 12, padding: 16 },
+    bankHead: { flexDirection: "row", alignItems: "center", gap: 11, marginBottom: 12 },
+    bankIcon: { width: 38, height: 38, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: colors.veil(0.06), borderWidth: 1, borderColor: colors.borderSoft },
+    bankTitle: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text },
+    bankSub: { fontFamily: fonts.body, fontSize: 10, color: colors.dim, marginTop: 2 },
+    bankRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 14, paddingVertical: 9, borderTopWidth: 1, borderTopColor: colors.borderSoft },
+    bankLabel: { fontFamily: fonts.body, fontSize: 11, color: colors.dim },
+    bankValue: { flexShrink: 1, fontFamily: fonts.bodySemi, fontSize: 11.5, color: colors.text, textAlign: "right" },
+    steps: { marginTop: 16, gap: 12, paddingHorizontal: 4 },
+    stepRow: { flexDirection: "row", gap: 11, alignItems: "flex-start" },
+    stepNum: { width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: colors.veil(0.07), borderWidth: 1, borderColor: colors.borderSoft },
+    stepNumText: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.lilac },
+    stepTitle: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: colors.text },
+    stepDesc: { fontFamily: fonts.body, fontSize: 10.5, lineHeight: 15, color: colors.dim, marginTop: 2 },
+    payCard: { marginTop: 16, padding: 16 },
+    payTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.text },
+    payDesc: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 17, color: colors.muted, marginTop: 6 },
+    termsRow: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 44, marginTop: 12 },
+    checkbox: { width: 21, height: 21, borderRadius: 7, borderWidth: 1.5, borderColor: colors.veil(0.2), alignItems: "center", justifyContent: "center" },
+    checkboxOn: { backgroundColor: colors.lilac, borderColor: colors.lilac },
+    termsText: { flex: 1, fontFamily: fonts.body, fontSize: 11, color: colors.muted },
+    errorText: { fontFamily: fonts.body, fontSize: 11, color: colors.rose, marginTop: 8 },
+    primaryButton: { height: 50, borderRadius: 15, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 12 },
+    primaryText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.white },
+    ghostButton: { height: 48, borderRadius: 15, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.veil(0.035) },
+    ghostText: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: colors.muted },
+    pendingBox: { flexDirection: "row", gap: 10, padding: 12, borderRadius: radii.md, borderWidth: 1, borderColor: `${colors.amber}35`, backgroundColor: `${colors.amber}10`, marginTop: 12 },
+    pendingDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.amber, marginTop: 5 },
+    pendingTitle: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.text },
+    pendingDesc: { fontFamily: fonts.body, fontSize: 10.5, lineHeight: 15, color: colors.muted, marginTop: 2 },
+    statusRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10 },
+    statusLabel: { fontFamily: fonts.body, fontSize: 10.5, color: colors.dim },
+    loadingRow: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 12 },
+    loadingText: { fontFamily: fonts.body, fontSize: 10.5, color: colors.dim },
+    successCard: { marginTop: 10, padding: 20, alignItems: "center" },
+    successIcon: { width: 58, height: 58, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: `${colors.emerald}12`, borderWidth: 1, borderColor: `${colors.emerald}30` },
+    successTitle: { fontFamily: fonts.display, fontSize: 24, color: colors.text, marginTop: 16 },
+    successDesc: { fontFamily: fonts.body, fontSize: 12, lineHeight: 18, color: colors.muted, textAlign: "center", marginTop: 6, marginBottom: 12 },
+  });

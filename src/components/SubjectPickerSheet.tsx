@@ -5,9 +5,7 @@ import { Icon } from "@/components/Icon";
 import { PressableScale } from "@/components/ui";
 import { useBank } from "@/lib/bank";
 import { useResponsive } from "@/lib/responsive";
-import { colors, fonts, radii } from "@/lib/theme";
-
-const TINTS = ["#CDD2DA"];
+import { fonts, useColors, useThemedStyles, type Palette } from "@/lib/theme";
 
 function shortName(name: string): string {
   return name.replace(/^\d+\.\s+/, "");
@@ -33,6 +31,8 @@ export function SubjectPickerSheet({
   eyebrow?: string;
   title?: string;
 }) {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const { isTablet } = useResponsive();
   const bank = useBank();
@@ -49,7 +49,7 @@ export function SubjectPickerSheet({
   const groups = useMemo<Group[]>(() => {
     const needle = query.trim().toLowerCase();
     return bank.mains
-      .map((group, mainIndex) => {
+      .map((group) => {
         const main = group.name;
         const mainMatch = !needle || main.toLowerCase().includes(needle);
         const subs = mainMatch
@@ -58,14 +58,14 @@ export function SubjectPickerSheet({
         return {
           main,
           total: group.total,
-          tint: TINTS[mainIndex % TINTS.length],
+          tint: colors.lilac,
           subs,
           matches: mainMatch || subs.length > 0,
         };
       })
       .filter((g) => g.matches && g.total > 0)
       .map(({ main, total, tint, subs }) => ({ main, total, tint, subs }));
-  }, [bank, query]);
+  }, [bank, query, colors.lilac]);
 
   const choose = (main: string, sub: string) => {
     onSelect(main, sub);
@@ -194,77 +194,78 @@ export function SubjectPickerSheet({
   );
 }
 
-const styles = StyleSheet.create({
-  overlay: { flex: 1, justifyContent: "flex-end" },
-  backdrop: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: "rgba(3,3,8,0.72)",
-  },
-  sheet: {
-    flex: 1,
-    marginTop: 38,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    borderWidth: 1,
-    borderBottomWidth: 0,
-    borderColor: "rgba(255,255,255,0.1)",
-    backgroundColor: "#0C0C13",
-    paddingHorizontal: 20,
-  },
-  sheetTablet: {
-    width: "100%",
-    alignSelf: "center",
-    paddingHorizontal: 24,
-    borderBottomWidth: 1,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
-  },
-  head: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 10 },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 8.5, letterSpacing: 1.8, color: colors.lilac },
-  title: { fontFamily: fonts.display, fontSize: 22, color: colors.text, marginTop: 4 },
-  close: { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderSoft },
-  search: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 9,
-    height: 46,
-    borderRadius: 14,
-    paddingHorizontal: 13,
-    backgroundColor: "rgba(255,255,255,0.045)",
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-    marginTop: 18,
-  },
-  searchInput: { flex: 1, fontFamily: fonts.body, fontSize: 12.5, color: colors.text, paddingVertical: 0 },
-  list: { paddingTop: 14, gap: 8 },
-  allRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 11,
-    padding: 13,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.14)",
-    backgroundColor: "rgba(255,255,255,0.06)",
-  },
-  allIcon: { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.07)" },
-  allTitle: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text },
-  allMeta: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim, marginTop: 2 },
-  group: { borderRadius: 16, borderWidth: 1, borderColor: colors.borderSoft, backgroundColor: "rgba(255,255,255,0.028)", overflow: "hidden" },
-  groupHead: { flexDirection: "row", alignItems: "center", gap: 11, padding: 12 },
-  groupIcon: { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", borderWidth: 1 },
-  groupName: { fontFamily: fonts.bodySemi, fontSize: 12.8, color: colors.text },
-  groupMeta: { fontFamily: fonts.body, fontSize: 9, color: colors.dim, marginTop: 3 },
-  subs: { paddingHorizontal: 11, paddingBottom: 8, gap: 2 },
-  subRow: { flexDirection: "row", alignItems: "center", gap: 9, paddingVertical: 10, paddingHorizontal: 8, borderRadius: 11, backgroundColor: "rgba(255,255,255,0.03)", marginTop: 4 },
-  subDot: { width: 5, height: 5, borderRadius: 3 },
-  subName: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 10.8, lineHeight: 15, color: colors.muted },
-  subCount: { fontFamily: fonts.bodySemi, fontSize: 9.5, color: colors.dim },
-  add: { width: 24, height: 24, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.08)" },
-  empty: { alignItems: "center", gap: 8, paddingVertical: 36 },
-  emptyText: { fontFamily: fonts.body, fontSize: 11.5, color: colors.dim },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    overlay: { flex: 1, justifyContent: "flex-end" },
+    backdrop: {
+      position: "absolute",
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      backgroundColor: colors.scrim,
+    },
+    sheet: {
+      flex: 1,
+      marginTop: 38,
+      borderTopLeftRadius: 28,
+      borderTopRightRadius: 28,
+      borderWidth: 1,
+      borderBottomWidth: 0,
+      borderColor: colors.veil(0.1),
+      backgroundColor: colors.sheet,
+      paddingHorizontal: 20,
+    },
+    sheetTablet: {
+      width: "100%",
+      alignSelf: "center",
+      paddingHorizontal: 24,
+      borderBottomWidth: 1,
+      borderBottomLeftRadius: 28,
+      borderBottomRightRadius: 28,
+    },
+    head: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 10 },
+    eyebrow: { fontFamily: fonts.bodyBold, fontSize: 8.5, letterSpacing: 1.8, color: colors.lilac },
+    title: { fontFamily: fonts.display, fontSize: 22, color: colors.text, marginTop: 4 },
+    close: { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderSoft },
+    search: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 9,
+      height: 46,
+      borderRadius: 14,
+      paddingHorizontal: 13,
+      backgroundColor: colors.veil(0.045),
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+      marginTop: 18,
+    },
+    searchInput: { flex: 1, fontFamily: fonts.body, fontSize: 12.5, color: colors.text, paddingVertical: 0 },
+    list: { paddingTop: 14, gap: 8 },
+    allRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 11,
+      padding: 13,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: colors.veil(0.14),
+      backgroundColor: colors.veil(0.06),
+    },
+    allIcon: { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: colors.veil(0.07) },
+    allTitle: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text },
+    allMeta: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim, marginTop: 2 },
+    group: { borderRadius: 16, borderWidth: 1, borderColor: colors.borderSoft, backgroundColor: colors.veil(0.028), overflow: "hidden" },
+    groupHead: { flexDirection: "row", alignItems: "center", gap: 11, padding: 12 },
+    groupIcon: { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", borderWidth: 1 },
+    groupName: { fontFamily: fonts.bodySemi, fontSize: 12.8, color: colors.text },
+    groupMeta: { fontFamily: fonts.body, fontSize: 9, color: colors.dim, marginTop: 3 },
+    subs: { paddingHorizontal: 11, paddingBottom: 8, gap: 2 },
+    subRow: { flexDirection: "row", alignItems: "center", gap: 9, paddingVertical: 10, paddingHorizontal: 8, borderRadius: 11, backgroundColor: colors.veil(0.03), marginTop: 4 },
+    subDot: { width: 5, height: 5, borderRadius: 3 },
+    subName: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 10.8, lineHeight: 15, color: colors.muted },
+    subCount: { fontFamily: fonts.bodySemi, fontSize: 9.5, color: colors.dim },
+    add: { width: 24, height: 24, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: colors.veil(0.08) },
+    empty: { alignItems: "center", gap: 8, paddingVertical: 36 },
+    emptyText: { fontFamily: fonts.body, fontSize: 11.5, color: colors.dim },
+  });

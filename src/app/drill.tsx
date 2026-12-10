@@ -9,15 +9,15 @@ import { QuizSetupSheet } from "@/components/QuizSetupSheet";
 import { Chip, GlassCard, PressableScale, ProgressBar, Reveal } from "@/components/ui";
 import { useBank } from "@/lib/bank";
 import { useProgress } from "@/lib/progress";
-import { colors, fonts, radii } from "@/lib/theme";
-
-const TINTS = ["#CDD2DA"];
+import { fonts, radii, useColors, useThemedStyles, type Palette } from "@/lib/theme";
 
 function shortName(name: string): string {
   return name.replace(/^\d+\.\s+/, "");
 }
 
 export default function Drill() {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const bank = useBank();
   const progress = useProgress();
   const router = useRouter();
@@ -129,7 +129,7 @@ export default function Drill() {
           const isOpen = expanded === main.name || !!query;
           const answered = answeredByMain.get(main.name) || 0;
           const pct = answered / Math.max(1, main.total);
-          const tint = TINTS[i % TINTS.length];
+          const tint = colors.lilac;
           return (
             <Reveal key={main.name} delay={60 + i * 55}>
               <GlassCard>
@@ -226,6 +226,7 @@ export default function Drill() {
 }
 
 function Chevron({ open }: { open: boolean }) {
+  const colors = useColors();
   const rot = useSharedValue(0);
   useEffect(() => {
     rot.value = withTiming(open ? 90 : 0, { duration: 260 });
@@ -238,57 +239,58 @@ function Chevron({ open }: { open: boolean }) {
   );
 }
 
-const styles = StyleSheet.create({
-  searchWrap: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    marginTop: 22,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderRadius: radii.md,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-  },
-  searchInput: {
-    flex: 1,
-    fontFamily: fonts.bodyMedium,
-    fontSize: 13.5,
-    color: colors.text,
-    padding: 0,
-  },
-  clear: {
-    width: 22,
-    height: 22,
-    borderRadius: 8,
-    backgroundColor: "rgba(255,255,255,0.06)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  metaRow: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 16 },
-  metaItem: { gap: 2 },
-  metaValue: { fontFamily: fonts.display, fontSize: 16, color: colors.text },
-  metaLabel: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim },
-  metaDivider: { width: 1, height: 24, backgroundColor: colors.borderSoft },
-  sync: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, paddingVertical: 7, borderRadius: radii.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderSoft },
-  syncDot: { width: 5, height: 5, borderRadius: 3 },
-  syncText: { fontFamily: fonts.bodySemi, fontSize: 10, color: colors.muted },
-  chips: { gap: 8, paddingTop: 18, paddingRight: 20, paddingBottom: 2 },
-  mainHead: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, paddingBottom: 10 },
-  mainIcon: { width: 42, height: 42, borderRadius: 14, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-  mainLetter: { fontFamily: fonts.display, fontSize: 17 },
-  mainName: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text },
-  mainMeta: { fontFamily: fonts.body, fontSize: 10.5, color: colors.dim, marginTop: 3 },
-  mainProgress: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, paddingBottom: 14 },
-  mainPct: { fontFamily: fonts.bodySemi, fontSize: 9.5, color: colors.muted, width: 30, textAlign: "right" },
-  subList: { borderTopWidth: 1, borderTopColor: colors.borderSoft, paddingHorizontal: 14, paddingBottom: 6 },
-  subRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.035)" },
-  subInfo: { flex: 1 },
-  subName: { fontFamily: fonts.bodyMedium, fontSize: 12.3, color: colors.text, lineHeight: 17 },
-  subMeta: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim, marginTop: 3 },
-  subStart: { width: 30, height: 30, borderRadius: 10, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-  emptyText: { fontFamily: fonts.body, fontSize: 13, color: colors.muted, textAlign: "center" },
-  footer: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 22, opacity: 0.75 },
-  footerText: { flex: 1, fontFamily: fonts.body, fontSize: 10.5, color: colors.dim, lineHeight: 15 },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    searchWrap: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+      marginTop: 22,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+      borderRadius: radii.md,
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+    },
+    searchInput: {
+      flex: 1,
+      fontFamily: fonts.bodyMedium,
+      fontSize: 13.5,
+      color: colors.text,
+      padding: 0,
+    },
+    clear: {
+      width: 22,
+      height: 22,
+      borderRadius: 8,
+      backgroundColor: colors.veil(0.06),
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    metaRow: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 16 },
+    metaItem: { gap: 2 },
+    metaValue: { fontFamily: fonts.display, fontSize: 16, color: colors.text },
+    metaLabel: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim },
+    metaDivider: { width: 1, height: 24, backgroundColor: colors.borderSoft },
+    sync: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, paddingVertical: 7, borderRadius: radii.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderSoft },
+    syncDot: { width: 5, height: 5, borderRadius: 3 },
+    syncText: { fontFamily: fonts.bodySemi, fontSize: 10, color: colors.muted },
+    chips: { gap: 8, paddingTop: 18, paddingRight: 20, paddingBottom: 2 },
+    mainHead: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, paddingBottom: 10 },
+    mainIcon: { width: 42, height: 42, borderRadius: 14, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+    mainLetter: { fontFamily: fonts.display, fontSize: 17 },
+    mainName: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text },
+    mainMeta: { fontFamily: fonts.body, fontSize: 10.5, color: colors.dim, marginTop: 3 },
+    mainProgress: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, paddingBottom: 14 },
+    mainPct: { fontFamily: fonts.bodySemi, fontSize: 9.5, color: colors.muted, width: 30, textAlign: "right" },
+    subList: { borderTopWidth: 1, borderTopColor: colors.borderSoft, paddingHorizontal: 14, paddingBottom: 6 },
+    subRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.veil(0.035) },
+    subInfo: { flex: 1 },
+    subName: { fontFamily: fonts.bodyMedium, fontSize: 12.3, color: colors.text, lineHeight: 17 },
+    subMeta: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim, marginTop: 3 },
+    subStart: { width: 30, height: 30, borderRadius: 10, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+    emptyText: { fontFamily: fonts.body, fontSize: 13, color: colors.muted, textAlign: "center" },
+    footer: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 22, opacity: 0.75 },
+    footerText: { flex: 1, fontFamily: fonts.body, fontSize: 10.5, color: colors.dim, lineHeight: 15 },
+  });

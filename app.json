@@ -6,20 +6,20 @@
     "orientation": "default",
     "icon": "./assets/icon.png",
     "scheme": "lexlab",
-    "userInterfaceStyle": "dark",
-    "backgroundColor": "#07070B",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#0A0918",
     "ios": {
       "supportsTablet": true,
-      "userInterfaceStyle": "dark"
+      "userInterfaceStyle": "automatic"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#07070B",
+        "backgroundColor": "#0A0918",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "userInterfaceStyle": "dark",
+      "userInterfaceStyle": "automatic",
       "predictiveBackGestureEnabled": true
     },
     "web": {
@@ -32,11 +32,11 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#07070B",
+          "backgroundColor": "#0A0918",
           "image": "./assets/splash-icon.png",
           "imageWidth": 160,
           "dark": {
-            "backgroundColor": "#07070B",
+            "backgroundColor": "#0A0918",
             "image": "./assets/splash-icon.png"
           }
         }

@@ -8,7 +8,7 @@ import { Icon } from "@/components/Icon";
 import { GlassCard, PressableScale, Reveal, SectionHeader } from "@/components/ui";
 import { useBank } from "@/lib/bank";
 import { createLaunch, shuffle } from "@/lib/quizLaunch";
-import { colors, fonts } from "@/lib/theme";
+import { fonts, useColors, useThemedStyles, type Palette } from "@/lib/theme";
 import type { QuizMode } from "@/lib/types";
 
 type Pair = { key: string; main: string; sub: string; count: number };
@@ -19,6 +19,8 @@ function shortName(name: string): string {
 }
 
 export default function Custom() {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const bank = useBank();
   const [sel, setSel] = useState<Record<string, number>>({});
@@ -164,7 +166,7 @@ export default function Custom() {
           <View style={styles.startRow}>
             <PressableScale onPress={start} disabled={selectedTotal === 0} scaleTo={0.98} style={{ flex: 1 }}>
               <LinearGradient
-                colors={["#4F5763", "#30353D"]}
+                colors={colors.gradAction}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={[styles.startBtn, selectedTotal === 0 && { opacity: 0.4 }]}
@@ -254,7 +256,7 @@ export default function Custom() {
                         <View key={pair.key} style={styles.subRow}>
                           <PressableScale onPress={() => toggle(pair.key, pair.count)} scaleTo={0.9}>
                             <View style={[styles.check, on && styles.checkOn]}>
-                              {on ? <Icon name="check" size={11} color={colors.white} strokeWidth={2.6} /> : null}
+                              {on ? <Icon name="check" size={11} color={colors.text} strokeWidth={2.6} /> : null}
                             </View>
                           </PressableScale>
                           <View style={{ flex: 1 }}>
@@ -300,6 +302,7 @@ export default function Custom() {
 }
 
 function MiniStat({ value, label }: { value: string; label: string }) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.miniStat}>
       <Text style={styles.miniValue}>{value}</Text>
@@ -308,148 +311,149 @@ function MiniStat({ value, label }: { value: string; label: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  summary: { marginTop: 18, padding: 16 },
-  summaryHead: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
-  summaryTitle: { fontFamily: fonts.display, fontSize: 17, color: colors.text },
-  summaryCaption: { fontFamily: fonts.body, fontSize: 9.5, lineHeight: 14, color: colors.dim, marginTop: 4 },
-  modeToggle: {
-    flexDirection: "row",
-    padding: 3,
-    borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.04)",
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-  },
-  modeBtn: { paddingHorizontal: 10, height: 30, borderRadius: 999, alignItems: "center", justifyContent: "center" },
-  modeActive: { backgroundColor: "rgba(255,255,255,0.11)" },
-  modeText: { fontFamily: fonts.bodySemi, fontSize: 9.5, color: colors.dim },
-  modeTextActive: { color: colors.white },
-  statsRow: { flexDirection: "row", gap: 8, marginTop: 15 },
-  miniStat: {
-    flex: 1,
-    minHeight: 55,
-    borderRadius: 13,
-    padding: 10,
-    justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.032)",
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-  },
-  miniValue: { fontFamily: fonts.display, fontSize: 16, color: colors.text, letterSpacing: -0.3 },
-  miniLabel: { fontFamily: fonts.body, fontSize: 8.5, color: colors.dim, marginTop: 3 },
-  startRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 13 },
-  startBtn: {
-    height: 50,
-    borderRadius: 15,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-  },
-  startText: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.white },
-  clearBtn: {
-    width: 50,
-    height: 50,
-    borderRadius: 15,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-    backgroundColor: "rgba(255,255,255,0.035)",
-  },
-  bundleList: { gap: 8 },
-  bundle: {
-    padding: 13,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  bundleTop: { flexDirection: "row", alignItems: "center", gap: 7 },
-  bundleTitle: { flex: 1, fontFamily: fonts.bodySemi, fontSize: 11.5, color: colors.text },
-  bundleTag: {
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-    borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.06)",
-  },
-  bundleTagText: { fontFamily: fonts.bodySemi, fontSize: 7.5, color: colors.muted },
-  bundleDesc: { fontFamily: fonts.body, fontSize: 9, lineHeight: 13, color: colors.dim, marginTop: 4 },
-  bundleMeta: { fontFamily: fonts.body, fontSize: 8.5, color: colors.dim, marginTop: 5 },
-  addBtn: {
-    height: 34,
-    paddingHorizontal: 10,
-    borderRadius: 11,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.14)",
-    backgroundColor: "rgba(255,255,255,0.05)",
-  },
-  addText: { fontFamily: fonts.bodySemi, fontSize: 9, color: colors.lilac },
-  mainList: { gap: 10 },
-  mainHead: { flexDirection: "row", alignItems: "center", gap: 8, padding: 6, paddingRight: 12 },
-  mainHeadInner: { flexDirection: "row", alignItems: "center", gap: 10, padding: 8 },
-  mainIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-  },
-  mainLetter: { fontFamily: fonts.display, fontSize: 14, color: colors.lilac },
-  mainName: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: colors.text },
-  mainMeta: { fontFamily: fonts.body, fontSize: 9, color: colors.dim, marginTop: 3 },
-  allBtn: {
-    height: 32,
-    paddingHorizontal: 12,
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-    backgroundColor: "rgba(255,255,255,0.035)",
-  },
-  allText: { fontFamily: fonts.bodySemi, fontSize: 9.5, color: colors.muted },
-  subList: { borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.05)", paddingHorizontal: 12, paddingBottom: 6 },
-  subRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 9,
-    paddingVertical: 9,
-    borderBottomWidth: 1,
-    borderBottomColor: "rgba(255,255,255,0.035)",
-  },
-  check: {
-    width: 22,
-    height: 22,
-    borderRadius: 7,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.18)",
-  },
-  checkOn: { backgroundColor: "rgba(255,255,255,0.16)", borderColor: "rgba(255,255,255,0.28)" },
-  subName: { fontFamily: fonts.bodyMedium, fontSize: 10.5, lineHeight: 15, color: colors.muted },
-  subCount: { fontFamily: fonts.body, fontSize: 8.5, color: colors.dim, marginTop: 2 },
-  stepper: { flexDirection: "row", alignItems: "center", gap: 2 },
-  stepBtn: {
-    width: 30,
-    height: 30,
-    borderRadius: 9,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-    backgroundColor: "rgba(255,255,255,0.03)",
-  },
-  stepText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.muted },
-  stepValue: { width: 34, height: 30, alignItems: "center", justifyContent: "center" },
-  stepValueText: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.text },
-  footer: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 18, opacity: 0.75 },
-  footerText: { flex: 1, fontFamily: fonts.body, fontSize: 9.5, color: colors.dim, lineHeight: 14 },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    summary: { marginTop: 18, padding: 16 },
+    summaryHead: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
+    summaryTitle: { fontFamily: fonts.display, fontSize: 17, color: colors.text },
+    summaryCaption: { fontFamily: fonts.body, fontSize: 9.5, lineHeight: 14, color: colors.dim, marginTop: 4 },
+    modeToggle: {
+      flexDirection: "row",
+      padding: 3,
+      borderRadius: 999,
+      backgroundColor: colors.veil(0.04),
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+    },
+    modeBtn: { paddingHorizontal: 10, height: 30, borderRadius: 999, alignItems: "center", justifyContent: "center" },
+    modeActive: { backgroundColor: colors.veil(0.11) },
+    modeText: { fontFamily: fonts.bodySemi, fontSize: 9.5, color: colors.dim },
+    modeTextActive: { color: colors.text },
+    statsRow: { flexDirection: "row", gap: 8, marginTop: 15 },
+    miniStat: {
+      flex: 1,
+      minHeight: 55,
+      borderRadius: 13,
+      padding: 10,
+      justifyContent: "center",
+      backgroundColor: colors.veil(0.032),
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+    },
+    miniValue: { fontFamily: fonts.display, fontSize: 16, color: colors.text, letterSpacing: -0.3 },
+    miniLabel: { fontFamily: fonts.body, fontSize: 8.5, color: colors.dim, marginTop: 3 },
+    startRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 13 },
+    startBtn: {
+      height: 50,
+      borderRadius: 15,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 8,
+    },
+    startText: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.white },
+    clearBtn: {
+      width: 50,
+      height: 50,
+      borderRadius: 15,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+      backgroundColor: colors.veil(0.035),
+    },
+    bundleList: { gap: 8 },
+    bundle: {
+      padding: 13,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+    },
+    bundleTop: { flexDirection: "row", alignItems: "center", gap: 7 },
+    bundleTitle: { flex: 1, fontFamily: fonts.bodySemi, fontSize: 11.5, color: colors.text },
+    bundleTag: {
+      paddingHorizontal: 7,
+      paddingVertical: 3,
+      borderRadius: 999,
+      backgroundColor: colors.veil(0.06),
+    },
+    bundleTagText: { fontFamily: fonts.bodySemi, fontSize: 7.5, color: colors.muted },
+    bundleDesc: { fontFamily: fonts.body, fontSize: 9, lineHeight: 13, color: colors.dim, marginTop: 4 },
+    bundleMeta: { fontFamily: fonts.body, fontSize: 8.5, color: colors.dim, marginTop: 5 },
+    addBtn: {
+      height: 34,
+      paddingHorizontal: 10,
+      borderRadius: 11,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 4,
+      borderWidth: 1,
+      borderColor: colors.veil(0.14),
+      backgroundColor: colors.veil(0.05),
+    },
+    addText: { fontFamily: fonts.bodySemi, fontSize: 9, color: colors.lilac },
+    mainList: { gap: 10 },
+    mainHead: { flexDirection: "row", alignItems: "center", gap: 8, padding: 6, paddingRight: 12 },
+    mainHeadInner: { flexDirection: "row", alignItems: "center", gap: 10, padding: 8 },
+    mainIcon: {
+      width: 36,
+      height: 36,
+      borderRadius: 12,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.veil(0.05),
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+    },
+    mainLetter: { fontFamily: fonts.display, fontSize: 14, color: colors.lilac },
+    mainName: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: colors.text },
+    mainMeta: { fontFamily: fonts.body, fontSize: 9, color: colors.dim, marginTop: 3 },
+    allBtn: {
+      height: 32,
+      paddingHorizontal: 12,
+      borderRadius: 10,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+      backgroundColor: colors.veil(0.035),
+    },
+    allText: { fontFamily: fonts.bodySemi, fontSize: 9.5, color: colors.muted },
+    subList: { borderTopWidth: 1, borderTopColor: colors.veil(0.05), paddingHorizontal: 12, paddingBottom: 6 },
+    subRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 9,
+      paddingVertical: 9,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.veil(0.035),
+    },
+    check: {
+      width: 22,
+      height: 22,
+      borderRadius: 7,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 1,
+      borderColor: colors.veil(0.18),
+    },
+    checkOn: { backgroundColor: colors.veil(0.16), borderColor: colors.veil(0.28) },
+    subName: { fontFamily: fonts.bodyMedium, fontSize: 10.5, lineHeight: 15, color: colors.muted },
+    subCount: { fontFamily: fonts.body, fontSize: 8.5, color: colors.dim, marginTop: 2 },
+    stepper: { flexDirection: "row", alignItems: "center", gap: 2 },
+    stepBtn: {
+      width: 30,
+      height: 30,
+      borderRadius: 9,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+      backgroundColor: colors.veil(0.03),
+    },
+    stepText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.muted },
+    stepValue: { width: 34, height: 30, alignItems: "center", justifyContent: "center" },
+    stepValueText: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.text },
+    footer: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 18, opacity: 0.75 },
+    footerText: { flex: 1, fontFamily: fonts.body, fontSize: 9.5, color: colors.dim, lineHeight: 14 },
+  });

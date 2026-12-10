@@ -94,7 +94,7 @@ export function BankProvider({ children }: { children: React.ReactNode }) {
   const [lastError, setLastError] = useState<string | null>(null);
   const mounted = useRef(true);
   const questionsRef = useRef(questions);
-  const cacheKey = `${CACHE_PREFIX}:${auth.user?.id ?? "guest"}`;
+  const cacheKey = auth.user?.id ? `${CACHE_PREFIX}:${auth.user.id}` : null;
 
   useEffect(() => {
     mounted.current = true;
@@ -104,14 +104,14 @@ export function BankProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const refresh = useCallback(async () => {
+    if (!auth.token || !cacheKey) return;
     setSyncing(true);
     try {
-      const attempts: { url: string; token: string | null; timeout: number }[] = [
-        { url: LIVE_URL, token: auth.token, timeout: 12000 },
+      const attempts: { url: string; token: string; timeout: number }[] = [
+        { url: LIVE_URL, token: auth.token, timeout: 20000 },
       ];
       if (PROD_URL !== LIVE_URL) {
         attempts.push({ url: PROD_URL, token: auth.token, timeout: 20000 });
-        if (auth.token) attempts.push({ url: PROD_URL, token: null, timeout: 20000 });
       }
 
       let unique: BankQuestion[] | null = null;
@@ -144,7 +144,7 @@ export function BankProvider({ children }: { children: React.ReactNode }) {
   }, [auth.token, cacheKey]);
 
   useEffect(() => {
-    if (!auth.hydrated) return;
+    if (!auth.hydrated || !auth.user || !cacheKey) return;
     let alive = true;
     setQuestions(SEED_QUESTIONS);
     questionsRef.current = SEED_QUESTIONS;
@@ -168,7 +168,7 @@ export function BankProvider({ children }: { children: React.ReactNode }) {
     return () => {
       alive = false;
     };
-  }, [auth.hydrated, cacheKey, refresh]);
+  }, [auth.hydrated, auth.user?.id, cacheKey, refresh]);
 
   const mains = useMemo<MainGroup[]>(() => {
     const map = new Map<string, Map<string, number>>();

@@ -8,11 +8,11 @@ Status labels: `PUSHED <sha>`, `LOCAL`, `UNCOMMITTED`, `MIXED`. Every completed 
 
 ## Product maturity
 
-- **Product version: 0.9.0 — release candidate** (assessed 2026-10-23). Core mobile flows are feature-complete, but this is not 1.0 until the LawTest mobile backend is deployed, the production payment flow is verified, and real-device/store release QA passes. The Expo app version `1.0.0` is configuration metadata, not a product-release claim.
+- **Product version: 0.9.2 — release candidate** (assessed 2026-11-05). Core mobile flows are feature-complete and the app is now account-only: no guest mode, every route is guarded, and production login works. The app now has a full light/dark theme system with a dark-indigo default and a persisted Гэрэл/Харанхуй switch in Profile → Тохиргоо. Still not 1.0 until the production payment flow is verified and real-device/store release QA passes. The Expo app version `1.0.0` is configuration metadata, not a product-release claim.
 
 ## Retrospective product-version judgment
 
-The date-based IDs below remain the implementation record. This table is a retrospective judgment of how complete the mobile app was after each batch; it is not a claim that these were tagged releases. The current product version is **0.9.0**.
+The date-based IDs below remain the implementation record. This table is a retrospective judgment of how complete the mobile app was after each batch; it is not a claim that these were tagged releases. The current product version is **0.9.1**.
 
 | Implementation | Effective product version | Judgment |
 | --- | --- | --- |
@@ -29,8 +29,54 @@ The date-based IDs below remain the implementation record. This table is a retro
 | v2026.10.23.7 | 0.8.2 | Drill category UX correction. |
 | v2026.10.23.8 | 0.8.3 | Picker minimization across study setup. |
 | v2026.10.23.9 | 0.9.0 | Versioning and release-candidate documentation. |
+| v2026.10.30.3 | 0.9.1 | Account-only release hardening: guarded routes, guest removal, flush tab bar, cleaner login. |
+| v2026.11.05.1 | 0.9.2 | Light/dark theme system; dark theme re-hued from graphite to dark indigo; theme switch in settings. |
 
 ## Versions (newest first)
+
+### v2026.11.05.1 — Light/dark theming + dark-indigo palette + theme switch in settings — UNCOMMITTED
+
+**Date:** 2026-11-05 · **Product version after:** 0.9.2
+
+- **Theme runtime:** `src/lib/theme.ts` was replaced by `src/lib/theme.tsx`, which exports `darkColors` / `lightColors` palettes (`Palette` type), a `ThemeProvider` (AsyncStorage key `lexlab.theme.v1`, default `dark`) and the `useTheme()` / `useColors()` / `useThemeMode()` / `useThemedStyles(factory)` hooks. Every screen/component's module-level `StyleSheet.create` became `const makeStyles = (colors: Palette) => StyleSheet.create(...)` resolved with `useThemedStyles(makeStyles)`, so all styles rebuild on theme change. `useThemedStyles` memoizes per palette, and `makeStyles` factories are module-level so identity is stable.
+- **Dark theme is now dark indigo, not graphite:** page `#0A0918`, aurora top `#151233`, indigo-tinted glass (`card` `rgba(165,180,252,0.065)`), indigo borders, accent `lilac #C7D2FE` / `violet #818CF8`, and indigo brand/action/avatar gradients (`#4F46E5 → #4338CA → #312E81`). Semantic emerald/rose kept; the old grey `amber` is now a soft gold (PRO/pending/streak).
+- **Light theme:** `#F3F4FD` paper background, white glass cards, ink text `#15153A`, indigo accents `#4F46E5`, light indigo aurora.
+- **New tokens:** `colors.veil(α)` (translucent neutral wash: indigo-white in dark, indigo ink in light), `colors.onBrand(α)` (always-white content on saturated indigo gradients), gradient tuples `gradBrand/gradAction/gradAvatar/gradAccent/gradCard/gradGold/gradSuccess/gradDanger`, and surfaces `sheet`, `scrim`, `barTint`, `shadow`, `blurTint`, `statusBarStyle`. ~200 hard-coded `rgba(255,255,255,α)` and grey `#5D6470/#343A43`-style gradients across 24 files were replaced with these tokens.
+- **Settings UI:** Profile → Тохиргоо now has a «Горим» row with a Гэрэл / Харанхуй segmented control (`ThemeSettingRow` in `src/app/(tabs)/profile.tsx`); the choice persists and applies instantly without a remount. New `sun` icon in `src/components/Icon.tsx` (dark uses the existing `moon`).
+- **App chrome:** `src/app/_layout.tsx` wraps the tree in `ThemeProvider`, drives `<StatusBar style={colors.statusBarStyle}>`, the stack `contentStyle` and the hydrated placeholder; tab layout `sceneStyle` and the `Screen` root follow the palette. `TabBar` uses `BlurView tint={colors.blurTint}` + `colors.barTint`; `Aurora` uses `sceneTop/sceneGlow/dotsFill/vignette`; modals/sheets use `colors.sheet`/`colors.scrim`; `app.json` `userInterfaceStyle` is `automatic` (was `dark`) with root/splash background `#0A0918`, and `Appearance.setColorScheme(mode)` keeps native alerts/keyboards in sync.
+- Files touched: `src/lib/theme.tsx` (new), `app.json`, `src/app/_layout.tsx`, `(tabs)/_layout.tsx`, `index`, `practice`, `subjects`, `profile`, `browse`, `custom`, `drill`, `exam-setup`, `login`, `mistakes`, `quiz`, `result`, `saved`, `upgrade`, `Aurora`, `ConfirmDialog`, `Icon`, `LoadingScreen`, `LogoMark`, `NotificationBell`, `PageHeader`, `PlanBoard`, `ProgressRing`, `QuestionGridModal`, `QuizOption`, `QuizSetupSheet`, `Screen`, `SubjectPickerSheet`, `TabBar`, `ui`. Layout, copy, logic, animations and props were preserved; only colour wiring changed.
+- Verified: `cmd /c "npx tsc --noEmit"` clean; `cmd /c "npx expo export --platform web --output-dir dist-test"` green (20 web bundles); Playwright at 390x844 against that static build with `/api/profile` mocked and other API calls aborted — login, home, profile, subjects, exam-setup and quiz all render with zero page errors in **both** themes; clicking «Гэрэл» flips the live profile screen to light and writes `lexlab.theme.v1=light`, clicking «Харанхуй» restores the identical dark rendering (same screenshot hash) and writes `dark`; light/dark loading screen checked too. `npx expo lint` remains unconfigured (per RULES.md).
+- Uncommitted in this repo; no push.
+
+### v2026.10.30.3 — Account-only app + login/tab-bar UX — UNCOMMITTED
+
+**Date:** 2026-10-30 · **Product version after:** 0.9.1
+
+- Removed guest mode: no guest button/divider on login, no guest profile card, no guest plan note, and the bank no longer fetches/caches guest questions. `src/lib/bank.tsx` now requires a signed-in user + token.
+- `src/app/_layout.tsx` now uses Expo Router `Stack.Protected` (`guard={auth.hydrated && !!auth.user}`) for every app screen and `guard={!signedIn}` for `/login` (`redirectTo="/login"` / `"/"`). Signed-out deep links (`/quiz`, `/browse`, `/plan`, `/upgrade`) land on login; sign-out flips back automatically. A blank view is shown while auth storage hydrates.
+- Tab bar is flush with the bottom: `src/components/TabBar.tsx` wrapper `bottom: 0`, full-width glass surface, safe-area padding moved inside the bar (`Math.max(insets.bottom, 8)`), row 64/72, no floating vertical gap. `testID="tab-bar"` / `"tab-bar-surface"` added for layout checks.
+- Login simplified in `src/app/login.tsx`: removed close button, secure pill, benefits chips, guest divider/button and terms footer; compact centered logo/title/subtitle + form card + forgot/register links. Phone and password labels (and the field containers) are pressable and focus their inputs via refs; submit validation re-focuses the invalid field.
+- Keyboard UX: `src/components/Screen.tsx` ScrollViews now default to `keyboardShouldPersistTaps="handled"` and `keyboardDismissMode` (`interactive` iOS / `on-drag`), and the login keeps `KeyboardAvoidingView` (`padding` iOS) with a `flexGrow` centered content container.
+- Verified: `npx tsc --noEmit` clean; `npx expo export --platform web --no-minify` green; `npx expo export --platform android` green (1,683 modules); Playwright 25/25 at 390x844 and 1024x768 — signed-out redirects, guest UI absent, label→phone focus, login form → tabs, sign-out → login, tab-bar bottom = viewport bottom (phone full width; tablet capped 720). Screenshots reviewed for login/home/profile.
+- Uncommitted in this repo; no push.
+
+### v2026.10.30.2 — Production mobile backend deployed — MIXED (LawTest `a5ad9fe`)
+
+**Date:** 2026-10-30 · **Product version after:** 0.9.0 (unchanged)
+
+- LawTest deployed the mobile auth backend: `POST /api/mobile/login` (phone + bcrypt → 30-day HS256 token), `requestUserId`/`requestAccessScope` bearer auth, CORS through `src/proxy.ts`, and bearer support on questions/profile/attempts/mistakes/saved-exams/study-todos/announcements/payment-requests.
+- Verified against `https://lawtest-rho.vercel.app` with a disposable Neon user: 35/35 E2E (login success/wrong/unknown, bearer reads + writes, guest 1,848 vs paid 4,588, invalid/forged/password-revoked tokens, CORS, web NextAuth cookie login). Test user deleted after.
+- No mobile code change; `.env.local` from `v2026.10.30.1` already targets production. Product maturity stays **0.9.0**: the deployed-backend criterion is now met, but production payment-flow verification and real-device/store release QA remain.
+- This doc entry is uncommitted; the server code is pushed in LawTest `a5ad9fe`.
+
+### v2026.10.30.1 — Dev API points at the deployed Vercel API — UNCOMMITTED
+
+**Date:** 2026-10-30 · **Product version after:** 0.9.0 (unchanged)
+
+- Added gitignored `.env.local` with `EXPO_PUBLIC_API_URL=https://lawtest-rho.vercel.app`. `src/lib/api.ts` already prioritizes this override over the `__DEV__` Metro-host:3000 fallback, so Expo dev builds call production without a local LawTest server.
+- Verified `@expo/env` loads `.env.local`; a `--dev` web export logs `env: load .env.local` / `env: export EXPO_PUBLIC_API_URL` and the bundle embeds the production URL; `npx tsc --noEmit` clean.
+- Known gap: production has no mobile backend (`/api/mobile/login` 404, no bearer acceptance, no CORS headers), so the app is guest-only against prod with 1,848 free questions. Deploying the mobile backend is required for login/sync and the full 4,588-question bank.
+- No product-version change.
 
 ### v2026.10.23.11 — Product version bump policy — PUSHED `d5ac2eb`
 

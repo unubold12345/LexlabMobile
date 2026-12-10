@@ -2,48 +2,50 @@ import React, { useEffect } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { Icon } from "@/components/Icon";
-import { colors, fonts, radii } from "@/lib/theme";
+import { fonts, radii, useColors, useThemedStyles, type Palette } from "@/lib/theme";
 import { tap } from "@/lib/haptics";
 
 export type OptionState = "idle" | "selected" | "correct" | "wrong" | "dimmed";
 
-const TONES: Record<OptionState, { border: string; bg: string; text: string; badgeBg: string; badgeText: string }> = {
+type Tone = { border: string; bg: string; text: string; badgeBg: string; badgeText: string };
+
+const optionTones = (colors: Palette): Record<OptionState, Tone> => ({
   idle: {
     border: colors.border,
-    bg: "rgba(255,255,255,0.035)",
+    bg: colors.veil(0.035),
     text: colors.text,
-    badgeBg: "rgba(255,255,255,0.06)",
+    badgeBg: colors.veil(0.06),
     badgeText: colors.muted,
   },
   selected: {
-    border: "rgba(255,255,255,0.55)",
-    bg: "rgba(255,255,255,0.09)",
+    border: colors.isDark ? colors.veil(0.55) : colors.indigo,
+    bg: colors.veil(0.09),
     text: colors.text,
-    badgeBg: "rgba(255,255,255,0.16)",
+    badgeBg: colors.veil(0.16),
     badgeText: colors.text,
   },
   correct: {
-    border: "rgba(52,211,153,0.8)",
-    bg: "rgba(16,185,129,0.13)",
-    text: "#D1FAE5",
-    badgeBg: "rgba(16,185,129,0.28)",
-    badgeText: "#A7F3D0",
+    border: `${colors.emerald}cc`,
+    bg: colors.isDark ? "rgba(16,185,129,0.13)" : "rgba(5,150,105,0.10)",
+    text: colors.isDark ? "#D1FAE5" : colors.emeraldDeep,
+    badgeBg: colors.isDark ? "rgba(16,185,129,0.28)" : "rgba(5,150,105,0.16)",
+    badgeText: colors.isDark ? "#A7F3D0" : colors.emeraldDeep,
   },
   wrong: {
-    border: "rgba(251,113,133,0.8)",
-    bg: "rgba(225,29,72,0.13)",
-    text: "#FFE4E6",
-    badgeBg: "rgba(225,29,72,0.28)",
-    badgeText: "#FECDD3",
+    border: `${colors.rose}cc`,
+    bg: colors.isDark ? "rgba(225,29,72,0.13)" : "rgba(225,29,72,0.09)",
+    text: colors.isDark ? "#FFE4E6" : colors.roseDeep,
+    badgeBg: colors.isDark ? "rgba(225,29,72,0.28)" : "rgba(225,29,72,0.14)",
+    badgeText: colors.isDark ? "#FECDD3" : colors.roseDeep,
   },
   dimmed: {
-    border: "rgba(255,255,255,0.04)",
-    bg: "rgba(255,255,255,0.02)",
-    text: "rgba(246,245,251,0.35)",
-    badgeBg: "rgba(255,255,255,0.03)",
-    badgeText: "rgba(255,255,255,0.25)",
+    border: colors.veil(0.04),
+    bg: colors.veil(0.02),
+    text: colors.veil(0.35),
+    badgeBg: colors.veil(0.03),
+    badgeText: colors.veil(0.25),
   },
-};
+});
 
 export function QuizOption({
   letter,
@@ -60,7 +62,9 @@ export function QuizOption({
   showLetter?: boolean;
   onPress: () => void;
 }) {
-  const tone = TONES[state];
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
+  const tone = optionTones(colors)[state];
   const border = useSharedValue(tone.border);
   const bg = useSharedValue(tone.bg);
   const scale = useSharedValue(1);
@@ -114,20 +118,21 @@ export function QuizOption({
   );
 }
 
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingVertical: 15,
-    paddingHorizontal: 15,
-    borderRadius: radii.md,
-    borderWidth: 1.2,
-    minHeight: 60,
-  },
-  badge: { width: 28, height: 28, borderRadius: 9, alignItems: "center", justifyContent: "center" },
-  letter: { fontFamily: fonts.bodyBold, fontSize: 12.5 },
-  text: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 21 },
-  dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.14)", marginRight: 4 },
-  checkWrap: { width: 22, alignItems: "flex-end" },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    row: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      paddingVertical: 15,
+      paddingHorizontal: 15,
+      borderRadius: radii.md,
+      borderWidth: 1.2,
+      minHeight: 60,
+    },
+    badge: { width: 28, height: 28, borderRadius: 9, alignItems: "center", justifyContent: "center" },
+    letter: { fontFamily: fonts.bodyBold, fontSize: 12.5 },
+    text: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 21 },
+    dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: colors.veil(0.14), marginRight: 4 },
+    checkWrap: { width: 22, alignItems: "flex-end" },
+  });
