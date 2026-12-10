@@ -16,6 +16,8 @@ import {
 } from "@/components/ui";
 import { useProgress } from "@/lib/progress";
 import { useAuth } from "@/lib/auth";
+import { formatPrice } from "@/lib/catalog";
+import { usePlanStatus } from "@/lib/planStatus";
 import { useResponsive } from "@/lib/responsive";
 import { fonts, radii, useColors, useTheme, useThemedStyles, type Palette, type ThemeMode } from "@/lib/theme";
 
@@ -31,6 +33,9 @@ export default function Profile() {
   const initial = progress.name.trim().charAt(0).toUpperCase() || "L";
   const levelPct = progress.levelInto / Math.max(1, progress.levelSpan);
   const hasFull = auth.user?.role === "ADMIN" || !!auth.user?.paidAt || !!auth.user?.hasPaid;
+  // Current (admin-set) price for the upgrade card; only asked while access is closed.
+  const plan = usePlanStatus(!!auth.token && !hasFull);
+  const price = formatPrice(plan.price);
   const { width, gutter, maxContentWidth, isTablet } = useResponsive();
   const contentWidth = Math.min(width, maxContentWidth) - gutter * 2;
   const achColumns = isTablet ? (contentWidth >= 660 ? 6 : 4) : 3;
@@ -143,10 +148,10 @@ export default function Profile() {
             <View style={{ flex: 1 }}>
               <Text style={styles.upgradeTitle}>{hasFull ? "Бүтэн эрх нээгдсэн" : "Эрх авах"}</Text>
               <Text style={styles.upgradeDesc}>
-                {hasFull ? "Бүх ангилал, шалгалт, хадгалах нээлттэй." : "Бүх сорилго, шалгалт, хадгалах — 39,900₮"}
+                {hasFull ? "Бүх ангилал, шалгалт, хадгалах нээлттэй." : `Бүх сорилго, шалгалт, хадгалах — ${price}`}
               </Text>
             </View>
-            <Tag text={hasFull ? "PRO" : "39,900₮"} tint={hasFull ? colors.emerald : colors.amber} />
+            <Tag text={hasFull ? "PRO" : price} tint={hasFull ? colors.emerald : colors.amber} />
             <Icon name="chevronRight" size={16} color={colors.dim} />
           </GlassCard>
         </PressableScale>

@@ -2,11 +2,11 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { SEED_QUESTIONS } from "@/data/seed";
 import { useAuth } from "@/lib/auth";
-import { apiUrl } from "@/lib/api";
+import { apiUrl, MAINTENANCE_MESSAGE, PRODUCTION_BASE } from "@/lib/api";
 import type { BankQuestion, MainGroup } from "@/lib/types";
 
 const LIVE_URL = apiUrl("/api/questions?full=1");
-const PROD_URL = "https://lawtest-rho.vercel.app/api/questions?full=1";
+const PROD_URL = `${PRODUCTION_BASE}/api/questions?full=1`;
 const CACHE_PREFIX = "lexlab.bank.v2";
 
 type RawQuestion = {
@@ -43,6 +43,8 @@ function normalize(raw: RawQuestion): BankQuestion | null {
   };
 }
 
+class MaintenanceError extends Error {}
+
 async function fetchQuestions(url: string, token: string | null, timeoutMs: number): Promise<BankQuestion[]> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -50,6 +52,10 @@ async function fetchQuestions(url: string, token: string | null, timeoutMs: numb
     const headers = new Headers();
     if (token) headers.set("Authorization", `Bearer ${token}`);
     const res = await fetch(url, { signal: controller.signal, headers });
+    if (res.status === 503) {
+      const body = (await res.json().catch(() => null)) as { maintenance?: unknown } | null;
+      if (body?.maintenance === true) throw new MaintenanceError();
+    }
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = (await res.json()) as { questions?: RawQuestion[] };
     const normalized = (data.questions || [])
@@ -79,6 +85,7 @@ type BankValue = {
   live: boolean;
   syncedAt: number | null;
   lastError: string | null;
+  maintenance: boolean;
   refresh: () => Promise<void>;
   byMain: (main: string, sub?: string) => BankQuestion[];
 };
@@ -115,17 +122,23 @@ export function BankProvider({ children }: { children: React.ReactNode }) {
       }
 
       let unique: BankQuestion[] | null = null;
+      let maintenance = false;
       for (const attempt of attempts) {
         try {
           unique = await fetchQuestions(attempt.url, attempt.token, attempt.timeout);
           break;
-        } catch {
+        } catch (error) {
+          // The site is in maintenance: every endpoint will answer the same.
+          if (error instanceof MaintenanceError) {
+            maintenance = true;
+            break;
+          }
           // try the next endpoint
         }
       }
       if (!mounted.current) return;
       if (!unique) {
-        setLastError("Асуултын сан татагдсангүй. Офлайн сан ашиглаж байна.");
+        setLastError(maintenance ? MAINTENANCE_MESSAGE : "Асуултын сан татагдсангүй. Офлайн сан ашиглаж байна.");
         return;
       }
 
@@ -144,7 +157,8 @@ export function BankProvider({ children }: { children: React.ReactNode }) {
   }, [auth.token, cacheKey]);
 
   useEffect(() => {
-    if (!auth.hydrated || !auth.user || !cacheKey) return;
+    // Signed-out users are on the login screen: load nothing until there is an account.
+    if (!auth.hydrated || !auth.user || !auth.token || !cacheKey) return;
     let alive = true;
     setQuestions(SEED_QUESTIONS);
     questionsRef.current = SEED_QUESTIONS;
@@ -168,7 +182,7 @@ export function BankProvider({ children }: { children: React.ReactNode }) {
     return () => {
       alive = false;
     };
-  }, [auth.hydrated, auth.user?.id, cacheKey, refresh]);
+  }, [auth.hydrated, auth.user?.id, auth.token, cacheKey, refresh]);
 
   const mains = useMemo<MainGroup[]>(() => {
     const map = new Map<string, Map<string, number>>();
@@ -206,6 +220,7 @@ export function BankProvider({ children }: { children: React.ReactNode }) {
       live,
       syncedAt,
       lastError,
+      maintenance: lastError === MAINTENANCE_MESSAGE,
       refresh,
       byMain,
     }),

@@ -171,13 +171,11 @@ export default function Mistakes() {
             </View>
             <Text style={styles.emptyTitle}>Их алддаг сорилгууд</Text>
             <Text style={styles.emptyText}>
-              {auth.token
-                ? "Хоёр ба түүнээс дээш удаа алдсан сорилго энд гарна. Шалгалт өгч эхлээрэй."
-                : "Нэвтэрч орвол алдсан сорилгууд чинь бүх төхөөрөмжид хадгалагдана."}
+              Хоёр ба түүнээс дээш удаа алдсан сорилго энд гарна. Шалгалт өгч эхлээрэй.
             </Text>
-            <PressableScale onPress={() => router.push(auth.token ? "/exam-setup" : "/login")} scaleTo={0.97}>
+            <PressableScale onPress={() => router.push("/exam-setup")} scaleTo={0.97}>
               <View style={styles.emptyBtn}>
-                <Text style={styles.emptyBtnText}>{auth.token ? "Шалгалт эхлэх" : "Нэвтрэх"}</Text>
+                <Text style={styles.emptyBtnText}>Шалгалт эхлэх</Text>
                 <Icon name="arrowRight" size={14} color={colors.text} />
               </View>
             </PressableScale>

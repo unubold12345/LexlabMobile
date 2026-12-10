@@ -13,6 +13,7 @@ import {
 import type { TextInputInstance } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Screen } from "@/components/Screen";
+import { TermsSheet } from "@/components/TermsSheet";
 import { Icon } from "@/components/Icon";
 import { LogoMark } from "@/components/LogoMark";
 import { PressableScale, Reveal } from "@/components/ui";
@@ -31,6 +32,7 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [focused, setFocused] = useState<"phone" | "password" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [termsOpen, setTermsOpen] = useState(false);
   const phoneRef = useRef<TextInputInstance>(null);
   const passwordRef = useRef<TextInputInstance>(null);
 
@@ -52,6 +54,7 @@ export default function Login() {
     }
     setError(null);
     try {
+      // The root stack opens the app once the session is stored.
       await auth.signIn(cleanPhone, password);
     } catch (e) {
       const message = e instanceof Error ? e.message : "";
@@ -80,7 +83,7 @@ export default function Login() {
               <LogoMark size={54} />
               <Text style={styles.title}>Нэвтрэх</Text>
               <Text style={styles.subtitle}>
-                Бүх асуулт, явц, алдааны түүх таны бүх төхөөрөмж дээр хадгалагдана.
+                2026 оны бэлтгэлд нэвтэрч орно. Асуулт, явц, алдааны түүх таны бүх төхөөрөмж дээр хадгалагдана.
               </Text>
             </View>
           </Reveal>
@@ -202,8 +205,17 @@ export default function Login() {
               </Pressable>
             </View>
           </Reveal>
+
+          <Text style={styles.footer}>
+            Нэвтэрснээр та Lexlab-ийн{" "}
+            <Text style={styles.footerLink} onPress={() => setTermsOpen(true)} accessibilityRole="link">
+              үйлчилгээний нөхцөл
+            </Text>
+            -ийг хүлээн зөвшөөрнө.
+          </Text>
         </View>
       </Screen>
+      <TermsSheet visible={termsOpen} onClose={() => setTermsOpen(false)} />
     </KeyboardAvoidingView>
   );
 }
@@ -289,4 +301,15 @@ const makeStyles = (colors: Palette) =>
     links: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, marginTop: 18 },
     linkText: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.muted },
     linkDivider: { width: 1, height: 12, backgroundColor: colors.border },
+    footer: {
+      fontFamily: fonts.body,
+      fontSize: 10,
+      lineHeight: 15,
+      color: colors.dim,
+      textAlign: "center",
+      maxWidth: 300,
+      alignSelf: "center",
+      marginTop: 24,
+    },
+    footerLink: { textDecorationLine: "underline", color: colors.muted },
   });

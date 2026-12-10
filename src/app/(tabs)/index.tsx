@@ -127,7 +127,9 @@ export default function Home() {
           <View style={styles.libraryRow}>
             <View style={[styles.libraryDot, bank.lastError && { backgroundColor: colors.rose }]} />
             <Text style={[styles.libraryText, bank.lastError && { color: colors.rose }]}>
-              {bank.lastError
+              {bank.maintenance
+                ? "Lexlab шинэчлэгдэж байна · Дахин оролдох"
+                : bank.lastError
                 ? "Асуултын сан татагдсангүй · Дахин оролдох"
                 : `${bank.total.toLocaleString()} асуулт · ${bank.mains.length} сэдэв`}
             </Text>
