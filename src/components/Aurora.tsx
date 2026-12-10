@@ -8,6 +8,10 @@ const GLOW_STOPS = ["rgba(99,102,241,0.05)", "rgba(99,102,241,0)"] as const;
 
 export function Aurora({ intense = false }: { intense?: boolean }) {
   const colors = useColors();
+  // Minimal palettes draw a plain page: no glow, dot grid or vignette.
+  if (!colors.sceneEffects) {
+    return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg }]} />;
+  }
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.root]}>
       <LinearGradient

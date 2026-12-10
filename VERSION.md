@@ -8,7 +8,7 @@ Status labels: `PUSHED <sha>`, `LOCAL`, `UNCOMMITTED`, `MIXED`. Every completed 
 
 ## Product maturity
 
-- **Product version: 0.9.2 — release candidate** (assessed 2026-11-05). Core mobile flows are feature-complete and the app is now account-only: no guest mode, every route is guarded, and production login works. The app now has a full light/dark theme system with a dark-indigo default and a persisted Гэрэл/Харанхуй switch in Profile → Тохиргоо. Still not 1.0 until the production payment flow is verified and real-device/store release QA passes. The Expo app version `1.0.0` is configuration metadata, not a product-release claim.
+- **Product version: 0.9.4 — release candidate** (assessed 2026-12-11). Core mobile flows are feature-complete and the app is account-only. It is in step with the web 1.4.5: QPay checkout with the API price, Terms, maintenance notice, and the exam picker at the start of every session. The dark theme is now a minimal, darker design taken from references (Material 3 scheme from the brand indigo, Apple HIG dark mode), and the light theme and Гэрэл/Харанхуй switch stay. Still not 1.0 until the production payment flow is verified and real-device/store release QA passes. The Expo app version `1.0.0` is configuration metadata, not a product-release claim.
 
 ## Retrospective product-version judgment
 
@@ -31,10 +31,30 @@ The date-based IDs below remain the implementation record. This table is a retro
 | v2026.10.23.9 | 0.9.0 | Versioning and release-candidate documentation. |
 | v2026.10.30.3 | 0.9.1 | Account-only release hardening: guarded routes, guest removal, flush tab bar, cleaner login. |
 | v2026.11.05.1 | 0.9.2 | Light/dark theme system; dark theme re-hued from graphite to dark indigo; theme switch in settings. |
+| v2026.12.11.1 | 0.9.3 | Web 1.4.5 sync (QPay, Terms, maintenance, lexlab.site) and exam picker, ported onto the local design. |
+| v2026.12.11.2 | 0.9.4 | Darker, minimal dark theme from references (M3 scheme from #6366F1, HIG dark mode). |
 
 ## Versions (newest first)
 
-### v2026.11.05.1 — Light/dark theming + dark-indigo palette + theme switch in settings — UNCOMMITTED
+### v2026.12.11.2 — Darker reference-based dark design on the local theme — PUSHED (see `START.md`)
+
+**Date:** 2026-12-11 · **Product version after:** 0.9.4
+
+- Replaces the cloud's `v2026.12.10.3` dark design, which was built on the old graphite theme and is not on `main`. This one is built on the local light/dark theme system.
+- `src/lib/theme.tsx` dark palette: the Material 3 "Content" dark scheme generated from `#6366F1` with `@material/material-color-utilities` 0.3.0 (`SchemeContent`, dark). Page `#0D0D15` (N4), cards `#1B1B23` (N10), elevated/sheet `#292932` (N17), borders N17/N22, text `#E4E1ED` / `#C7C4D7` / `#908FA0`, accent tones `#2F2EBE`–`#C0C1FF`. Dark gradients are solid fills; `veil` is neutral. Light palette unchanged.
+- New `sceneEffects` token: dark draws a plain page (no aurora glow, dot grid or vignette); light keeps them. `src/components/Aurora.tsx` honours it. `app.json` splash/root background `#0D0D15`.
+- References and rules: `RULES.md` "Dark design system" (Apple HIG Dark Mode and Color, the 2026 trend round-up on designstudiouiux.com, M3 colour utilities).
+- Verified: `npx tsc --noEmit` clean; Expo web dev server at 375x812 with a stored preview session: exam picker, Home, Profile, QPay checkout and the Terms sheet render in the new dark design, light mode still renders, no console errors apart from the expected network/CORS failures (no local API). Contrast computed for every text token on every surface (all ≥ 4.5:1).
+
+### v2026.12.11.1 — Web 1.4.5 sync and exam picker ported onto the local design — PUSHED (see `START.md`)
+
+**Date:** 2026-12-11 · **Product version after:** 0.9.3
+
+- The cloud session (PR #1, `3004267`, `db1af31`) built these features on the old graphite design. They are re-applied here on top of the local light/dark work (`d12816f`), keeping the local design: QPay checkout (invoice, bank-app buttons, QR, polling + «Шалгах», automatic unlock), price from the API, Terms copied from the web (`src/lib/terms.ts`, `src/components/TermsSheet.tsx`) linked from checkout and login, maintenance notice, production API `https://lexlab.site`, exam picker `/exams` at the start of every session with Home's exam chip, and a website purchase opening access without a restart.
+- Local pieces kept where both sides changed: root `Stack.Protected` guards, simplified login (now with the Terms footer), `PlanBoard`, profile account card. New screens (`exams`, `upgrade`, `TermsSheet`) use `useColors()` + `useThemedStyles`.
+- Verified: `npx tsc --noEmit` clean.
+
+### v2026.11.05.1 — Light/dark theming + dark-indigo palette + theme switch in settings — PUSHED `d12816f`
 
 **Date:** 2026-11-05 · **Product version after:** 0.9.2
 
@@ -48,7 +68,7 @@ The date-based IDs below remain the implementation record. This table is a retro
 - Verified: `cmd /c "npx tsc --noEmit"` clean; `cmd /c "npx expo export --platform web --output-dir dist-test"` green (20 web bundles); Playwright at 390x844 against that static build with `/api/profile` mocked and other API calls aborted — login, home, profile, subjects, exam-setup and quiz all render with zero page errors in **both** themes; clicking «Гэрэл» flips the live profile screen to light and writes `lexlab.theme.v1=light`, clicking «Харанхуй» restores the identical dark rendering (same screenshot hash) and writes `dark`; light/dark loading screen checked too. `npx expo lint` remains unconfigured (per RULES.md).
 - Uncommitted in this repo; no push.
 
-### v2026.10.30.3 — Account-only app + login/tab-bar UX — UNCOMMITTED
+### v2026.10.30.3 — Account-only app + login/tab-bar UX — PUSHED `d12816f`
 
 **Date:** 2026-10-30 · **Product version after:** 0.9.1
 

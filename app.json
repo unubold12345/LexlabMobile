@@ -7,14 +7,14 @@
     "icon": "./assets/icon.png",
     "scheme": "lexlab",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#0A0918",
+    "backgroundColor": "#0D0D15",
     "ios": {
       "supportsTablet": true,
       "userInterfaceStyle": "automatic"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#0A0918",
+        "backgroundColor": "#0D0D15",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -32,11 +32,11 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0A0918",
+          "backgroundColor": "#0D0D15",
           "image": "./assets/splash-icon.png",
           "imageWidth": 160,
           "dark": {
-            "backgroundColor": "#0A0918",
+            "backgroundColor": "#0D0D15",
             "image": "./assets/splash-icon.png"
           }
         }

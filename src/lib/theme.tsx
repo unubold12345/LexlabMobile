@@ -13,6 +13,11 @@ export type Palette = {
   bg: string;
   /** Slightly lifted page background (sheets, pressed rows). */
   bgSoft: string;
+  /**
+   * Whether the page background draws the aurora glow, dot grid and vignette.
+   * Off in dark: minimal, depth from lighter surfaces only (Apple HIG Dark Mode).
+   */
+  sceneEffects: boolean;
   /** Aurora gradient start (top of the screen). */
   sceneTop: string;
   /** Aurora radial glow tint. */
@@ -70,47 +75,54 @@ export type Palette = {
 
 const veilFor = (rgb: string) => (alpha: number) => `rgba(${rgb},${alpha})`;
 
+// Dark palette: Material 3 "Content" dark scheme generated from the brand seed #6366F1
+// with Google's @material/material-color-utilities (no hand-picked tones). Roles used:
+// neutral tones 4/6/10/17/22 for surfaces, onSurface / onSurfaceVariant / outline for text,
+// primary tones 30-80 for the single accent. See RULES.md "Dark design system".
 const darkColors: Palette = {
   mode: "dark",
   isDark: true,
-  bg: "#0A0918",
-  bgSoft: "#0F0E22",
-  sceneTop: "#151233",
-  sceneGlow: "rgba(99,102,241,0.22)",
-  dotsFill: "#C7D2FE",
-  vignette: "rgba(3,2,12,0.32)",
-  card: "rgba(165,180,252,0.065)",
-  cardStrong: "rgba(165,180,252,0.115)",
-  border: "rgba(165,180,252,0.16)",
-  borderSoft: "rgba(165,180,252,0.09)",
-  text: "#F1F2FF",
-  muted: "#A5A9CB",
-  dim: "#74779C",
+  sceneEffects: false,
+  bg: "#0D0D15", // surfaceContainerLowest (N4): dark grey, not pure black
+  bgSoft: "#13131B", // surface (N6)
+  sceneTop: "#0D0D15",
+  sceneGlow: "rgba(13,13,21,0)",
+  dotsFill: "#0D0D15",
+  vignette: "rgba(0,0,0,0)",
+  card: "#1B1B23", // surfaceContainerLow (N10): elevated = brighter
+  cardStrong: "#292932", // surfaceContainerHigh (N17)
+  border: "#34343D", // surfaceContainerHighest (N22)
+  borderSoft: "#292932", // surfaceContainerHigh (N17)
+  text: "#E4E1ED", // onSurface: 13.3:1 on card
+  muted: "#C7C4D7", // onSurfaceVariant: 10.0:1 on card
+  dim: "#908FA0", // outline: 5.4:1 on card
   white: "#FFFFFF",
-  indigo: "#6366F1",
-  indigoDeep: "#4F46E5",
-  violet: "#818CF8",
-  lilac: "#C7D2FE",
-  pink: "#A5B4FC",
+  indigo: "#6366F1", // primary T50 (seed)
+  indigoDeep: "#494BD6", // primary T40
+  violet: "#8083FF", // primary T60
+  lilac: "#C0C1FF", // primary T80 = M3 dark primary
+  pink: "#A0A3FF", // primary T70
   emerald: "#34D399",
   emeraldDeep: "#10B981",
   rose: "#FB7185",
   roseDeep: "#E11D48",
   amber: "#E9C46A",
   amberDeep: "#D4A33F",
-  shadow: "#05030F",
-  sheet: "#12112B",
-  scrim: "rgba(3,3,8,0.76)",
-  barTint: "rgba(12,11,32,0.86)",
+  shadow: "#000000", // M3 shadow
+  sheet: "#292932", // surfaceContainerHigh: modals sit on the brighter elevated level
+  scrim: "rgba(0,0,0,0.6)", // M3 scrim
+  barTint: "rgba(31,31,39,0.86)", // surfaceContainer (N12); glass only on the tab bar
   blurTint: "dark",
   statusBarStyle: "light",
-  veil: veilFor("165,180,252"),
+  veil: veilFor("228,225,237"), // onSurface: neutral wash, no tint ("apply color sparingly")
   onBrand: veilFor("255,255,255"),
-  gradBrand: ["#4F46E5", "#4338CA", "#312E81"],
-  gradAction: ["#6366F1", "#4338CA"],
-  gradAvatar: ["#6366F1", "#3730A3"],
-  gradAccent: ["#818CF8", "#C7D2FE"],
-  gradCard: ["rgba(165,180,252,0.08)", "rgba(165,180,252,0.025)"],
+  // Solid fills (equal stops): one accent, no decorative gradients. White on T30 is 10.8:1,
+  // on T40 7.8:1.
+  gradBrand: ["#2F2EBE", "#2F2EBE"], // primary T30
+  gradAction: ["#494BD6", "#494BD6"], // primary T40
+  gradAvatar: ["#3C3DCA", "#3C3DCA"], // primary T35
+  gradAccent: ["#C0C1FF", "#C0C1FF"], // primary T80
+  gradCard: ["#1B1B23", "#1B1B23"], // surfaceContainerLow
   gradGold: ["#E9C46A", "#C99B3F"],
   gradSuccess: ["#10B981", "#34D399"],
   gradDanger: ["#E11D48", "#FB7185"],
@@ -119,6 +131,7 @@ const darkColors: Palette = {
 const lightColors: Palette = {
   mode: "light",
   isDark: false,
+  sceneEffects: true,
   bg: "#F3F4FD",
   bgSoft: "#FFFFFF",
   sceneTop: "#E8EAFE",
