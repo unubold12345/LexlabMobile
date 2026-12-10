@@ -14,7 +14,7 @@ Moving this folder did NOT move the backend. The app still talks to the Lexlab N
 - Local dev API: the LawTest server on port 3000 (or 3010 for the revenue dashboard)
 - Endpoints used: `/api/mobile/login`, `/api/questions?full=1`, `/api/profile`, `/api/attempts`, `/api/mistakes`, `/api/saved-exams`, `/api/study/todos`, `/api/announcements`, `/api/announcements/read`, `/api/payment-requests?planId=lawyer-2026-full` (GET: purchase state + current price), `/api/payments/qpay` (POST: QPay invoice), `/api/payments/qpay/check` (GET poll / POST check)
 - Server-side auth/CORS stays in LawTest: `src/lib/mobileAuth.ts`, `src/app/api/mobile/login`, `requestUserId(req)` in the API routes, and the `/api/*` CORS headers in `src/proxy.ts`. All of it is on LawTest `main` (mobile auth since `a5ad9fe`, 2026-10-30).
-- Exception: the `price` field of `GET /api/payment-requests` is on LawTest branch `claude/beautiful-dijkstra-uqv97y`, not yet on `main`. Until it lands the app shows the catalog default 39,900₮ before an invoice exists (the invoice shows the amount actually charged).
+- The `price` field of `GET /api/payment-requests` (current admin-set price) is on LawTest `main` since PR #4 (`337906f`, deployed 2026-12-10).
 - During admin maintenance every API route answers 503 `{ maintenance: true }`; the app shows "Lexlab шинэчлэгдэж байна".
 
 `src/lib/api.ts` auto-targets the Metro host on port 3000 only in `__DEV__`; production builds fall back to `PRODUCTION_BASE`. Override with `EXPO_PUBLIC_API_URL` when needed. `src/lib/bank.tsx` falls back to `PRODUCTION_BASE` when the configured API fails.
