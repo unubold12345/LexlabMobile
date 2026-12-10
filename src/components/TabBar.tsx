@@ -2,7 +2,6 @@ import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { BlurView } from "expo-blur";
-import { LinearGradient } from "expo-linear-gradient";
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { Icon, IconName } from "@/components/Icon";
 import { useResponsive } from "@/lib/responsive";
@@ -32,15 +31,11 @@ export function FloatingTabBar({ state, emitter, navigateToTab, insets }: Bottom
         },
       ]}
     >
-      <View style={[styles.shadow, { width: "100%", maxWidth: barMaxWidth }]}>
+      {/* Apple HIG Tab bars: the bar floats above the content and its items
+          rest on a translucent glass background. */}
+      <View style={{ width: "100%", maxWidth: barMaxWidth }}>
         <BlurView intensity={60} tint="dark" style={styles.bar}>
           <View style={styles.barTint} />
-          <LinearGradient
-            colors={["rgba(255,255,255,0.10)", "rgba(255,255,255,0)"]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 0, y: 1 }}
-            style={styles.topEdge}
-          />
           <View style={[styles.row, isTablet && styles.rowTablet]}>
             {TABS.map((tab) => {
               const route = state.routes.find((r) => r.name === tab.name);
@@ -71,14 +66,12 @@ export function FloatingTabBar({ state, emitter, navigateToTab, insets }: Bottom
                         entering={FadeIn.duration(160)}
                         exiting={FadeOut.duration(120)}
                         style={styles.activePill}
-                      >
-                        <View style={styles.activeSheen} />
-                      </Animated.View>
+                      />
                     ) : null}
                     <Icon
                       name={tab.icon}
                       size={isTablet ? 23 : 21}
-                      color={isFocused ? colors.text : colors.dim}
+                      color={isFocused ? colors.accent : colors.dim}
                       strokeWidth={isFocused ? 2.1 : 1.7}
                     />
                     <Text
@@ -103,26 +96,17 @@ export function FloatingTabBar({ state, emitter, navigateToTab, insets }: Bottom
 
 const styles = StyleSheet.create({
   wrap: { position: "absolute", left: 0, right: 0, alignItems: "center" },
-  shadow: {
-    borderRadius: 26,
-    shadowColor: "#000",
-    shadowOpacity: 0.5,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 12 },
-    elevation: 16,
-  },
   bar: {
     borderRadius: 26,
     overflow: "hidden",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
+    borderColor: colors.borderSoft,
   },
-  barTint: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(9,9,15,0.88)" },
-  topEdge: { position: "absolute", top: 0, left: 24, right: 24, height: 1, opacity: 0.7 },
+  barTint: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(28,28,30,0.78)" },
   row: { flexDirection: "row", height: 66, alignItems: "center", paddingHorizontal: 6 },
   rowTablet: { height: 74, paddingHorizontal: 10 },
-  tab: { flex: 1, height: 54, alignItems: "center", justifyContent: "center" },
-  tabInner: { alignItems: "center", justifyContent: "center", gap: 4, paddingHorizontal: 14, paddingVertical: 7, borderRadius: radii.pill },
+  tab: { flex: 1, height: 56, alignItems: "center", justifyContent: "center" },
+  tabInner: { alignItems: "center", justifyContent: "center", gap: 3, paddingHorizontal: 14, paddingVertical: 6, borderRadius: radii.pill },
   tabInnerTablet: { gap: 5, paddingHorizontal: 20, paddingVertical: 9 },
   activePill: {
     position: "absolute",
@@ -131,20 +115,9 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     borderRadius: 16,
-    backgroundColor: "rgba(255,255,255,0.085)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.13)",
-    overflow: "hidden",
+    backgroundColor: colors.surfaceHigh,
   },
-  activeSheen: {
-    position: "absolute",
-    top: 0,
-    left: 6,
-    right: 6,
-    height: 1,
-    backgroundColor: "rgba(255,255,255,0.18)",
-  },
-  label: { fontFamily: fonts.bodySemi, fontSize: 9.5, letterSpacing: 0.2, color: colors.dim },
-  labelTablet: { fontSize: 10.5 },
-  labelActive: { color: colors.text, fontFamily: fonts.bodyBold },
+  label: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.dim },
+  labelTablet: { fontSize: 12 },
+  labelActive: { color: colors.accent, fontFamily: fonts.bodyBold },
 });

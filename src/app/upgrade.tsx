@@ -190,9 +190,9 @@ export default function Upgrade() {
               {EDITION.title} хувилбарын бүх ангилал, шалгалт танд нээлттэй.
             </Text>
             <PressableScale onPress={() => router.push("/subjects")} scaleTo={0.98} style={styles.fullWidth}>
-              <LinearGradient colors={["#4F5763", "#30353D"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.primaryButton}>
+              <LinearGradient colors={[colors.accent, colors.accent]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.primaryButton}>
                 <Text style={styles.primaryText}>Бүх сорилго</Text>
-                <Icon name="arrowRight" size={16} color={colors.white} strokeWidth={2} />
+                <Icon name="arrowRight" size={16} color={colors.onAccent} strokeWidth={2} />
               </LinearGradient>
             </PressableScale>
             <PressableScale onPress={() => router.push("/exam-setup")} scaleTo={0.98} style={styles.fullWidth}>
@@ -339,7 +339,7 @@ export default function Upgrade() {
                   accessibilityLabel="Үйлчилгээний нөхцөлийг уншиж, зөвшөөрч байна"
                 >
                   <View style={[styles.checkbox, accepted && styles.checkboxOn]}>
-                    {accepted ? <Icon name="check" size={12} color={colors.bg} strokeWidth={3} /> : null}
+                    {accepted ? <Icon name="check" size={12} color={colors.onAccent} strokeWidth={3} /> : null}
                   </View>
                 </Pressable>
                 <Text style={styles.termsText}>
@@ -351,7 +351,7 @@ export default function Upgrade() {
               </View>
               <PressableScale onPress={() => void start()} scaleTo={0.98} disabled={!accepted || busy}>
                 <LinearGradient
-                  colors={accepted ? ["#4F5763", "#30353D"] : ["rgba(255,255,255,0.10)", "rgba(255,255,255,0.06)"]}
+                  colors={accepted ? [colors.accent, colors.accent] : [colors.surfaceHigh, colors.surfaceHigh]}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                   style={styles.primaryButton}
@@ -359,7 +359,7 @@ export default function Upgrade() {
                   <Text style={[styles.primaryText, !accepted && { color: colors.dim }]}>
                     {busy ? "Нэхэмжлэх үүсгэж байна..." : `QPay-ээр ${formatPrice(amount)} төлөх`}
                   </Text>
-                  <Icon name="arrowRight" size={16} color={accepted ? colors.white : colors.dim} strokeWidth={2} />
+                  <Icon name="arrowRight" size={16} color={accepted ? colors.onAccent : colors.dim} strokeWidth={2} />
                 </LinearGradient>
               </PressableScale>
               {error ? <Text style={[styles.errorText, styles.center]}>{error}</Text> : null}
@@ -405,53 +405,53 @@ const styles = StyleSheet.create({
   heroTitle: { fontFamily: fonts.display, fontSize: 26, color: colors.text, letterSpacing: -0.6, marginTop: 14 },
   heroPrice: { fontFamily: fonts.display, fontSize: 38, color: colors.text, letterSpacing: -1.4, marginTop: 2 },
   heroMeta: { fontFamily: fonts.bodyMedium, fontSize: 11.5, color: colors.muted, marginTop: 4 },
-  features: { marginTop: 16, gap: 10, borderRadius: radii.md, borderWidth: 1, borderColor: colors.borderSoft, backgroundColor: "rgba(255,255,255,0.03)", padding: 12 },
+  features: { marginTop: 16, gap: 10, borderRadius: radii.md, borderWidth: 1, borderColor: colors.borderSoft, backgroundColor: colors.surface, padding: 12 },
   featureRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   featureCheck: { width: 22, height: 22, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: `${colors.emerald}14`, borderWidth: 1, borderColor: `${colors.emerald}30` },
   featureText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 12.5, color: colors.text, lineHeight: 18 },
-  freeNote: { fontFamily: fonts.body, fontSize: 10.5, lineHeight: 15, color: colors.dim, marginTop: 12 },
+  freeNote: { fontFamily: fonts.body, fontSize: 11, lineHeight: 15, color: colors.dim, marginTop: 12 },
   payCard: { marginTop: 12, padding: 16 },
   payTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.text },
   payDesc: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 17, color: colors.muted, marginTop: 4 },
   steps: { flexDirection: "row", gap: 8, marginTop: 16 },
   step: { flex: 1, gap: 7, minWidth: 0 },
-  stepBar: { height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.08)" },
+  stepBar: { height: 4, borderRadius: 2, backgroundColor: colors.surfaceHigh },
   stepBarOn: { backgroundColor: colors.lilac },
-  stepLabel: { fontFamily: fonts.body, fontSize: 10.5, color: colors.dim },
+  stepLabel: { fontFamily: fonts.body, fontSize: 11, color: colors.dim },
   stepLabelReached: { color: colors.muted },
   stepLabelCurrent: { fontFamily: fonts.bodySemi, color: colors.text },
-  noticeBox: { flexDirection: "row", gap: 10, padding: 12, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: "rgba(255,255,255,0.04)", marginTop: 14 },
-  noticeText: { flex: 1, fontFamily: fonts.body, fontSize: 10.5, lineHeight: 15, color: colors.muted },
+  noticeBox: { flexDirection: "row", gap: 10, padding: 12, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, marginTop: 14 },
+  noticeText: { flex: 1, fontFamily: fonts.body, fontSize: 11, lineHeight: 15, color: colors.muted },
   termsRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52, marginTop: 14, paddingHorizontal: 12, borderRadius: radii.md, borderWidth: 1, borderColor: colors.borderSoft },
-  checkbox: { width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: "rgba(255,255,255,0.22)", alignItems: "center", justifyContent: "center" },
+  checkbox: { width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: colors.border, alignItems: "center", justifyContent: "center" },
   checkboxOn: { backgroundColor: colors.lilac, borderColor: colors.lilac },
   termsText: { flex: 1, fontFamily: fonts.body, fontSize: 11.5, lineHeight: 17, color: colors.muted, paddingVertical: 10 },
   termsLink: { fontFamily: fonts.bodyBold, color: colors.text, textDecorationLine: "underline" },
   errorText: { fontFamily: fonts.body, fontSize: 11, lineHeight: 16, color: colors.rose, marginTop: 8 },
   primaryButton: { height: 50, borderRadius: 15, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 12, paddingHorizontal: 16 },
-  primaryText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.white },
-  ghostButton: { height: 48, borderRadius: 15, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: "rgba(255,255,255,0.035)" },
+  primaryText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.onAccent},
+  ghostButton: { height: 48, borderRadius: 15, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   ghostText: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: colors.muted },
   pendingBox: { flexDirection: "row", alignItems: "center", gap: 10, padding: 12, borderRadius: radii.md, borderWidth: 1, borderColor: `${colors.amber}35`, backgroundColor: `${colors.amber}10`, marginTop: 14 },
   pendingDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.amber, marginTop: 4, alignSelf: "flex-start" },
   pendingTitle: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: colors.text },
-  pendingDesc: { fontFamily: fonts.body, fontSize: 10.5, lineHeight: 15, color: colors.muted, marginTop: 2 },
-  checkButton: { minHeight: 40, paddingHorizontal: 14, borderRadius: radii.pill, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: colors.border, backgroundColor: "rgba(255,255,255,0.06)" },
+  pendingDesc: { fontFamily: fonts.body, fontSize: 11, lineHeight: 15, color: colors.muted, marginTop: 2 },
+  checkButton: { minHeight: 40, paddingHorizontal: 14, borderRadius: radii.pill, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceHigh },
   checkText: { fontFamily: fonts.bodySemi, fontSize: 11.5, color: colors.text },
   appsBlock: { marginTop: 18 },
   blockTitle: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.text },
   appsGrid: { flexDirection: "row", flexWrap: "wrap", marginTop: 10, marginHorizontal: -2 },
   appCell: { alignItems: "center", gap: 6, paddingVertical: 8, paddingHorizontal: 2, borderRadius: radii.sm },
-  appCellPressed: { backgroundColor: "rgba(255,255,255,0.06)" },
+  appCellPressed: { backgroundColor: colors.surfaceHigh },
   appLogo: { width: 52, height: 52, borderRadius: 14, backgroundColor: colors.white },
-  appLogoFallback: { alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.08)" },
+  appLogoFallback: { alignItems: "center", justifyContent: "center", backgroundColor: colors.surfaceHigh },
   appLogoLetter: { fontFamily: fonts.bodyBold, fontSize: 18, color: colors.muted },
-  appName: { fontFamily: fonts.body, fontSize: 10, lineHeight: 13, color: colors.muted, textAlign: "center" },
+  appName: { fontFamily: fonts.body, fontSize: 11, lineHeight: 13, color: colors.muted, textAlign: "center" },
   qrBlock: { marginTop: 18, padding: 16, borderRadius: radii.md, borderWidth: 1, borderColor: colors.borderSoft, alignItems: "center", gap: 14 },
   qrBlockTablet: { flexDirection: "row", gap: 22 },
   qrFrame: { padding: 8, borderRadius: 14, backgroundColor: colors.white },
   qrImage: { width: 184, height: 184 },
-  qrText: { fontFamily: fonts.body, fontSize: 10, color: colors.dim },
+  qrText: { fontFamily: fonts.body, fontSize: 11, color: colors.dim },
   qrInfo: { alignItems: "center" },
   qrInfoTablet: { alignItems: "flex-start", flex: 1 },
   qrDesc: { fontFamily: fonts.body, fontSize: 11, lineHeight: 16, color: colors.muted, marginTop: 4, textAlign: "center" },

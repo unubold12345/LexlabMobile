@@ -267,10 +267,10 @@ export default function ExamSetup() {
           </Text>
 
           <PressableScale onPress={start} disabled={pool.length === 0} scaleTo={0.98}>
-            <LinearGradient colors={["#4F5763", "#30353D"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.primary, pool.length === 0 && { opacity: 0.4 }]}>
-              <Icon name="play" size={16} color={colors.white} strokeWidth={2.4} />
+            <LinearGradient colors={[colors.accent, colors.accent]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.primary, pool.length === 0 && { opacity: 0.4 }]}>
+              <Icon name="play" size={16} color={colors.onAccent} strokeWidth={2.4} />
               <Text style={styles.primaryText}>Эхлэх — {available} сорилго</Text>
-              <Icon name="arrowRight" size={16} color={colors.white} />
+              <Icon name="arrowRight" size={16} color={colors.onAccent} />
             </LinearGradient>
           </PressableScale>
         </GlassCard>
@@ -322,7 +322,7 @@ export default function ExamSetup() {
 
       <SectionHeader title="Үндсэн шалгалт" caption="Жинхэнэ шалгалтын бүтэцтэй 200 сорилго" />
       <Reveal delay={200}>
-        <LinearGradient colors={["#1B1E23", "#111317"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.mainExam}>
+        <LinearGradient colors={[colors.surface, colors.surface]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.mainExam}>
           <View style={styles.cardHead}>
             <View style={[styles.headIcon, styles.mainIcon]}>
               <Icon name="scale" size={17} color={colors.lilac} />
@@ -366,7 +366,7 @@ export default function ExamSetup() {
               const pct = Math.round((item.correct / Math.max(1, item.total)) * 100);
               return (
                 <View key={item.id} style={[styles.historyRow, index > 0 && styles.historyDivider]}>
-                  <View style={[styles.historyPct, { borderColor: pct >= 60 ? "rgba(52,211,153,0.28)" : "rgba(251,113,133,0.28)" }]}>
+                  <View style={[styles.historyPct, { borderColor: pct >= 60 ? "rgba(48,209,88,0.28)" : "rgba(255,66,69,0.28)" }]}>
                     <Text style={[styles.historyPctText, { color: pct >= 60 ? colors.emerald : colors.rose }]}>{pct}%</Text>
                   </View>
                   <View style={{ flex: 1 }}>
@@ -415,7 +415,7 @@ function MiniStat({ value, label, dark = false }: { value: string; label: string
   return (
     <View style={[styles.miniStat, dark && styles.miniStatDark]}>
       <Text style={[styles.miniValue, dark && { color: colors.white }]}>{value}</Text>
-      <Text style={[styles.miniLabel, dark && { color: "rgba(255,255,255,0.55)" }]}>{label}</Text>
+      <Text style={[styles.miniLabel, dark && { color: colors.muted }]}>{label}</Text>
     </View>
   );
 }
@@ -429,12 +429,12 @@ const styles = StyleSheet.create({
     borderRadius: 13,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.05)",
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.borderSoft,
   },
   cardTitle: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text },
-  cardCaption: { fontFamily: fonts.body, fontSize: 10.5, color: colors.dim, marginTop: 3, lineHeight: 15 },
+  cardCaption: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 3, lineHeight: 15 },
   badge: {
     minWidth: 36,
     height: 28,
@@ -442,12 +442,12 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.06)",
+    backgroundColor: colors.surfaceHigh,
     borderWidth: 1,
     borderColor: colors.borderSoft,
   },
-  badgeText: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: colors.muted },
-  label: { fontFamily: fonts.bodyBold, fontSize: 8.5, letterSpacing: 1.5, color: colors.dim, marginTop: 20, marginBottom: 8 },
+  badgeText: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.muted },
+  label: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 1.5, color: colors.dim, marginTop: 20, marginBottom: 8 },
   selectRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -456,7 +456,7 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     borderWidth: 1,
     borderColor: colors.borderSoft,
-    backgroundColor: "rgba(255,255,255,0.035)",
+    backgroundColor: colors.surface,
   },
   selectIcon: {
     width: 34,
@@ -464,10 +464,10 @@ const styles = StyleSheet.create({
     borderRadius: 11,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.05)",
+    backgroundColor: colors.surface,
   },
   selectValue: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: colors.text },
-  selectMeta: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim, marginTop: 3 },
+  selectMeta: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 3 },
   row: { flexDirection: "row", gap: 8 },
   typeBtn: {
     height: 42,
@@ -476,9 +476,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderWidth: 1,
     borderColor: colors.borderSoft,
-    backgroundColor: "rgba(255,255,255,0.03)",
+    backgroundColor: colors.surface,
   },
-  typeActive: { borderColor: "rgba(255,255,255,0.24)", backgroundColor: "rgba(255,255,255,0.10)" },
+  typeActive: { borderColor: colors.border, backgroundColor: colors.surfaceHigh },
   typeText: { fontFamily: fonts.bodySemi, fontSize: 11.5, color: colors.muted },
   typeTextActive: { color: colors.white },
   countWrap: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
@@ -490,26 +490,26 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderWidth: 1,
     borderColor: colors.borderSoft,
-    backgroundColor: "rgba(255,255,255,0.03)",
+    backgroundColor: colors.surface,
   },
-  countChipActive: { borderColor: "rgba(255,255,255,0.24)", backgroundColor: "rgba(255,255,255,0.10)" },
+  countChipActive: { borderColor: colors.border, backgroundColor: colors.surfaceHigh },
   countText: { fontFamily: fonts.bodySemi, fontSize: 11.5, color: colors.muted },
   countTextActive: { color: colors.white },
   customRow: { flexDirection: "row", alignItems: "center", gap: 9, marginTop: 9 },
-  customLabel: { fontFamily: fonts.body, fontSize: 10.5, color: colors.dim },
+  customLabel: { fontFamily: fonts.body, fontSize: 11, color: colors.dim },
   customInput: {
     width: 82,
     height: 38,
     borderRadius: 12,
     borderWidth: 1,
     borderColor: colors.borderSoft,
-    backgroundColor: "rgba(255,255,255,0.035)",
+    backgroundColor: colors.surface,
     paddingHorizontal: 11,
     fontFamily: fonts.bodySemi,
     fontSize: 12,
     color: colors.text,
   },
-  customChosen: { fontFamily: fonts.bodySemi, fontSize: 10, color: colors.muted },
+  customChosen: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.muted },
   modeBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -518,12 +518,12 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1,
     borderColor: colors.borderSoft,
-    backgroundColor: "rgba(255,255,255,0.03)",
+    backgroundColor: colors.surface,
   },
-  modeActive: { borderColor: "rgba(255,255,255,0.22)", backgroundColor: "rgba(255,255,255,0.09)" },
+  modeActive: { borderColor: colors.border, backgroundColor: colors.surfaceHigh },
   modeTitle: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.muted },
   modeTitleActive: { color: colors.white },
-  modeCaption: { fontFamily: fonts.body, fontSize: 8.5, color: colors.dim, marginTop: 2 },
+  modeCaption: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 2 },
   statsRow: { flexDirection: "row", gap: 8, marginTop: 16 },
   miniStat: {
     flex: 1,
@@ -531,14 +531,14 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 10,
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.035)",
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.borderSoft,
   },
-  miniStatDark: { backgroundColor: "rgba(255,255,255,0.07)", borderColor: "rgba(255,255,255,0.10)" },
+  miniStatDark: { backgroundColor: colors.surfaceHigh, borderColor: colors.borderSoft },
   miniValue: { fontFamily: fonts.display, fontSize: 17, color: colors.text, letterSpacing: -0.3 },
-  miniLabel: { fontFamily: fonts.body, fontSize: 9, color: colors.dim, marginTop: 3 },
-  hint: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim, marginTop: 10, lineHeight: 14 },
+  miniLabel: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 3 },
+  hint: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 10, lineHeight: 14 },
   primary: {
     height: 54,
     borderRadius: 16,
@@ -548,17 +548,17 @@ const styles = StyleSheet.create({
     gap: 9,
     marginTop: 16,
   },
-  primaryText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.white },
+  primaryText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.onAccent},
   sectionCard: { padding: 14 },
   emptyNote: {
     fontFamily: fonts.body,
-    fontSize: 10.5,
+    fontSize: 11,
     lineHeight: 16,
     color: colors.dim,
     marginTop: 12,
     padding: 12,
     borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.028)",
+    backgroundColor: colors.surface,
   },
   secondary: {
     height: 46,
@@ -569,30 +569,30 @@ const styles = StyleSheet.create({
     gap: 8,
     marginTop: 12,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.14)",
-    backgroundColor: "rgba(255,255,255,0.055)",
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceHigh,
   },
   secondaryText: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.text },
   mainExam: {
     borderRadius: radii.lg,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
+    borderColor: colors.borderSoft,
     padding: 16,
     overflow: "hidden",
   },
-  mainIcon: { backgroundColor: "rgba(255,255,255,0.09)", borderColor: "rgba(255,255,255,0.14)" },
+  mainIcon: { backgroundColor: colors.surfaceHigh, borderColor: colors.border },
   mainTitle: { fontFamily: fonts.display, fontSize: 18, color: colors.white, letterSpacing: -0.3 },
-  mainCaption: { fontFamily: fonts.body, fontSize: 10, lineHeight: 15, color: "rgba(255,255,255,0.55)", marginTop: 4 },
+  mainCaption: { fontFamily: fonts.body, fontSize: 11, lineHeight: 15, color: colors.muted, marginTop: 4 },
   mainStats: { flexDirection: "row", gap: 8, marginTop: 14 },
   tagRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 12 },
   mainTag: {
     paddingHorizontal: 9,
     paddingVertical: 5,
     borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.08)",
+    backgroundColor: colors.surfaceHigh,
   },
-  mainTagText: { fontFamily: fonts.bodySemi, fontSize: 9, color: "rgba(255,255,255,0.7)" },
-  mainLast: { fontFamily: fonts.body, fontSize: 9.5, color: "rgba(255,255,255,0.5)", marginTop: 10, textAlign: "center" },
+  mainTagText: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.muted },
+  mainLast: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 10, textAlign: "center" },
   mainStart: {
     height: 50,
     borderRadius: 15,
@@ -601,13 +601,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
     marginTop: 14,
-    backgroundColor: "rgba(255,255,255,0.12)",
+    backgroundColor: colors.surfaceHighest,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.16)",
+    borderColor: colors.border,
   },
   mainStartText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.white },
   historyRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10 },
-  historyDivider: { borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.045)" },
+  historyDivider: { borderTopWidth: 1, borderTopColor: colors.borderSoft },
   historyPct: {
     width: 42,
     height: 42,
@@ -618,6 +618,6 @@ const styles = StyleSheet.create({
   },
   historyPctText: { fontFamily: fonts.display, fontSize: 12 },
   historyName: { fontFamily: fonts.bodySemi, fontSize: 11.5, color: colors.text },
-  historyMeta: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim, marginTop: 2 },
-  historyTime: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim },
+  historyMeta: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 2 },
+  historyTime: { fontFamily: fonts.body, fontSize: 11, color: colors.dim },
 });

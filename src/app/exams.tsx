@@ -87,9 +87,9 @@ export default function Exams() {
 
               <View style={styles.cardFoot}>
                 <PressableScale onPress={() => open(edition)} scaleTo={0.97} accessibilityLabel={openLabel(edition)}>
-                  <LinearGradient colors={["#4F5763", "#30353D"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.openButton}>
+                  <LinearGradient colors={[colors.accent, colors.accent]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.openButton}>
                     <Text style={styles.openText}>{openLabel(edition)}</Text>
-                    <Icon name="arrowRight" size={15} color={colors.white} strokeWidth={2} />
+                    <Icon name="arrowRight" size={15} color={colors.onAccent} strokeWidth={2} />
                   </LinearGradient>
                 </PressableScale>
                 {hasFull ? (
@@ -161,12 +161,12 @@ const styles = StyleSheet.create({
   content: { paddingBottom: 60 },
   brandRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 6 },
   brand: { fontFamily: fonts.display, fontSize: 14.5, letterSpacing: 2.4, color: colors.text },
-  brandSub: { fontFamily: fonts.bodyBold, fontSize: 7.5, letterSpacing: 2, color: colors.dim, marginTop: 2 },
+  brandSub: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 2, color: colors.dim, marginTop: 2 },
   title: { fontFamily: fonts.display, fontSize: 30, lineHeight: 37, letterSpacing: -0.9, color: colors.text, marginTop: 30 },
   titleTablet: { fontSize: 38, lineHeight: 46 },
   subtitle: { fontFamily: fonts.body, fontSize: 12.8, lineHeight: 19, color: colors.muted, marginTop: 12, maxWidth: 520 },
   sectionHead: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 10, marginTop: 30, flexWrap: "wrap" },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 9, letterSpacing: 1.8, color: colors.dim },
+  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 1.8, color: colors.dim },
   sectionTitle: { fontFamily: fonts.bodyBold, fontSize: 17, color: colors.text, marginTop: 6 },
   sectionMeta: { fontFamily: fonts.body, fontSize: 11, color: colors.dim },
   grid: { marginTop: 14, gap: 12 },
@@ -174,11 +174,11 @@ const styles = StyleSheet.create({
   cellTablet: { flex: 1 },
   card: { padding: 18, flex: 1 },
   cardTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  yearBadge: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.07)", borderWidth: 1, borderColor: colors.borderSoft },
+  yearBadge: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 12, backgroundColor: colors.surfaceHigh, borderWidth: 1, borderColor: colors.borderSoft },
   yearText: { fontFamily: fonts.display, fontSize: 18, color: colors.lilac },
   readyRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   readyDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.emerald },
-  readyText: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: colors.emerald },
+  readyText: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.emerald },
   cardTitle: { fontFamily: fonts.bodyExtra, fontSize: 18, color: colors.text, marginTop: 18 },
   cardDesc: { fontFamily: fonts.body, fontSize: 12, lineHeight: 18, color: colors.muted, marginTop: 6 },
   cardMeta: { fontFamily: fonts.bodySemi, fontSize: 11.5, color: colors.text, marginTop: 14 },
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
     borderTopColor: colors.borderSoft,
   },
   openButton: { height: 46, borderRadius: radii.pill, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 18 },
-  openText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.white },
+  openText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.onAccent},
   planLink: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.lilac, paddingVertical: 10 },
   comingCard: {
     flex: 1,
@@ -202,17 +202,17 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
     borderWidth: 1,
     borderStyle: "dashed",
-    borderColor: "rgba(255,255,255,0.14)",
+    borderColor: colors.border,
     justifyContent: "center",
     gap: 8,
   },
   comingTitle: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text, marginTop: 4 },
   comingText: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 18, color: colors.dim },
-  steps: { marginTop: 18, gap: 14, padding: 18, borderRadius: radii.lg, backgroundColor: "rgba(255,255,255,0.03)" },
+  steps: { marginTop: 18, gap: 14, padding: 18, borderRadius: radii.lg, backgroundColor: colors.surface },
   stepsTablet: { flexDirection: "row", gap: 20 },
   step: {},
   stepTablet: { flex: 1 },
-  stepNum: { fontFamily: fonts.bodyBold, fontSize: 10, color: colors.lilac },
+  stepNum: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.lilac },
   stepTitle: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.text, marginTop: 4 },
   stepText: { fontFamily: fonts.body, fontSize: 11, lineHeight: 16, color: colors.dim, marginTop: 3 },
 });

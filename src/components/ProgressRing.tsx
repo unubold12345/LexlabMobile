@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 import Svg, { Circle, Defs, LinearGradient, Stop } from "react-native-svg";
 import Animated, { Easing, useAnimatedProps, useSharedValue, withTiming } from "react-native-reanimated";
+import { colors } from "@/lib/theme";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -9,9 +10,9 @@ export function ProgressRing({
   size = 120,
   stroke = 9,
   progress,
-  from = "#7C8490",
-  to = "#D8DBDF",
-  track = "rgba(255,255,255,0.08)",
+  from = colors.accent,
+  to = colors.accent,
+  track = colors.surfaceHigh,
   children,
 }: {
   size?: number;

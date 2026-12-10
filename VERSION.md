@@ -8,11 +8,11 @@ Status labels: `PUSHED <sha>`, `LOCAL`, `UNCOMMITTED`, `MIXED`. Every completed 
 
 ## Product maturity
 
-- **Product version: 0.9.2 — release candidate** (assessed 2026-12-10). The app is back in step with the web (LawTest 1.4.5): exam picker, QPay checkout, login required, current Terms, maintenance notice; a purchase made on the website opens in the app without a restart. The LawTest mobile backend has been on `main` since 2026-10-30. This is not 1.0 until a real QPay payment from the app is verified in production and real-device/store release QA passes. The Expo app version `1.0.0` is configuration metadata, not a product-release claim.
+- **Product version: 0.9.3 — release candidate** (assessed 2026-12-10). The app is back in step with the web (LawTest 1.4.5): exam picker, QPay checkout, login required, current Terms, maintenance notice; a purchase made on the website opens in the app without a restart. It now uses a darker, reference-based design (black base, one indigo accent, bento Home). The LawTest mobile backend has been on `main` since 2026-10-30. This is not 1.0 until a real QPay payment from the app is verified in production and real-device/store release QA passes. The Expo app version `1.0.0` is configuration metadata, not a product-release claim.
 
 ## Retrospective product-version judgment
 
-The date-based IDs below remain the implementation record. This table is a retrospective judgment of how complete the mobile app was after each batch; it is not a claim that these were tagged releases. The current product version is **0.9.2**.
+The date-based IDs below remain the implementation record. This table is a retrospective judgment of how complete the mobile app was after each batch; it is not a claim that these were tagged releases. The current product version is **0.9.3**.
 
 | Implementation | Effective product version | Judgment |
 | --- | --- | --- |
@@ -31,8 +31,24 @@ The date-based IDs below remain the implementation record. This table is a retro
 | v2026.10.23.9 | 0.9.0 | Versioning and release-candidate documentation. |
 | v2026.12.10.1 | 0.9.1 | Web sync: QPay checkout, login required, Terms, maintenance notice. |
 | v2026.12.10.2 | 0.9.2 | Exam picker like the web's /exams; access refresh without restart. |
+| v2026.12.10.3 | 0.9.3 | Darker, reference-based design: black base, one accent, bento Home. |
 
 ## Versions (newest first)
+
+### v2026.12.10.3 — Dark design from references — PUSHED (branch `claude/beautiful-dijkstra-uqv97y`, not on `main`)
+
+**Date:** 2026-12-10 · **Product version after:** 0.9.3 (from 0.9.2; a visual change, not a new product area, so the smaller bump)
+
+- Request: a darker 2026 design taken only from references, minimal but keeping every feature. The rule set is now in `RULES.md` ("Dark design system").
+- Tokens (`src/lib/theme.ts`): black base; elevated surfaces `#1C1C1E`/`#2C2C2E`/`#3A3A3C` (Apple iOS dark systemGray6/5/4); text `#DEDEDE`/`#999999` (Material 87%/60%), `dim` `#8E8E93` (systemGray), `disabled` `#616161` (38%); one accent `#6D7CFF` (Apple dark Indigo ≈ web `#6366f1`) with black labels; states Apple dark green `#30D158`, red `#FF4245`, yellow `#FFD600`. Old token names (`lilac`, `violet`, `indigo`, `card`, ...) now point at these, so every screen follows.
+- Removed decoration: `Aurora` is a plain black background (no dot grid or glow); `GlassCard` is a solid surface without sheen or border; no gradient buttons, hero glows or logo glow. All `#4F5763→#30353D` CTAs are flat accent with black text; white-alpha overlays became surface/border/text tokens; old silver, emerald and rose literals became tokens.
+- Tab bar: still floating glass (the only glass left), no shadow, accent icon and label for the active tab, 11 pt labels.
+- Type: all 156 font sizes under 11 raised to 11 (Apple minimum); bigger, bolder screen and section titles.
+- Home (`src/app/(tabs)/index.tsx`) is a bento grid: focus tile (subject, ring, "Эхлэх"), streak tile with week dots, XP and accuracy tiles, 10-question exam tile, 7-day activity chart, mistakes and saved tiles. Below it, subjects and recent results as before. Same actions and texts as before ("Шалгалт солих" chip, library row).
+- Accent states: selected quiz option, active chips, toggles, checkbox, progress bars and rings, today's chart bar.
+- Verification: `npx tsc --noEmit` clean; web export green; Android export green (1,689 modules); Playwright against the mock API: QPay suite 27/27 and picker/refresh suite 18/18. Screenshots at 390x844 and 1024x768 of login, terms, picker, Home, Subjects, Practice, Profile, quiz (with selection), exam setup, custom, mistakes, saved, browse, plan, drill, upgrade and invoice showed zero page errors. `npx expo lint` is still unconfigured.
+- References: Apple HIG Dark Mode, Color, Materials, Tab bars and Typography (read in full); Material dark theme (Material Components Android `Dark.md`, plus search summaries of the m2 spec, which could not be opened here); 2026 mobile trend round-ups (only search summaries were available, because their sites are blocked from this machine).
+
 
 ### v2026.12.10.2 — Exam picker and access refresh — PUSHED (branch `claude/beautiful-dijkstra-uqv97y`, not on `main`)
 

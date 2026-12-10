@@ -69,7 +69,6 @@ export function GlassCard({
 }) {
   return (
     <View style={[styles.glass, padded && { padding: 18 }, style]}>
-      <View pointerEvents="none" style={styles.sheen} />
       {children}
     </View>
   );
@@ -135,7 +134,7 @@ export function Chip({
     <PressableScale onPress={onPress} scaleTo={0.95}>
       {active ? (
         <View style={[styles.chip, styles.chipActive]}>
-          {icon ? <Icon name={icon} size={14} color={colors.text} strokeWidth={2} /> : null}
+          {icon ? <Icon name={icon} size={14} color={colors.onAccent} strokeWidth={2} /> : null}
           <Text style={styles.chipTextActive}>{label}</Text>
         </View>
       ) : (
@@ -151,9 +150,9 @@ export function Chip({
 export function ProgressBar({
   progress,
   height = 6,
-  from = "#7C8490",
-  to = "#D8DBDF",
-  track = "rgba(255,255,255,0.08)",
+  from = colors.accent,
+  to = colors.accent,
+  track = colors.surfaceHigh,
 }: {
   progress: number;
   height?: number;
@@ -242,7 +241,7 @@ export function StatTile({
   return (
     <Reveal delay={delay} style={{ flex: 1 }}>
       <GlassCard style={styles.statCard}>
-        <View style={[styles.statIcon, { backgroundColor: `${tint}18`, borderColor: `${tint}30` }]}>
+        <View style={styles.statIcon}>
           <Icon name={icon} size={15} color={tint} strokeWidth={1.9} />
         </View>
         <Text style={styles.statValue}>{value}</Text>
@@ -254,7 +253,7 @@ export function StatTile({
 
 export function Tag({ text, tint = colors.lilac }: { text: string; tint?: string }) {
   return (
-    <View style={[styles.tag, { backgroundColor: `${tint}16`, borderColor: `${tint}2e` }]}>
+    <View style={[styles.tag, { backgroundColor: `${tint}22` }]}>
       <Text style={[styles.tagText, { color: tint }]}>{text}</Text>
     </View>
   );
@@ -282,20 +281,11 @@ export function EmptyNote({ text }: { text: string }) {
 }
 
 const styles = StyleSheet.create({
+  // A solid elevated surface on the black base: no glass, no shadow, no sheen.
   glass: {
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.border,
+    backgroundColor: colors.surface,
     borderRadius: radii.lg,
     overflow: "hidden",
-  },
-  sheen: {
-    position: "absolute",
-    top: 0,
-    left: 18,
-    right: 18,
-    height: 1,
-    backgroundColor: "rgba(255,255,255,0.10)",
   },
   sectionRow: {
     flexDirection: "row",
@@ -306,8 +296,8 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontFamily: fonts.display,
-    fontSize: 19,
-    color: colors.text,
+    fontSize: 20,
+    color: colors.white,
     letterSpacing: -0.3,
   },
   sectionCaption: {
@@ -325,9 +315,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: radii.pill,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
+    backgroundColor: colors.surface,
   },
   chipActive: {
     flexDirection: "row",
@@ -336,34 +324,32 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: radii.pill,
-    backgroundColor: "rgba(255,255,255,0.10)",
-    borderColor: "rgba(255,255,255,0.16)",
+    backgroundColor: colors.accent,
   },
   chipText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.muted },
-  chipTextActive: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.white },
+  chipTextActive: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.onAccent },
   track: { width: "100%", overflow: "hidden" },
   statCard: { padding: 12, paddingBottom: 13, gap: 7 },
   statIcon: {
-    width: 26,
-    height: 26,
+    width: 28,
+    height: 28,
     borderRadius: 9,
-    borderWidth: 1,
+    backgroundColor: colors.surfaceHigh,
     alignItems: "center",
     justifyContent: "center",
   },
-  statValue: { fontFamily: fonts.display, fontSize: 21, color: colors.text, letterSpacing: -0.4 },
-  statLabel: { fontFamily: fonts.body, fontSize: 10.5, color: colors.dim },
-  tag: { alignSelf: "flex-start", borderRadius: radii.pill, borderWidth: 1, paddingHorizontal: 9, paddingVertical: 4 },
-  tagText: { fontFamily: fonts.bodyBold, fontSize: 10, letterSpacing: 0.5, textTransform: "uppercase" },
+  statValue: { fontFamily: fonts.display, fontSize: 24, color: colors.white, letterSpacing: -0.6 },
+  statLabel: { fontFamily: fonts.body, fontSize: 11, color: colors.dim },
+  tag: { alignSelf: "flex-start", borderRadius: radii.pill, paddingHorizontal: 9, paddingVertical: 4 },
+  tagText: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 0.5, textTransform: "uppercase" },
   screenKicker: {
     fontFamily: fonts.bodyBold,
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 2.6,
-    color: colors.lilac,
-    opacity: 0.8,
+    color: colors.dim,
     marginBottom: 8,
   },
-  screenTitle: { fontFamily: fonts.display, fontSize: 30, color: colors.text, letterSpacing: -0.8 },
+  screenTitle: { fontFamily: fonts.display, fontSize: 34, color: colors.white, letterSpacing: -1, lineHeight: 40 },
   screenSubtitle: { fontFamily: fonts.body, fontSize: 13.5, color: colors.muted, marginTop: 6, lineHeight: 20 },
   empty: { padding: 18, flexDirection: "row", alignItems: "center", gap: 10 },
   emptyText: { fontFamily: fonts.body, fontSize: 13, color: colors.muted, flex: 1 },

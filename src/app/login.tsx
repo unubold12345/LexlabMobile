@@ -165,17 +165,17 @@ export default function Login() {
 
             <PressableScale onPress={submit} disabled={auth.signingIn} scaleTo={0.975} style={{ marginTop: 22 }}>
               <LinearGradient
-                colors={["#4F5763", "#30353D"]}
+                colors={[colors.accent, colors.accent]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.submit}
               >
                 {auth.signingIn ? (
-                  <ActivityIndicator size="small" color={colors.white} />
+                  <ActivityIndicator size="small" color={colors.onAccent} />
                 ) : (
                   <>
                     <Text style={styles.submitText}>Нэвтрэх</Text>
-                    <Icon name="arrowRight" size={18} color={colors.white} strokeWidth={2} />
+                    <Icon name="arrowRight" size={18} color={colors.onAccent} strokeWidth={2} />
                   </>
                 )}
               </LinearGradient>
@@ -240,16 +240,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: radii.pill,
-    backgroundColor: "rgba(52,211,153,0.08)",
+    backgroundColor: "rgba(48,209,88,0.08)",
     borderWidth: 1,
-    borderColor: "rgba(52,211,153,0.2)",
+    borderColor: "rgba(48,209,88,0.2)",
   },
-  secureText: { fontFamily: fonts.bodyBold, fontSize: 8.5, letterSpacing: 1.1, color: colors.emerald },
+  secureText: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 1.1, color: colors.emerald },
   hero: { alignItems: "center", marginTop: 34 },
   heroTablet: { marginTop: 48 },
   kicker: {
     fontFamily: fonts.bodyBold,
-    fontSize: 9.5,
+    fontSize: 11,
     letterSpacing: 2.4,
     color: colors.lilac,
     marginTop: 20,
@@ -283,11 +283,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 7,
     borderRadius: radii.pill,
-    backgroundColor: "rgba(255,255,255,0.04)",
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.borderSoft,
   },
-  benefitText: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: colors.muted },
+  benefitText: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.muted },
   formCard: {
     marginTop: 26,
     padding: 20,
@@ -304,21 +304,21 @@ const styles = StyleSheet.create({
     left: 22,
     right: 22,
     height: 1,
-    backgroundColor: "rgba(255,255,255,0.12)",
+    backgroundColor: colors.surfaceHighest,
   },
-  label: { fontFamily: fonts.bodyBold, fontSize: 9.5, letterSpacing: 1.6, color: colors.dim, marginBottom: 8 },
+  label: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 1.6, color: colors.dim, marginBottom: 8 },
   field: {
     height: 54,
     borderRadius: 16,
     borderWidth: 1,
     borderColor: colors.borderSoft,
-    backgroundColor: "rgba(255,255,255,0.035)",
+    backgroundColor: colors.surface,
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 15,
     gap: 11,
   },
-  fieldFocused: { borderColor: "rgba(255,255,255,0.3)", backgroundColor: "rgba(255,255,255,0.045)" },
+  fieldFocused: { borderColor: colors.border, backgroundColor: colors.surface },
   input: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 14.5, color: colors.text, padding: 0 },
   eye: { padding: 3 },
   errorRow: {
@@ -329,9 +329,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     paddingVertical: 9,
     borderRadius: 11,
-    backgroundColor: "rgba(225,29,72,0.08)",
+    backgroundColor: "rgba(255,66,69,0.08)",
     borderWidth: 1,
-    borderColor: "rgba(251,113,133,0.2)",
+    borderColor: "rgba(255,66,69,0.2)",
   },
   errorText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 11.5, color: colors.rose, lineHeight: 16 },
   submit: {
@@ -347,35 +347,35 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 8 },
     elevation: 8,
   },
-  submitText: { fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.white, letterSpacing: 0.2 },
+  submitText: { fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.onAccent, letterSpacing: 0.2 },
   forgot: { alignSelf: "center", marginTop: 16, padding: 4 },
   forgotText: { fontFamily: fonts.bodyMedium, fontSize: 11.5, color: colors.dim },
   signupBlock: { marginTop: 26 },
   divider: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 16 },
-  dividerLine: { flex: 1, height: 1, backgroundColor: "rgba(255,255,255,0.06)" },
-  dividerText: { fontFamily: fonts.body, fontSize: 10, color: colors.dim },
+  dividerLine: { flex: 1, height: 1, backgroundColor: colors.surfaceHigh },
+  dividerText: { fontFamily: fonts.body, fontSize: 11, color: colors.dim },
   signupButton: {
     height: 52,
     borderRadius: 16,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: "rgba(255,255,255,0.03)",
+    backgroundColor: colors.surface,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
   },
   signupText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.muted },
-  signupHint: { fontFamily: fonts.body, fontSize: 10.5, lineHeight: 15, color: colors.dim, textAlign: "center", marginTop: 10, paddingHorizontal: 12 },
+  signupHint: { fontFamily: fonts.body, fontSize: 11, lineHeight: 15, color: colors.dim, textAlign: "center", marginTop: 10, paddingHorizontal: 12 },
   footer: {
     fontFamily: fonts.body,
-    fontSize: 9.5,
+    fontSize: 11,
     lineHeight: 15,
-    color: "rgba(255,255,255,0.25)",
+    color: colors.disabled,
     textAlign: "center",
     maxWidth: 300,
     alignSelf: "center",
     marginTop: 30,
   },
-  footerLink: { textDecorationLine: "underline", color: "rgba(255,255,255,0.45)" },
+  footerLink: { textDecorationLine: "underline", color: colors.dim },
 });
