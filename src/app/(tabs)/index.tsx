@@ -1,10 +1,8 @@
 import React, { useMemo } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { Screen } from "@/components/Screen";
 import { Icon } from "@/components/Icon";
-import { LogoMark } from "@/components/LogoMark";
 import { NotificationBell } from "@/components/NotificationBell";
 import { ProgressRing } from "@/components/ProgressRing";
 import {
@@ -14,7 +12,6 @@ import {
   ProgressBar,
   Reveal,
   SectionHeader,
-  StatTile,
   Tag,
 } from "@/components/ui";
 import { useBank } from "@/lib/bank";
@@ -22,7 +19,7 @@ import { useExam } from "@/lib/exam";
 import { useProgress } from "@/lib/progress";
 import { useResponsive } from "@/lib/responsive";
 import { greeting, relativeDay } from "@/lib/format";
-import { fonts, radii, useColors, useThemedStyles, type Palette } from "@/lib/theme";
+import { fonts, radii, typeScale, useColors, useThemedStyles, type Palette } from "@/lib/theme";
 
 const subjectTints = (colors: Palette) => [colors.lilac];
 
@@ -73,7 +70,7 @@ export default function Home() {
       >
         <PressableScale onPress={() => startQuiz(main.name, "practice", 10)}>
           <GlassCard style={[styles.subjectCard, isTablet && styles.subjectCardTablet]}>
-            <View style={[styles.subjectIcon, { backgroundColor: `${tint}1c`, borderColor: `${tint}30` }]}>
+            <View style={[styles.subjectIcon, { backgroundColor: `${tint}26` }]}>
               <Text style={[styles.subjectLetter, { color: tint }]}>{shortName(main.name).charAt(0)}</Text>
             </View>
             <Text numberOfLines={2} style={styles.subjectName}>
@@ -92,50 +89,55 @@ export default function Home() {
     );
   });
 
+  const wrongCount = Object.keys(progress.wrong).length;
+  const openWrong = () =>
+    router.push(
+      wrongCount > 0
+        ? { pathname: "/quiz", params: { main: "all", count: String(Math.min(10, wrongCount)), mode: "practice", source: "wrong" } }
+        : "/practice"
+    );
+  const openSaved = () =>
+    router.push(
+      progress.bookmarks.length > 0
+        ? {
+            pathname: "/quiz",
+            params: { main: "all", count: String(Math.min(10, progress.bookmarks.length)), mode: "practice", source: "bookmarked" },
+          }
+        : "/practice"
+    );
+
   return (
     <Screen>
       <Reveal>
-        <View style={styles.header}>
-          <View style={styles.brandRow}>
-            <LogoMark size={34} glow={false} />
-            <View>
-              <Text style={styles.brand}>LEXLAB</Text>
-              <Text style={styles.brandSub}>LAW EXAM STUDIO</Text>
-            </View>
-          </View>
-          <View style={styles.headerRight}>
+        <View style={styles.topBar}>
+          {exam.edition ? (
+            <PressableScale onPress={() => router.push("/exams")} scaleTo={0.96} accessibilityLabel="Шалгалт солих" style={styles.editionWrap}>
+              <View style={styles.editionChip}>
+                <Text style={styles.editionYear} numberOfLines={1}>
+                  {exam.edition.year}
+                </Text>
+                <Text style={styles.editionTitle} numberOfLines={1}>
+                  {exam.edition.examTitle}
+                </Text>
+                <Icon name="chevronRight" size={14} color={colors.dim} />
+              </View>
+            </PressableScale>
+          ) : (
+            <View style={styles.editionWrap} />
+          )}
+          <View style={styles.topActions}>
             <NotificationBell />
-            <View style={styles.streakPill}>
-              <Icon name="flame" size={14} color={colors.amber} strokeWidth={1.9} />
-              <Text style={styles.streakText}>{progress.streak}</Text>
-            </View>
-            <PressableScale onPress={() => router.push("/profile")} scaleTo={0.92}>
-              <LinearGradient
-                colors={colors.gradAvatar}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.avatar}
-              >
+            <PressableScale onPress={() => router.push("/profile")} scaleTo={0.92} accessibilityLabel="Профайл">
+              <View style={styles.avatar}>
                 <Text style={styles.avatarText}>{initial}</Text>
-              </LinearGradient>
+              </View>
             </PressableScale>
           </View>
         </View>
 
-        {exam.edition ? (
-          <PressableScale onPress={() => router.push("/exams")} scaleTo={0.97} accessibilityLabel="Шалгалт солих" style={styles.editionChipWrap}>
-            <View style={styles.editionChip}>
-              <Text style={styles.editionYear}>{exam.edition.year}</Text>
-              <Text style={styles.editionTitle} numberOfLines={1}>
-                {exam.edition.examTitle}
-              </Text>
-              <Icon name="chevronRight" size={14} color={colors.dim} />
-            </View>
-          </PressableScale>
-        ) : null}
-
-        <Text style={styles.hello}>
-          {greeting()}, {progress.name}
+        <Text style={styles.hello}>{greeting()},</Text>
+        <Text style={styles.name} numberOfLines={1}>
+          {progress.name}
         </Text>
         <PressableScale onPress={() => void bank.refresh()} scaleTo={0.98}>
           <View style={styles.libraryRow}>
@@ -152,75 +154,95 @@ export default function Home() {
         </PressableScale>
       </Reveal>
 
-      <Reveal delay={70}>
-        <View style={[styles.hero, isTablet && styles.heroTablet]}>
-          <LinearGradient
-            colors={colors.gradBrand}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={StyleSheet.absoluteFill}
-          />
-          <View style={styles.heroGlowA} />
-          <View style={styles.heroGlowB} />
-          <View style={[styles.heroBody, isTablet && styles.heroBodyTablet]}>
-            <View style={styles.heroTag}>
-              <Icon name="sparkles" size={11} color={colors.onBrand(0.9)} strokeWidth={2} />
-              <Text style={styles.heroTagText}>ӨНӨӨДРИЙН ФОКУС</Text>
+      {/* Bento grid: one saturated focus tile, then smaller tiles of different sizes. */}
+      <Reveal delay={60}>
+        <PressableScale onPress={() => startQuiz(heroMain?.name ?? "all", "practice", 10)} scaleTo={0.985}>
+          <View style={[styles.focus, isTablet && styles.focusTablet]}>
+            <View style={styles.focusBody}>
+              <Text style={styles.focusEyebrow}>Өнөөдрийн фокус</Text>
+              <Text numberOfLines={2} style={[styles.focusTitle, isTablet && styles.focusTitleTablet]}>
+                {shortName(heroMain?.name ?? "Нийтийн эрх зүй")}
+              </Text>
+              <Text style={styles.focusMeta}>
+                {(heroMain?.total ?? 0).toLocaleString()} асуулт · {heroMain?.subs.length ?? 0} дэд сэдэв
+              </Text>
+              <View style={styles.focusButton}>
+                <Icon name="play" size={13} color={colors.indigoDeep} strokeWidth={2.6} />
+                <Text style={styles.focusButtonText}>Эхлэх</Text>
+              </View>
             </View>
-            <Text numberOfLines={2} style={[styles.heroTitle, isTablet && styles.heroTitleTablet]}>
-              {shortName(heroMain?.name ?? "Нийтийн эрх зүй")}
-            </Text>
-            <Text style={styles.heroMeta}>
-              {(heroMain?.total ?? 0).toLocaleString()} асуулт · {heroMain?.subs.length ?? 0} дэд сэдэв
-            </Text>
-            <View style={styles.heroBottom}>
-              <PressableScale onPress={() => startQuiz(heroMain?.name ?? "all", "practice", 10)} scaleTo={0.95}>
-                <View style={styles.heroBtn}>
-                  <Icon name="play" size={12} color={colors.white} strokeWidth={2.4} />
-                  <Text style={styles.heroBtnText}>Эхлэх</Text>
-                </View>
-              </PressableScale>
-              <Text style={styles.heroCoverage}>{answeredInMain} үзсэн</Text>
-            </View>
-          </View>
-          <View style={styles.heroRing}>
             <ProgressRing
-              size={isTablet ? 120 : 94}
-              stroke={isTablet ? 8 : 7}
+              size={isTablet ? 124 : 100}
+              stroke={isTablet ? 10 : 9}
               progress={heroCoverage}
               from={colors.white}
-              to={colors.onBrand(0.7)}
-              track={colors.onBrand(0.18)}
+              to={colors.white}
+              track={colors.onBrand(0.22)}
             >
-              <Text style={styles.heroRingValue}>{Math.round(heroCoverage * 100)}%</Text>
-              <Text style={styles.heroRingLabel}>хамралт</Text>
+              <Text style={styles.focusRingValue}>{Math.round(heroCoverage * 100)}%</Text>
+              <Text style={styles.focusRingLabel}>{answeredInMain} үзсэн</Text>
             </ProgressRing>
           </View>
-        </View>
+        </PressableScale>
       </Reveal>
 
-      <View style={styles.statsRow}>
-        <StatTile icon="bolt" value={`${progress.xp}`} label="XP оноо" tint={colors.lilac} delay={110} />
-        <StatTile icon="flame" value={`${progress.streak}`} label="Өдрийн цуваа" tint={colors.lilac} delay={160} />
-        <StatTile icon="target" value={`${progress.accuracyPct}%`} label="Нарийвчлал" tint={colors.lilac} delay={210} />
+      <View style={styles.row}>
+        <Reveal delay={100} style={styles.flex}>
+          <View style={[styles.tile, styles.tileTall]}>
+            <View style={[styles.tileIcon, { backgroundColor: `${colors.amberDeep}26` }]}>
+              <Icon name="flame" size={18} color={colors.amberDeep} strokeWidth={2.2} />
+            </View>
+            <View>
+              <Text style={styles.tileBig}>{progress.streak}</Text>
+              <Text style={styles.tileLabel}>өдрийн цуваа</Text>
+            </View>
+          </View>
+        </Reveal>
+        <View style={[styles.flex, styles.stack]}>
+          <Reveal delay={140}>
+            <View style={styles.tile}>
+              <View style={styles.tileHead}>
+                <Text style={styles.tileLabel}>XP оноо</Text>
+                <Icon name="bolt" size={16} color={colors.lilac} strokeWidth={2.2} />
+              </View>
+              <Text style={styles.tileValue}>{progress.xp}</Text>
+            </View>
+          </Reveal>
+          <Reveal delay={180}>
+            <View style={styles.tile}>
+              <View style={styles.tileHead}>
+                <Text style={styles.tileLabel}>Нарийвчлал</Text>
+                <Icon name="target" size={16} color={colors.emerald} strokeWidth={2.2} />
+              </View>
+              <Text style={styles.tileValue}>{progress.accuracyPct}%</Text>
+            </View>
+          </Reveal>
+        </View>
       </View>
 
-      <SectionHeader title="Сэдвүүд" caption="Үргэлжлүүлэх эсвэл шинээр эхлэх" action="Бүгд" onAction={() => router.push("/subjects")} />
-      {isTablet ? (
-        <View style={styles.subjectGrid}>{subjectCards}</View>
-      ) : (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.subjectScroll}
-        >
-          {subjectCards}
-        </ScrollView>
-      )}
+      <Reveal delay={200}>
+        <PressableScale onPress={() => startQuiz("all", "exam", 10)} scaleTo={0.985}>
+          <View style={[styles.tile, styles.examTile]}>
+            <View style={styles.examIcon}>
+              <Icon name="bolt" size={22} color={colors.bg} strokeWidth={2.4} />
+            </View>
+            <View style={styles.flex}>
+              <Text style={styles.examTitle}>10 асуултын сорил</Text>
+              <Text style={styles.examMeta}>Холимог · хугацаатай · үр дүнгийн шинжилгээ</Text>
+            </View>
+            <Icon name="arrowRight" size={20} color={colors.text} strokeWidth={2.2} />
+          </View>
+        </PressableScale>
+      </Reveal>
 
-      <SectionHeader title="Долоо хоногийн идэвх" caption="Сүүлийн 7 хоногийн дасгал" />
-      <Reveal delay={80}>
-        <GlassCard style={styles.chartCard}>
+      <Reveal delay={220}>
+        <View style={[styles.tile, styles.chartTile]}>
+          <View style={styles.tileHead}>
+            <Text style={styles.chartTitle}>7 хоногийн идэвх</Text>
+            <Text style={styles.chartToday}>
+              Өнөөдөр {progress.todaySessions} дасгал · {progress.todayMinutes}/{progress.dailyGoal} мин
+            </Text>
+          </View>
           <View style={styles.chart}>
             {progress.week.map((d, i) => (
               <View key={i} style={styles.chartCol}>
@@ -229,64 +251,55 @@ export default function Home() {
                     style={[
                       styles.chartBar,
                       {
-                        height: `${Math.max(9, (d.count / maxWeek) * 100)}%`,
-                        opacity: d.count === 0 ? 0.22 : 1,
+                        height: `${Math.max(8, (d.count / maxWeek) * 100)}%`,
+                        backgroundColor: d.today ? colors.violet : colors.cardStrong,
+                        opacity: d.count === 0 && !d.today ? 0.6 : 1,
                       },
                     ]}
-                  >
-                    <LinearGradient
-                      colors={d.today ? colors.gradAccent : colors.gradAvatar}
-                      start={{ x: 0, y: 0 }}
-                      end={{ x: 0, y: 1 }}
-                      style={StyleSheet.absoluteFill}
-                    />
-                  </View>
+                  />
                 </View>
                 <Text style={[styles.chartLabel, d.today && styles.chartLabelToday]}>{d.label}</Text>
               </View>
             ))}
           </View>
-          <View style={styles.chartSummary}>
-            <Text style={styles.chartSummaryValue}>{progress.todaySessions}</Text>
-            <Text style={styles.chartSummaryLabel}>өнөөдрийн дасгал</Text>
-            <View style={styles.chartSummaryDot} />
-            <Text style={styles.chartSummaryValue}>{progress.todayMinutes}</Text>
-            <Text style={styles.chartSummaryLabel}>/ {progress.dailyGoal} мин</Text>
-          </View>
-        </GlassCard>
+        </View>
       </Reveal>
 
-      <SectionHeader title="Өнөөдрийн сорил" caption="Холимог асуултууд · шалгалтын горим" />
-      <Reveal delay={70}>
-        <PressableScale onPress={() => startQuiz("all", "exam", 10)}>
-          <View style={styles.examCard}>
-            <LinearGradient
-              colors={colors.gradCard}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={StyleSheet.absoluteFill}
-            />
-            <View style={styles.examIcon}>
-              <LinearGradient
-                colors={colors.gradAvatar}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={StyleSheet.absoluteFill}
-              />
-              <Icon name="bolt" size={22} color={colors.white} strokeWidth={2.2} />
+      <View style={styles.row}>
+        <Reveal delay={240} style={styles.flex}>
+          <PressableScale onPress={openWrong} scaleTo={0.97}>
+            <View style={styles.tile}>
+              <View style={[styles.tileIcon, { backgroundColor: `${colors.rose}26` }]}>
+                <Icon name="refresh" size={17} color={colors.rose} strokeWidth={2.2} />
+              </View>
+              <Text style={styles.tileValue}>{wrongCount}</Text>
+              <Text style={styles.tileLabel}>Алдсан асуулт</Text>
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.examTitle}>10 асуултын сорил</Text>
-              <Text style={styles.examMeta}>Хугацаатай · үр дүнгийн шинжилгээтэй</Text>
+          </PressableScale>
+        </Reveal>
+        <Reveal delay={260} style={styles.flex}>
+          <PressableScale onPress={openSaved} scaleTo={0.97}>
+            <View style={styles.tile}>
+              <View style={[styles.tileIcon, { backgroundColor: `${colors.violet}26` }]}>
+                <Icon name="bookmark" size={17} color={colors.lilac} strokeWidth={2.2} />
+              </View>
+              <Text style={styles.tileValue}>{progress.bookmarks.length}</Text>
+              <Text style={styles.tileLabel}>Хадгалсан</Text>
             </View>
-            <View style={styles.examArrow}>
-              <Icon name="arrowRight" size={18} color={colors.text} />
-            </View>
-          </View>
-        </PressableScale>
-      </Reveal>
+          </PressableScale>
+        </Reveal>
+      </View>
 
-      <SectionHeader title="Сүүлийн дасгал" caption="Таны сүүлийн үр дүнгүүд" action={latest.length ? "Бүгд" : undefined} onAction={() => router.push("/practice")} />
+      <SectionHeader title="Сэдвүүд" action="Бүгд" onAction={() => router.push("/subjects")} />
+      {isTablet ? (
+        <View style={styles.subjectGrid}>{subjectCards}</View>
+      ) : (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.subjectScroll}>
+          {subjectCards}
+        </ScrollView>
+      )}
+
+      <SectionHeader title="Сүүлийн дасгал" action={latest.length ? "Бүгд" : undefined} onAction={() => router.push("/practice")} />
       {latest.length === 0 ? (
         <EmptyNote text="Эхний дасгалаа хийгээд явцаа эндээс хянаарай." />
       ) : (
@@ -295,16 +308,12 @@ export default function Home() {
             const pct = Math.round((item.correct / Math.max(1, item.total)) * 100);
             const tint = pct >= 70 ? colors.emerald : pct >= 40 ? colors.amber : colors.rose;
             return (
-              <Reveal
-                key={item.id}
-                delay={60 + i * 60}
-                style={isTablet ? { width: (gridWidth - 10) / 2 } : undefined}
-              >
+              <Reveal key={item.id} delay={60 + i * 60} style={isTablet ? { width: (gridWidth - 12) / 2 } : undefined}>
                 <GlassCard style={styles.historyRow}>
-                  <View style={[styles.historyRing, { borderColor: `${tint}55` }]}>
+                  <View style={[styles.historyBadge, { backgroundColor: `${tint}26` }]}>
                     <Text style={[styles.historyPct, { color: tint }]}>{pct}%</Text>
                   </View>
-                  <View style={{ flex: 1 }}>
+                  <View style={styles.flex}>
                     <Text numberOfLines={1} style={styles.historyTitle}>
                       {shortName(item.main) || "Холимог"}
                     </Text>
@@ -319,207 +328,112 @@ export default function Home() {
           })}
         </View>
       )}
-
-      <View style={styles.quickRow}>
-        <PressableScale
-          style={{ flex: 1 }}
-          onPress={() =>
-            router.push(
-              Object.keys(progress.wrong).length > 0
-                ? {
-                    pathname: "/quiz",
-                    params: {
-                      main: "all",
-                      count: String(Math.min(10, Object.keys(progress.wrong).length)),
-                      mode: "practice",
-                      source: "wrong",
-                    },
-                  }
-                : "/practice"
-            )
-          }
-        >
-          <GlassCard style={styles.quickCard}>
-            <Icon name="refresh" size={17} color={colors.rose} />
-            <Text style={styles.quickLabel}>Алдсан асуулт</Text>
-            <Text style={styles.quickValue}>{Object.keys(progress.wrong).length}</Text>
-          </GlassCard>
-        </PressableScale>
-        <PressableScale
-          style={{ flex: 1 }}
-          onPress={() =>
-            router.push(
-              progress.bookmarks.length > 0
-                ? {
-                    pathname: "/quiz",
-                    params: {
-                      main: "all",
-                      count: String(Math.min(10, progress.bookmarks.length)),
-                      mode: "practice",
-                      source: "bookmarked",
-                    },
-                  }
-                : "/practice"
-            )
-          }
-        >
-          <GlassCard style={styles.quickCard}>
-            <Icon name="bookmark" size={17} color={colors.lilac} />
-            <Text style={styles.quickLabel}>Хадгалсан</Text>
-            <Text style={styles.quickValue}>{progress.bookmarks.length}</Text>
-          </GlassCard>
-        </PressableScale>
-      </View>
     </Screen>
   );
 }
 
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
-    header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-    brandRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-    brand: { fontFamily: fonts.display, fontSize: 14.5, letterSpacing: 2.4, color: colors.text },
-    brandSub: { fontFamily: fonts.bodyBold, fontSize: 7.5, letterSpacing: 2, color: colors.dim, marginTop: 2 },
-    headerRight: { flexDirection: "row", alignItems: "center", gap: 11 },
-    streakPill: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 5,
-      paddingHorizontal: 11,
-      paddingVertical: 7,
-      borderRadius: radii.pill,
-      backgroundColor: colors.veil(0.05),
-      borderWidth: 1,
-      borderColor: colors.veil(0.1),
-    },
-    streakText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.amber },
-    avatar: { width: 34, height: 34, borderRadius: 12, alignItems: "center", justifyContent: "center" },
-    avatarText: { fontFamily: fonts.display, fontSize: 15, color: colors.white },
-    editionChipWrap: { alignSelf: "flex-start", marginTop: 20, maxWidth: "100%" },
+    flex: { flex: 1 },
+    topBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
+    editionWrap: { flexShrink: 1 },
     editionChip: {
       flexDirection: "row",
       alignItems: "center",
       gap: 8,
       paddingLeft: 6,
-      paddingRight: 10,
+      paddingRight: 12,
       paddingVertical: 6,
       borderRadius: radii.pill,
-      backgroundColor: colors.veil(0.05),
-      borderWidth: 1,
-      borderColor: colors.borderSoft,
+      backgroundColor: colors.card,
     },
     editionYear: {
+      flexShrink: 0,
       fontFamily: fonts.bodyExtra,
-      fontSize: 11,
-      color: colors.lilac,
-      paddingHorizontal: 8,
+      ...typeScale.footnote,
+      color: colors.bg,
+      paddingHorizontal: 9,
       paddingVertical: 3,
       borderRadius: radii.pill,
-      backgroundColor: colors.veil(0.07),
+      backgroundColor: colors.text,
       overflow: "hidden",
     },
-    editionTitle: { flexShrink: 1, fontFamily: fonts.bodySemi, fontSize: 11.5, color: colors.muted },
-    hello: {
-      fontFamily: fonts.bodyMedium,
-      fontSize: 13,
-      color: colors.muted,
-      marginTop: 18,
-    },
-    libraryRow: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 10 },
-    libraryDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.emerald },
-    libraryText: { fontFamily: fonts.body, fontSize: 11.5, color: colors.dim },
-    hero: {
-      marginTop: 20,
+    editionTitle: { flexShrink: 1, fontFamily: fonts.bodySemi, ...typeScale.footnote, color: colors.text },
+    topActions: { flexDirection: "row", alignItems: "center", gap: 10 },
+    avatar: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: colors.indigoDeep },
+    avatarText: { fontFamily: fonts.display, ...typeScale.headline, color: colors.white },
+    hello: { fontFamily: fonts.bodySemi, ...typeScale.title3, color: colors.muted, marginTop: 26 },
+    name: { fontFamily: fonts.display, ...typeScale.largeTitle, color: colors.text, letterSpacing: -1 },
+    libraryRow: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 8 },
+    libraryDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.emerald },
+    libraryText: { fontFamily: fonts.bodyMedium, ...typeScale.footnote, color: colors.dim },
+    focus: {
+      marginTop: 22,
       borderRadius: radii.xl,
-      padding: 20,
-      minHeight: 196,
-      overflow: "hidden",
-      flexDirection: "row",
-      shadowColor: colors.shadow,
-      shadowOpacity: 0.45,
-      shadowRadius: 26,
-      shadowOffset: { width: 0, height: 14 },
-      elevation: 12,
-    },
-    heroTablet: { padding: 28, minHeight: 236 },
-    heroBodyTablet: { paddingRight: 24 },
-    heroGlowA: {
-      position: "absolute",
-      width: 220,
-      height: 220,
-      borderRadius: 110,
-      top: -120,
-      right: -40,
-      backgroundColor: colors.onBrand(0.16),
-    },
-    heroGlowB: {
-      position: "absolute",
-      width: 180,
-      height: 180,
-      borderRadius: 90,
-      bottom: -110,
-      left: -50,
-      backgroundColor: colors.onBrand(0.05),
-    },
-    heroBody: { flex: 1, paddingRight: 6, justifyContent: "space-between" },
-    heroTag: { flexDirection: "row", alignItems: "center", gap: 5 },
-    heroTagText: { fontFamily: fonts.bodyBold, fontSize: 8.5, letterSpacing: 1.6, color: colors.onBrand(0.78) },
-    heroTitle: { fontFamily: fonts.display, fontSize: 22.5, color: colors.white, letterSpacing: -0.6, lineHeight: 28, marginTop: 10, maxWidth: 200 },
-    heroTitleTablet: { fontSize: 30, lineHeight: 38, maxWidth: 560 },
-    heroMeta: { fontFamily: fonts.body, fontSize: 11.5, color: colors.onBrand(0.66), marginTop: 7 },
-    heroBottom: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 16 },
-    heroBtn: {
+      padding: 22,
+      minHeight: 210,
       flexDirection: "row",
       alignItems: "center",
-      gap: 6,
-      paddingHorizontal: 15,
-      paddingVertical: 9,
-      borderRadius: radii.pill,
-      backgroundColor: colors.onBrand(0.18),
-      borderWidth: 1,
-      borderColor: colors.onBrand(0.28),
+      gap: 14,
+      backgroundColor: colors.indigoDeep,
     },
-    heroBtnText: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.white },
-    heroCoverage: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: colors.onBrand(0.6) },
-    heroRing: { justifyContent: "center", alignItems: "flex-end" },
-    heroRingValue: { fontFamily: fonts.display, fontSize: 19, color: colors.white },
-    heroRingLabel: { fontFamily: fonts.body, fontSize: 8.5, color: colors.onBrand(0.66), marginTop: 1 },
-    statsRow: { flexDirection: "row", gap: 10, marginTop: 16 },
+    focusTablet: { padding: 30, minHeight: 240 },
+    focusBody: { flex: 1, gap: 6 },
+    focusEyebrow: { fontFamily: fonts.bodyBold, ...typeScale.footnote, color: colors.onBrand(0.8) },
+    focusTitle: { fontFamily: fonts.display, ...typeScale.title1, color: colors.white, letterSpacing: -0.8 },
+    focusTitleTablet: { ...typeScale.largeTitle },
+    focusMeta: { fontFamily: fonts.bodyMedium, ...typeScale.footnote, color: colors.onBrand(0.8) },
+    focusButton: {
+      alignSelf: "flex-start",
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 7,
+      marginTop: 12,
+      paddingHorizontal: 20,
+      paddingVertical: 12,
+      borderRadius: radii.pill,
+      backgroundColor: colors.white,
+    },
+    focusButtonText: { fontFamily: fonts.bodyExtra, ...typeScale.subhead, color: colors.indigoDeep },
+    focusRingValue: { fontFamily: fonts.display, ...typeScale.title2, color: colors.white },
+    focusRingLabel: { fontFamily: fonts.bodySemi, ...typeScale.caption2, color: colors.onBrand(0.8) },
+    row: { flexDirection: "row", gap: 12, marginTop: 12 },
+    stack: { gap: 12 },
+    tile: { borderRadius: radii.lg, padding: 16, backgroundColor: colors.card, gap: 6 },
+    tileTall: { flex: 1, justifyContent: "space-between", minHeight: 176 },
+    tileHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+    tileIcon: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", marginBottom: 4 },
+    tileBig: { fontFamily: fonts.display, fontSize: 56, lineHeight: 62, color: colors.text, letterSpacing: -2 },
+    tileValue: { fontFamily: fonts.display, ...typeScale.title1, color: colors.text, letterSpacing: -0.6 },
+    tileLabel: { fontFamily: fonts.bodySemi, ...typeScale.footnote, color: colors.muted },
+    examTile: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 12, paddingVertical: 18 },
+    examIcon: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: colors.text },
+    examTitle: { fontFamily: fonts.bodyExtra, ...typeScale.headline, color: colors.text },
+    examMeta: { fontFamily: fonts.body, ...typeScale.footnote, color: colors.muted, marginTop: 2 },
+    chartTile: { marginTop: 12, gap: 14 },
+    chartTitle: { fontFamily: fonts.bodyExtra, ...typeScale.headline, color: colors.text },
+    chartToday: { flexShrink: 1, fontFamily: fonts.bodyMedium, ...typeScale.caption1, color: colors.muted, textAlign: "right" },
+    chart: { flexDirection: "row", alignItems: "flex-end", gap: 8, height: 112 },
+    chartCol: { flex: 1, alignItems: "center", gap: 8, height: "100%" },
+    chartTrack: { flex: 1, width: "100%", justifyContent: "flex-end" },
+    chartBar: { width: "100%", borderRadius: 10 },
+    chartLabel: { fontFamily: fonts.bodySemi, ...typeScale.caption2, color: colors.dim },
+    chartLabelToday: { color: colors.text, fontFamily: fonts.bodyExtra },
     subjectScroll: { gap: 12, paddingRight: 20 },
     subjectGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
-    subjectCard: { width: 156, padding: 14, minHeight: 146 },
-    subjectCardTablet: { width: "100%", minHeight: 164, padding: 18 },
-    subjectIcon: { width: 34, height: 34, borderRadius: 12, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-    subjectLetter: { fontFamily: fonts.display, fontSize: 15 },
-    subjectName: { fontFamily: fonts.bodySemi, fontSize: 13.2, color: colors.text, lineHeight: 18, marginTop: 12, minHeight: 36 },
-    subjectCount: { fontFamily: fonts.body, fontSize: 10.5, color: colors.dim, marginTop: 4 },
-    subjectProgress: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 10 },
-    subjectPct: { fontFamily: fonts.bodySemi, fontSize: 9.5, color: colors.muted, width: 26, textAlign: "right" },
-    chartCard: { padding: 16 },
-    chart: { flexDirection: "row", alignItems: "flex-end", gap: 9, height: 100 },
-    chartCol: { flex: 1, alignItems: "center", gap: 8, height: "100%" },
-    chartTrack: { flex: 1, width: "100%", justifyContent: "flex-end", backgroundColor: colors.veil(0.04), borderRadius: 8, overflow: "hidden" },
-    chartBar: { width: "100%", borderRadius: 8, overflow: "hidden" },
-    chartLabel: { fontFamily: fonts.bodySemi, fontSize: 9.5, color: colors.dim },
-    chartLabelToday: { color: colors.lilac },
-    chartSummary: { flexDirection: "row", alignItems: "baseline", gap: 5, marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.borderSoft },
-    chartSummaryValue: { fontFamily: fonts.display, fontSize: 15, color: colors.text },
-    chartSummaryLabel: { fontFamily: fonts.body, fontSize: 10.5, color: colors.dim },
-    chartSummaryDot: { width: 3, height: 3, borderRadius: 2, backgroundColor: colors.dim, marginHorizontal: 4 },
-    examCard: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.veil(0.1), overflow: "hidden" },
-    examIcon: { width: 46, height: 46, borderRadius: 16, alignItems: "center", justifyContent: "center", overflow: "hidden" },
-    examTitle: { fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.text },
-    examMeta: { fontFamily: fonts.body, fontSize: 11, color: colors.muted, marginTop: 3 },
-    examArrow: { width: 34, height: 34, borderRadius: 12, backgroundColor: colors.veil(0.06), alignItems: "center", justifyContent: "center" },
+    subjectCard: { width: 168, padding: 16, minHeight: 168 },
+    subjectCardTablet: { width: "100%", minHeight: 176, padding: 18 },
+    subjectIcon: { width: 40, height: 40, borderRadius: 20, borderWidth: 0, alignItems: "center", justifyContent: "center" },
+    subjectLetter: { fontFamily: fonts.display, ...typeScale.headline },
+    subjectName: { fontFamily: fonts.bodyBold, ...typeScale.subhead, color: colors.text, marginTop: 14, minHeight: 40 },
+    subjectCount: { fontFamily: fonts.body, ...typeScale.caption1, color: colors.muted, marginTop: 4 },
+    subjectProgress: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 12 },
+    subjectPct: { fontFamily: fonts.bodyBold, ...typeScale.caption1, color: colors.text, width: 34, textAlign: "right" },
     historyList: { gap: 10 },
-    historyListTablet: { flexDirection: "row", flexWrap: "wrap" },
-    historyRow: { flexDirection: "row", alignItems: "center", gap: 12, padding: 13 },
-    historyRing: { width: 42, height: 42, borderRadius: 14, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-    historyPct: { fontFamily: fonts.display, fontSize: 12 },
-    historyTitle: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.text },
-    historyMeta: { fontFamily: fonts.body, fontSize: 10.5, color: colors.dim, marginTop: 3 },
-    quickRow: { flexDirection: "row", gap: 10, marginTop: 20 },
-    quickCard: { padding: 14, gap: 6 },
-    quickLabel: { fontFamily: fonts.body, fontSize: 10.5, color: colors.muted },
-    quickValue: { fontFamily: fonts.display, fontSize: 18, color: colors.text },
+    historyListTablet: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
+    historyRow: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14 },
+    historyBadge: { width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center" },
+    historyPct: { fontFamily: fonts.display, ...typeScale.footnote },
+    historyTitle: { fontFamily: fonts.bodyBold, ...typeScale.subhead, color: colors.text },
+    historyMeta: { fontFamily: fonts.body, ...typeScale.caption1, color: colors.muted, marginTop: 3 },
   });

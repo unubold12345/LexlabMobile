@@ -19,7 +19,7 @@ import { useAuth } from "@/lib/auth";
 import { formatPrice } from "@/lib/catalog";
 import { usePlanStatus } from "@/lib/planStatus";
 import { useResponsive } from "@/lib/responsive";
-import { fonts, radii, useColors, useTheme, useThemedStyles, type Palette, type ThemeMode } from "@/lib/theme";
+import { fonts, radii, typeScale, useColors, useTheme, useThemedStyles, type Palette, type ThemeMode } from "@/lib/theme";
 
 export default function Profile() {
   const progress = useProgress();
@@ -95,9 +95,11 @@ export default function Profile() {
 
   return (
     <Screen>
+      <Reveal>
+        <Text style={styles.screenTitle}>Профайл</Text>
+      </Reveal>
       <Reveal delay={40}>
         <GlassCard style={styles.accountCard}>
-          <View pointerEvents="none" style={styles.accountSheen} />
           <View style={styles.accountTop}>
             <View style={styles.accountIcon}>
               <Icon name="phone" size={17} color={colors.lilac} />
@@ -233,7 +235,7 @@ export default function Profile() {
             style={[styles.achCell, isTablet && { width: achCellWidth }]}
           >
             <View style={[styles.ach, !a.unlocked && styles.achLocked]}>
-              <View style={[styles.achIcon, { backgroundColor: `${a.tint}16`, borderColor: `${a.tint}2e` }]}>
+              <View style={[styles.achIcon, { backgroundColor: `${a.tint}26` }]}>
                 <Icon name={a.icon} size={18} color={a.unlocked ? a.tint : colors.dim} />
               </View>
               <Text style={styles.achTitle}>{a.title}</Text>
@@ -296,7 +298,7 @@ export default function Profile() {
       <Reveal delay={90}>
         <PressableScale onPress={signOut} style={{ marginTop: 12 }}>
           <View style={styles.logout}>
-            <Icon name="logout" size={15} color={colors.muted} />
+            <Icon name="logout" size={16} color={colors.text} />
             <Text style={styles.logoutText}>Бүртгэлээс гарах</Text>
           </View>
         </PressableScale>
@@ -381,7 +383,7 @@ function ThemeSettingRow() {
           return (
             <PressableScale key={option.key} onPress={() => setMode(option.key)} scaleTo={0.94} accessibilityLabel={option.label}>
               <View style={[styles.themeChip, active && styles.themeChipActive]}>
-                <Icon name={option.icon} size={11} color={active ? colors.white : colors.dim} strokeWidth={2.1} />
+                <Icon name={option.icon} size={12} color={active ? colors.bg : colors.muted} strokeWidth={2.2} />
                 <Text style={[styles.themeChipText, active && styles.themeChipTextActive]}>{option.label}</Text>
               </View>
             </PressableScale>
@@ -436,135 +438,117 @@ function SettingRow({
 
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
+    screenTitle: { fontFamily: fonts.display, ...typeScale.largeTitle, color: colors.text, letterSpacing: -1, marginTop: 14 },
     upgradeCard: {
-      marginTop: 10,
-      padding: 16,
+      marginTop: 12,
+      padding: 18,
       flexDirection: "row",
       alignItems: "center",
       gap: 12,
     },
     upgradeIcon: {
-      width: 40,
-      height: 40,
-      borderRadius: 14,
+      width: 44,
+      height: 44,
+      borderRadius: 22,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: colors.veil(0.06),
-      borderWidth: 1,
-      borderColor: colors.borderSoft,
+      backgroundColor: `${colors.violet}26`,
     },
-    upgradeIconFull: {
-      backgroundColor: `${colors.emerald}14`,
-      borderColor: `${colors.emerald}35`,
-    },
-    upgradeTitle: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.text },
-    upgradeDesc: { fontFamily: fonts.body, fontSize: 10.5, lineHeight: 15, color: colors.dim, marginTop: 2 },
-    accountCard: { marginTop: 22, padding: 16, borderColor: colors.veil(0.12) },
-    accountSheen: {
-      position: "absolute",
-      top: 0,
-      left: 20,
-      right: 20,
-      height: 1,
-      backgroundColor: colors.veil(0.16),
-    },
-    accountTop: { flexDirection: "row", alignItems: "center", gap: 11 },
+    upgradeIconFull: { backgroundColor: `${colors.emerald}26` },
+    upgradeTitle: { fontFamily: fonts.bodyExtra, ...typeScale.headline, color: colors.text },
+    upgradeDesc: { fontFamily: fonts.body, ...typeScale.footnote, color: colors.muted, marginTop: 2 },
+    accountCard: { marginTop: 20, padding: 18 },
+    accountTop: { flexDirection: "row", alignItems: "center", gap: 12 },
     accountIcon: {
-      width: 38,
-      height: 38,
-      borderRadius: 13,
+      width: 44,
+      height: 44,
+      borderRadius: 22,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: colors.veil(0.07),
-      borderWidth: 1,
-      borderColor: colors.veil(0.12),
+      backgroundColor: colors.cardStrong,
     },
-    accountName: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.text },
-    accountPhone: { fontFamily: fonts.body, fontSize: 10.5, color: colors.dim, marginTop: 2, letterSpacing: 0.3 },
+    accountName: { fontFamily: fonts.bodyExtra, ...typeScale.headline, color: colors.text },
+    accountPhone: { fontFamily: fonts.body, ...typeScale.footnote, color: colors.muted, marginTop: 2 },
     accountStats: {
       flexDirection: "row",
       alignItems: "center",
-      marginTop: 14,
-      paddingVertical: 11,
-      borderRadius: 13,
-      backgroundColor: colors.veil(0.035),
-      borderWidth: 1,
-      borderColor: colors.borderSoft,
+      marginTop: 16,
+      paddingVertical: 14,
+      borderRadius: radii.md,
+      backgroundColor: colors.cardStrong,
     },
     accountStat: { flex: 1, alignItems: "center", gap: 2 },
-    accountStatValue: { fontFamily: fonts.display, fontSize: 15, color: colors.text },
-    accountStatLabel: { fontFamily: fonts.body, fontSize: 9, color: colors.dim },
-    accountDivider: { width: 1, height: 20, backgroundColor: colors.veil(0.06) },
-    accountFooter: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 10, paddingHorizontal: 3 },
-    syncRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-    syncDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.emerald },
-    syncText: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim },
-    syncButton: { width: 28, height: 28, borderRadius: 9, alignItems: "center", justifyContent: "center", backgroundColor: colors.veil(0.04) },
-    profileCard: { marginTop: 10, padding: 18 },
+    accountStatValue: { fontFamily: fonts.display, ...typeScale.title3, color: colors.text },
+    accountStatLabel: { fontFamily: fonts.bodyMedium, ...typeScale.caption1, color: colors.muted },
+    accountDivider: { width: 1, height: 24, backgroundColor: colors.veil(0.12) },
+    accountFooter: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 12, paddingHorizontal: 2 },
+    syncRow: { flexDirection: "row", alignItems: "center", gap: 7 },
+    syncDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.emerald },
+    syncText: { fontFamily: fonts.bodyMedium, ...typeScale.caption1, color: colors.muted },
+    syncButton: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardStrong },
+    profileCard: { marginTop: 12, padding: 20 },
     profileCardTablet: { padding: 22 },
     profileTop: { flexDirection: "row", alignItems: "center", gap: 13 },
-    avatar: { width: 62, height: 62, borderRadius: 22, alignItems: "center", justifyContent: "center" },
-    avatarTablet: { width: 74, height: 74, borderRadius: 26 },
-    avatarText: { fontFamily: fonts.display, fontSize: 24, color: colors.white },
+    avatar: { width: 64, height: 64, borderRadius: 32, alignItems: "center", justifyContent: "center" },
+    avatarTablet: { width: 76, height: 76, borderRadius: 38 },
+    avatarText: { fontFamily: fonts.display, ...typeScale.title2, color: colors.white },
     avatarTextTablet: { fontSize: 28 },
     nameRow: { flexDirection: "row", alignItems: "center", gap: 7 },
-    nameInput: { fontFamily: fonts.display, fontSize: 19, color: colors.text, padding: 0, maxWidth: 170 },
+    nameInput: { fontFamily: fonts.display, ...typeScale.title2, color: colors.text, padding: 0, maxWidth: 170 },
     nameInputTablet: { fontSize: 22, maxWidth: 340 },
-    memberSince: { fontFamily: fonts.body, fontSize: 10.5, color: colors.dim, marginTop: 4 },
+    memberSince: { fontFamily: fonts.body, ...typeScale.footnote, color: colors.muted, marginTop: 4 },
     levelBar: { marginTop: 20 },
     levelMeta: { flexDirection: "row", justifyContent: "space-between", marginBottom: 8 },
-    levelLabel: { fontFamily: fonts.body, fontSize: 10.5, color: colors.dim },
-    levelValue: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: colors.lilac },
-    levelTotal: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim, marginTop: 7, textAlign: "right" },
-    statsGrid: { gap: 10, marginTop: 12 },
+    levelLabel: { fontFamily: fonts.bodyMedium, ...typeScale.footnote, color: colors.muted },
+    levelValue: { fontFamily: fonts.bodyBold, ...typeScale.footnote, color: colors.lilac },
+    levelTotal: { fontFamily: fonts.body, ...typeScale.caption1, color: colors.dim, marginTop: 8, textAlign: "right" },
+    statsGrid: { gap: 12, marginTop: 12 },
     statsGridTablet: { flexDirection: "row" },
-    statsRow: { flexDirection: "row", gap: 10 },
+    statsRow: { flexDirection: "row", gap: 12 },
     statsRowTablet: { flex: 1 },
-    achGrid: { flexDirection: "row", flexWrap: "wrap", gap: 9 },
+    achGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
     achCell: { width: "31%" },
-    ach: { borderRadius: radii.md, borderWidth: 1, borderColor: colors.borderSoft, backgroundColor: colors.card, padding: 12, gap: 6, minHeight: 116 },
-    achLocked: { opacity: 0.42 },
-    achIcon: { width: 32, height: 32, borderRadius: 11, borderWidth: 1, alignItems: "center", justifyContent: "center", marginBottom: 2 },
-    achTitle: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: colors.text, lineHeight: 14 },
-    achDesc: { fontFamily: fonts.body, fontSize: 8.5, color: colors.dim },
-    lock: { position: "absolute", top: 10, right: 10, width: 18, height: 18, borderRadius: 6, backgroundColor: colors.isDark ? "rgba(0,0,0,0.25)" : colors.veil(0.06), alignItems: "center", justifyContent: "center" },
-    goalCard: { padding: 14 },
+    ach: { borderRadius: radii.lg, backgroundColor: colors.card, padding: 14, gap: 6, minHeight: 128 },
+    achLocked: { opacity: 0.45 },
+    achIcon: { width: 38, height: 38, borderRadius: 19, borderWidth: 0, alignItems: "center", justifyContent: "center", marginBottom: 4 },
+    achTitle: { fontFamily: fonts.bodyBold, ...typeScale.footnote, color: colors.text },
+    achDesc: { fontFamily: fonts.body, ...typeScale.caption2, color: colors.muted },
+    lock: { position: "absolute", top: 10, right: 10, width: 18, height: 18, borderRadius: 6, backgroundColor: colors.cardStrong, alignItems: "center", justifyContent: "center" },
+    goalCard: { padding: 16 },
     goalRow: { flexDirection: "row", gap: 8 },
-    goalChip: { height: 52, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-    goalChipIdle: { height: 52, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderSoft },
-    goalValue: { fontFamily: fonts.display, fontSize: 16, color: colors.muted },
-    goalValueActive: { fontFamily: fonts.display, fontSize: 16, color: colors.white },
-    goalUnit: { fontFamily: fonts.body, fontSize: 8.5, color: colors.dim, marginTop: 1 },
-    goalUnitActive: { fontFamily: fonts.body, fontSize: 8.5, color: colors.onBrand(0.7), marginTop: 1 },
-    goalToday: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 13, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.borderSoft },
-    goalTodayText: { fontFamily: fonts.body, fontSize: 10.5, color: colors.muted },
-    settingRow: { flexDirection: "row", alignItems: "center", gap: 11, paddingHorizontal: 15, paddingVertical: 15 },
-    settingBorder: { borderBottomWidth: 1, borderBottomColor: colors.veil(0.04) },
-    settingIcon: { width: 30, height: 30, borderRadius: 10, backgroundColor: colors.veil(0.05), alignItems: "center", justifyContent: "center" },
-    settingLabel: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 12.8, color: colors.text },
-    settingValue: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.dim },
-    switch: { width: 42, height: 25, borderRadius: 13, backgroundColor: colors.veil(0.08), padding: 3, justifyContent: "center" },
-    switchOn: { backgroundColor: colors.indigo },
-    knob: { width: 19, height: 19, borderRadius: 10, backgroundColor: colors.muted },
-    knobOn: { backgroundColor: colors.white, alignSelf: "flex-end" },
+    goalChip: { height: 60, borderRadius: radii.md, alignItems: "center", justifyContent: "center" },
+    goalChipIdle: { height: 60, borderRadius: radii.md, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardStrong },
+    goalValue: { fontFamily: fonts.display, ...typeScale.title3, color: colors.text },
+    goalValueActive: { fontFamily: fonts.display, ...typeScale.title3, color: colors.white },
+    goalUnit: { fontFamily: fonts.bodyMedium, ...typeScale.caption2, color: colors.muted },
+    goalUnitActive: { fontFamily: fonts.bodyMedium, ...typeScale.caption2, color: colors.onBrand(0.8) },
+    goalToday: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 14 },
+    goalTodayText: { fontFamily: fonts.bodyMedium, ...typeScale.footnote, color: colors.muted },
+    settingRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 14, minHeight: 60 },
+    settingBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.veil(0.18) },
+    settingIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.cardStrong, alignItems: "center", justifyContent: "center" },
+    settingLabel: { flex: 1, fontFamily: fonts.bodySemi, ...typeScale.callout, color: colors.text },
+    settingValue: { fontFamily: fonts.bodyMedium, ...typeScale.subhead, color: colors.muted },
+    switch: { width: 51, height: 31, borderRadius: 16, backgroundColor: colors.veil(0.2), padding: 2, justifyContent: "center" },
+    switchOn: { backgroundColor: colors.emerald },
+    knob: { width: 27, height: 27, borderRadius: 14, backgroundColor: colors.white },
+    knobOn: { alignSelf: "flex-end" },
     themeSwitch: {
       flexDirection: "row",
-      gap: 4,
+      gap: 2,
       padding: 3,
-      borderRadius: 12,
-      backgroundColor: colors.veil(0.05),
-      borderWidth: 1,
-      borderColor: colors.borderSoft,
+      borderRadius: radii.pill,
+      backgroundColor: colors.cardStrong,
     },
-    themeChip: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 9, paddingVertical: 6, borderRadius: 9 },
-    themeChipActive: { backgroundColor: colors.indigo },
-    themeChipText: { fontFamily: fonts.bodySemi, fontSize: 10, color: colors.dim },
-    themeChipTextActive: { color: colors.white, fontFamily: fonts.bodyBold },
-    logout: { height: 48, borderRadius: 14, borderWidth: 1, borderColor: colors.borderSoft, backgroundColor: colors.veil(0.025), flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-    logoutText: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: colors.muted },
-    danger: { height: 48, borderRadius: 14, borderWidth: 1, borderColor: `${colors.rose}4d`, backgroundColor: `${colors.roseDeep}14`, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-    dangerText: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: colors.rose },
-    footer: { marginTop: 26, alignItems: "center", gap: 7 },
-    footerBrand: { fontFamily: fonts.bodyBold, fontSize: 9, letterSpacing: 2, color: colors.veil(0.25) },
-    footerText: { fontFamily: fonts.body, fontSize: 9.5, color: colors.veil(0.22), textAlign: "center", maxWidth: 260, lineHeight: 14 },
+    themeChip: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 11, paddingVertical: 7, borderRadius: radii.pill },
+    themeChipActive: { backgroundColor: colors.text },
+    themeChipText: { fontFamily: fonts.bodySemi, ...typeScale.caption1, color: colors.muted },
+    themeChipTextActive: { color: colors.bg, fontFamily: fonts.bodyBold },
+    logout: { height: 54, borderRadius: radii.pill, backgroundColor: colors.card, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+    logoutText: { fontFamily: fonts.bodyBold, ...typeScale.callout, color: colors.text },
+    danger: { height: 54, borderRadius: radii.pill, backgroundColor: `${colors.rose}1f`, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+    dangerText: { fontFamily: fonts.bodyBold, ...typeScale.callout, color: colors.rose },
+    footer: { marginTop: 28, alignItems: "center", gap: 7 },
+    footerBrand: { fontFamily: fonts.bodyBold, ...typeScale.caption2, letterSpacing: 0.6, color: colors.dim },
+    footerText: { fontFamily: fonts.body, ...typeScale.caption2, color: colors.dim, textAlign: "center", maxWidth: 260 },
   });

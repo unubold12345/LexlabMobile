@@ -151,7 +151,7 @@ const makeStyles = (colors: Palette) =>
     },
     head: { flexDirection: "row", alignItems: "center", gap: 10 },
     title: { fontFamily: fonts.display, fontSize: 17, color: colors.text },
-    meta: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim, marginTop: 3 },
+    meta: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 3 },
     metaAccent: { color: colors.emerald },
     close: {
       width: 34,
@@ -178,7 +178,7 @@ const makeStyles = (colors: Palette) =>
     },
     answered: { backgroundColor: `${colors.emerald}33`, borderColor: `${colors.emerald}61` },
     current: { borderColor: colors.lilac, borderWidth: 1.5, backgroundColor: `${colors.lilac}1a` },
-    numberText: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: colors.muted },
+    numberText: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.muted },
     answeredText: { color: colors.isDark ? colors.white : colors.emeraldDeep },
     currentText: { color: colors.text },
     legend: {
@@ -192,5 +192,5 @@ const makeStyles = (colors: Palette) =>
     },
     legendItem: { flexDirection: "row", alignItems: "center", gap: 5 },
     legendDot: { width: 8, height: 8, borderRadius: 2 },
-    legendText: { fontFamily: fonts.body, fontSize: 8.5, color: colors.dim },
+    legendText: { fontFamily: fonts.body, fontSize: 11, color: colors.dim },
   });

@@ -2,50 +2,55 @@ import React, { useEffect } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { Icon } from "@/components/Icon";
-import { fonts, radii, useColors, useThemedStyles, type Palette } from "@/lib/theme";
+import { fonts, radii, typeScale, useColors, useThemedStyles, type Palette } from "@/lib/theme";
 import { tap } from "@/lib/haptics";
 
 export type OptionState = "idle" | "selected" | "correct" | "wrong" | "dimmed";
 
 type Tone = { border: string; bg: string; text: string; badgeBg: string; badgeText: string };
 
-const optionTones = (colors: Palette): Record<OptionState, Tone> => ({
-  idle: {
-    border: colors.border,
-    bg: colors.veil(0.035),
-    text: colors.text,
-    badgeBg: colors.veil(0.06),
-    badgeText: colors.muted,
-  },
-  selected: {
-    border: colors.isDark ? colors.veil(0.55) : colors.indigo,
-    bg: colors.veil(0.09),
-    text: colors.text,
-    badgeBg: colors.veil(0.16),
-    badgeText: colors.text,
-  },
-  correct: {
-    border: `${colors.emerald}cc`,
-    bg: colors.isDark ? "rgba(16,185,129,0.13)" : "rgba(5,150,105,0.10)",
-    text: colors.isDark ? "#D1FAE5" : colors.emeraldDeep,
-    badgeBg: colors.isDark ? "rgba(16,185,129,0.28)" : "rgba(5,150,105,0.16)",
-    badgeText: colors.isDark ? "#A7F3D0" : colors.emeraldDeep,
-  },
-  wrong: {
-    border: `${colors.rose}cc`,
-    bg: colors.isDark ? "rgba(225,29,72,0.13)" : "rgba(225,29,72,0.09)",
-    text: colors.isDark ? "#FFE4E6" : colors.roseDeep,
-    badgeBg: colors.isDark ? "rgba(225,29,72,0.28)" : "rgba(225,29,72,0.14)",
-    badgeText: colors.isDark ? "#FECDD3" : colors.roseDeep,
-  },
-  dimmed: {
-    border: colors.veil(0.04),
-    bg: colors.veil(0.02),
-    text: colors.veil(0.35),
-    badgeBg: colors.veil(0.03),
-    badgeText: colors.veil(0.25),
-  },
-});
+// Filled cards, no idle outline. State is carried by a solid badge plus a tinted fill and a
+// coloured outline, so it never depends on colour alone (the check/cross icon also shows).
+const optionTones = (colors: Palette): Record<OptionState, Tone> => {
+  const onTone = colors.isDark ? colors.bg : colors.white;
+  return {
+    idle: {
+      border: colors.card,
+      bg: colors.card,
+      text: colors.text,
+      badgeBg: colors.cardStrong,
+      badgeText: colors.muted,
+    },
+    selected: {
+      border: colors.violet,
+      bg: `${colors.violet}1f`,
+      text: colors.text,
+      badgeBg: colors.indigoDeep,
+      badgeText: colors.white,
+    },
+    correct: {
+      border: colors.emerald,
+      bg: `${colors.emerald}24`,
+      text: colors.text,
+      badgeBg: colors.emerald,
+      badgeText: onTone,
+    },
+    wrong: {
+      border: colors.rose,
+      bg: `${colors.rose}24`,
+      text: colors.text,
+      badgeBg: colors.rose,
+      badgeText: onTone,
+    },
+    dimmed: {
+      border: colors.card,
+      bg: colors.card,
+      text: colors.dim,
+      badgeBg: colors.cardStrong,
+      badgeText: colors.dim,
+    },
+  };
+};
 
 export function QuizOption({
   letter,
@@ -123,16 +128,16 @@ const makeStyles = (colors: Palette) =>
     row: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 12,
-      paddingVertical: 15,
-      paddingHorizontal: 15,
+      gap: 14,
+      paddingVertical: 16,
+      paddingHorizontal: 16,
       borderRadius: radii.md,
-      borderWidth: 1.2,
-      minHeight: 60,
+      borderWidth: 1.5,
+      minHeight: 64,
     },
-    badge: { width: 28, height: 28, borderRadius: 9, alignItems: "center", justifyContent: "center" },
-    letter: { fontFamily: fonts.bodyBold, fontSize: 12.5 },
-    text: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 21 },
-    dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: colors.veil(0.14), marginRight: 4 },
+    badge: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" },
+    letter: { fontFamily: fonts.bodyExtra, ...typeScale.footnote },
+    text: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: typeScale.callout.fontSize, lineHeight: 22 },
+    dot: { width: 0, height: 0 },
     checkWrap: { width: 22, alignItems: "flex-end" },
   });

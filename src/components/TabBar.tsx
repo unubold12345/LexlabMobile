@@ -2,7 +2,6 @@ import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { BlurView } from "expo-blur";
-import { LinearGradient } from "expo-linear-gradient";
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { Icon, IconName } from "@/components/Icon";
 import { useResponsive } from "@/lib/responsive";
@@ -24,20 +23,11 @@ export function FloatingTabBar({ state, emitter, navigateToTab, insets }: Bottom
   const barMaxWidth = isLargeTablet ? 720 : isTablet ? 640 : 9999;
 
   return (
-    <View pointerEvents="box-none" style={styles.wrap} testID="tab-bar">
+    // Floats above the content as a glass capsule (Apple HIG Tab bars, Materials).
+    <View pointerEvents="box-none" style={[styles.wrap, { bottom: Math.max(insets.bottom, 10) }]} testID="tab-bar">
       <View style={[styles.shadow, { width: "100%", maxWidth: barMaxWidth }]} testID="tab-bar-surface">
-        <BlurView
-          intensity={60}
-          tint={colors.blurTint}
-          style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 8) }]}
-        >
+        <BlurView intensity={70} tint={colors.blurTint} style={styles.bar}>
           <View style={styles.barTint} />
-          <LinearGradient
-            colors={[colors.veil(0.1), "rgba(255,255,255,0)"]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 0, y: 1 }}
-            style={styles.topEdge}
-          />
           <View style={[styles.row, isTablet && styles.rowTablet]}>
             {TABS.map((tab) => {
               const route = state.routes.find((r) => r.name === tab.name);
@@ -76,7 +66,7 @@ export function FloatingTabBar({ state, emitter, navigateToTab, insets }: Bottom
                       name={tab.icon}
                       size={isTablet ? 23 : 21}
                       color={isFocused ? colors.text : colors.dim}
-                      strokeWidth={isFocused ? 2.1 : 1.7}
+                      strokeWidth={isFocused ? 2.3 : 1.8}
                     />
                     <Text
                       style={[
@@ -100,25 +90,26 @@ export function FloatingTabBar({ state, emitter, navigateToTab, insets }: Bottom
 
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
-    wrap: { position: "absolute", left: 0, right: 0, bottom: 0, alignItems: "center" },
+    wrap: { position: "absolute", left: 16, right: 16, alignItems: "center" },
     shadow: {
       shadowColor: colors.shadow,
-      shadowOpacity: 0.45,
-      shadowRadius: 18,
-      shadowOffset: { width: 0, height: -4 },
+      shadowOpacity: colors.isDark ? 0.5 : 0.12,
+      shadowRadius: 20,
+      shadowOffset: { width: 0, height: 8 },
       elevation: 16,
+      borderRadius: radii.pill,
     },
     bar: {
       overflow: "hidden",
-      borderTopWidth: 1,
-      borderColor: colors.veil(0.1),
+      borderRadius: radii.pill,
+      borderWidth: 1,
+      borderColor: colors.veil(0.12),
     },
     barTint: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.barTint },
-    topEdge: { position: "absolute", top: 0, left: 24, right: 24, height: 1, opacity: 0.7 },
-    row: { width: "100%", flexDirection: "row", height: 64, alignItems: "center", paddingHorizontal: 6 },
+    row: { width: "100%", flexDirection: "row", height: 66, alignItems: "center", paddingHorizontal: 6 },
     rowTablet: { height: 72, paddingHorizontal: 10 },
-    tab: { flex: 1, height: 54, alignItems: "center", justifyContent: "center" },
-    tabInner: { alignItems: "center", justifyContent: "center", gap: 4, paddingHorizontal: 14, paddingVertical: 7, borderRadius: radii.pill },
+    tab: { flex: 1, height: 56, alignItems: "center", justifyContent: "center" },
+    tabInner: { alignItems: "center", justifyContent: "center", gap: 3, paddingHorizontal: 12, paddingVertical: 7, borderRadius: radii.pill },
     tabInnerTablet: { gap: 5, paddingHorizontal: 20, paddingVertical: 9 },
     activePill: {
       position: "absolute",
@@ -126,21 +117,12 @@ const makeStyles = (colors: Palette) =>
       left: 0,
       right: 0,
       bottom: 0,
-      borderRadius: 16,
-      backgroundColor: colors.veil(0.085),
-      borderWidth: 1,
-      borderColor: colors.veil(0.13),
+      borderRadius: radii.pill,
+      backgroundColor: colors.veil(0.14),
       overflow: "hidden",
     },
-    activeSheen: {
-      position: "absolute",
-      top: 0,
-      left: 6,
-      right: 6,
-      height: 1,
-      backgroundColor: colors.veil(0.18),
-    },
-    label: { fontFamily: fonts.bodySemi, fontSize: 9.5, letterSpacing: 0.2, color: colors.dim },
-    labelTablet: { fontSize: 10.5 },
+    activeSheen: { display: "none" },
+    label: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.2, color: colors.dim },
+    labelTablet: { fontSize: 11 },
     labelActive: { color: colors.text, fontFamily: fonts.bodyBold },
   });

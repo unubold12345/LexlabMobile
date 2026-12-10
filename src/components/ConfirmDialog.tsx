@@ -100,8 +100,8 @@ const makeStyles = (colors: Palette) =>
     },
     title: {
       fontFamily: fonts.display,
-      fontSize: 19,
-      lineHeight: 25,
+      fontSize: 20,
+      lineHeight: 26,
       color: colors.text,
     },
     message: {
@@ -130,7 +130,7 @@ const makeStyles = (colors: Palette) =>
     },
     cancelText: {
       fontFamily: fonts.bodySemi,
-      fontSize: 12.5,
+      fontSize: 13,
       color: colors.muted,
     },
     confirmButton: {
@@ -145,7 +145,7 @@ const makeStyles = (colors: Palette) =>
     },
     confirmText: {
       fontFamily: fonts.bodyBold,
-      fontSize: 12.5,
+      fontSize: 13,
       color: colors.white,
     },
   });

@@ -69,7 +69,7 @@ const makeStyles = (colors: Palette) =>
     borderBottomWidth: 1,
     borderBottomColor: colors.borderSoft,
   },
-  headTitle: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text },
+  headTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.text },
   close: {
     width: 36,
     height: 36,
@@ -82,10 +82,10 @@ const makeStyles = (colors: Palette) =>
   },
   body: { flexGrow: 0 },
   bodyContent: { padding: 16, paddingBottom: 24, gap: 12 },
-  title: { fontFamily: fonts.bodyExtra, fontSize: 12.5, letterSpacing: 0.4, color: colors.text, textAlign: "center" },
+  title: { fontFamily: fonts.bodyExtra, fontSize: 13, letterSpacing: 0.4, color: colors.text, textAlign: "center" },
   section: { gap: 6 },
-  sectionTitle: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.text, marginTop: 2 },
-  paragraph: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 18, color: colors.muted },
+  sectionTitle: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text, marginTop: 2 },
+  paragraph: { fontFamily: fonts.body, fontSize: 12, lineHeight: 19, color: colors.muted },
   nested: { paddingLeft: 14 },
   number: { fontFamily: fonts.bodySemi, color: colors.lilac },
 });

@@ -10,7 +10,7 @@ import Animated, {
   FadeIn,
 } from "react-native-reanimated";
 import { LinearGradient } from "expo-linear-gradient";
-import { fonts, radii, useColors, useThemedStyles, type Palette } from "@/lib/theme";
+import { fonts, radii, typeScale, useColors, useThemedStyles, type Palette } from "@/lib/theme";
 import { tap } from "@/lib/haptics";
 import { Icon, IconName } from "@/components/Icon";
 
@@ -140,7 +140,7 @@ export function Chip({
     <PressableScale onPress={onPress} scaleTo={0.95}>
       {active ? (
         <View style={[styles.chip, styles.chipActive]}>
-          {icon ? <Icon name={icon} size={14} color={colors.text} strokeWidth={2} /> : null}
+          {icon ? <Icon name={icon} size={14} color={colors.bg} strokeWidth={2} /> : null}
           <Text style={styles.chipTextActive}>{label}</Text>
         </View>
       ) : (
@@ -255,8 +255,8 @@ export function StatTile({
   return (
     <Reveal delay={delay} style={{ flex: 1 }}>
       <GlassCard style={styles.statCard}>
-        <View style={[styles.statIcon, { backgroundColor: `${tone}18`, borderColor: `${tone}30` }]}>
-          <Icon name={icon} size={15} color={tone} strokeWidth={1.9} />
+        <View style={[styles.statIcon, { backgroundColor: `${tone}24` }]}>
+          <Icon name={icon} size={16} color={tone} strokeWidth={2.1} />
         </View>
         <Text style={styles.statValue}>{value}</Text>
         <Text style={styles.statLabel}>{label}</Text>
@@ -270,7 +270,7 @@ export function Tag({ text, tint }: { text: string; tint?: string }) {
   const styles = useThemedStyles(makeStyles);
   const tone = tint ?? colors.lilac;
   return (
-    <View style={[styles.tag, { backgroundColor: `${tone}16`, borderColor: `${tone}2e` }]}>
+    <View style={[styles.tag, { backgroundColor: `${tone}24` }]}>
       <Text style={[styles.tagText, { color: tone }]}>{text}</Text>
     </View>
   );
@@ -302,89 +302,80 @@ export function EmptyNote({ text }: { text: string }) {
 
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
+    // Containment by a brighter solid surface, no outline or sheen (HIG Dark Mode).
     glass: {
       backgroundColor: colors.card,
-      borderWidth: 1,
-      borderColor: colors.border,
+      borderWidth: 0,
+      borderColor: "transparent",
       borderRadius: radii.lg,
       overflow: "hidden",
     },
-    sheen: {
-      position: "absolute",
-      top: 0,
-      left: 18,
-      right: 18,
-      height: 1,
-      backgroundColor: colors.veil(0.1),
-    },
+    sheen: { display: "none" },
     sectionRow: {
       flexDirection: "row",
       alignItems: "flex-end",
       justifyContent: "space-between",
-      marginTop: 30,
+      marginTop: 34,
       marginBottom: 14,
     },
     sectionTitle: {
       fontFamily: fonts.display,
-      fontSize: 19,
+      ...typeScale.title2,
       color: colors.text,
-      letterSpacing: -0.3,
+      letterSpacing: -0.4,
     },
     sectionCaption: {
       fontFamily: fonts.body,
-      fontSize: 12.5,
+      fontSize: 13,
       color: colors.dim,
       marginTop: 3,
     },
     sectionAction: { flexDirection: "row", alignItems: "center", gap: 4, paddingBottom: 2 },
-    sectionActionText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.lilac },
+    sectionActionText: { fontFamily: fonts.bodyBold, ...typeScale.subhead, color: colors.lilac },
     chip: {
       flexDirection: "row",
       alignItems: "center",
       gap: 6,
-      paddingHorizontal: 14,
-      paddingVertical: 9,
+      paddingHorizontal: 16,
+      paddingVertical: 10,
       borderRadius: radii.pill,
-      backgroundColor: colors.card,
-      borderWidth: 1,
-      borderColor: colors.borderSoft,
+      backgroundColor: colors.cardStrong,
     },
     chipActive: {
       flexDirection: "row",
       alignItems: "center",
       gap: 6,
-      paddingHorizontal: 14,
-      paddingVertical: 9,
+      paddingHorizontal: 16,
+      paddingVertical: 10,
       borderRadius: radii.pill,
-      backgroundColor: colors.veil(0.1),
-      borderColor: colors.veil(0.16),
+      backgroundColor: colors.text,
     },
-    chipText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.muted },
-    chipTextActive: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text },
+    chipText: { fontFamily: fonts.bodySemi, ...typeScale.subhead, color: colors.muted },
+    chipTextActive: { fontFamily: fonts.bodyBold, ...typeScale.subhead, color: colors.bg },
     track: { width: "100%", overflow: "hidden" },
-    statCard: { padding: 12, paddingBottom: 13, gap: 7 },
+    statCard: { padding: 14, paddingBottom: 15, gap: 8 },
     statIcon: {
-      width: 26,
-      height: 26,
-      borderRadius: 9,
-      borderWidth: 1,
+      width: 30,
+      height: 30,
+      borderRadius: 10,
+      borderWidth: 0,
       alignItems: "center",
       justifyContent: "center",
     },
-    statValue: { fontFamily: fonts.display, fontSize: 21, color: colors.text, letterSpacing: -0.4 },
-    statLabel: { fontFamily: fonts.body, fontSize: 10.5, color: colors.dim },
-    tag: { alignSelf: "flex-start", borderRadius: radii.pill, borderWidth: 1, paddingHorizontal: 9, paddingVertical: 4 },
-    tagText: { fontFamily: fonts.bodyBold, fontSize: 10, letterSpacing: 0.5, textTransform: "uppercase" },
+    statValue: { fontFamily: fonts.display, ...typeScale.title1, color: colors.text, letterSpacing: -0.6 },
+    statLabel: { fontFamily: fonts.bodyMedium, ...typeScale.footnote, color: colors.muted },
+    tag: { alignSelf: "flex-start", borderRadius: radii.pill, borderWidth: 0, paddingHorizontal: 10, paddingVertical: 5 },
+    tagText: { fontFamily: fonts.bodyBold, ...typeScale.caption2, letterSpacing: 0.4, textTransform: "uppercase" },
     screenKicker: {
       fontFamily: fonts.bodyBold,
-      fontSize: 10,
-      letterSpacing: 2.6,
+      fontSize: 11,
+      letterSpacing: 0.6,
       color: colors.lilac,
       opacity: 0.8,
       marginBottom: 8,
     },
-    screenTitle: { fontFamily: fonts.display, fontSize: 30, color: colors.text, letterSpacing: -0.8 },
-    screenSubtitle: { fontFamily: fonts.body, fontSize: 13.5, color: colors.muted, marginTop: 6, lineHeight: 20 },
+    screenTitle: { fontFamily: fonts.display, ...typeScale.largeTitle, color: colors.text, letterSpacing: -0.8 },
+    screenSubtitle: { fontFamily: fonts.body, fontSize: 15, color: colors.muted, marginTop: 6, lineHeight: 22 },
     empty: { padding: 18, flexDirection: "row", alignItems: "center", gap: 10 },
     emptyText: { fontFamily: fonts.body, fontSize: 13, color: colors.muted, flex: 1 },
   });

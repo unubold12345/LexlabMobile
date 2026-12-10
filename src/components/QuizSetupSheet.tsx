@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/Icon";
 import { PressableScale } from "@/components/ui";
 import { useResponsive } from "@/lib/responsive";
-import { fonts, useColors, useThemedStyles, type Palette } from "@/lib/theme";
+import { fonts, radii, typeScale, useColors, useThemedStyles, type Palette } from "@/lib/theme";
 import type { QuizMode } from "@/lib/types";
 
 function shortName(name: string): string {
@@ -226,7 +226,7 @@ function ModeCard({
     <PressableScale onPress={onPress} scaleTo={0.97} style={{ flex: 1 }}>
       <View style={[styles.modeCard, active && styles.modeCardActive]}>
         <View style={[styles.modeIcon, active && styles.modeIconActive]}>
-          <Icon name={icon} size={16} color={active ? colors.white : colors.dim} strokeWidth={2.1} />
+          <Icon name={icon} size={16} color={active ? colors.white : colors.muted} strokeWidth={2.1} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={[styles.modeTitle, active && styles.modeTitleActive]}>{title}</Text>
@@ -274,41 +274,32 @@ const makeStyles = (colors: Palette) =>
     },
     handle: { alignSelf: "center", width: 38, height: 4, borderRadius: 2, backgroundColor: colors.veil(0.18) },
     head: { flexDirection: "row", alignItems: "flex-start", gap: 12, marginTop: 18 },
-    eyebrow: { fontFamily: fonts.bodyBold, fontSize: 8.5, letterSpacing: 1.8, color: colors.lilac },
+    eyebrow: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 0.6, color: colors.lilac },
     title: { fontFamily: fonts.display, fontSize: 20, lineHeight: 26, color: colors.text, marginTop: 5 },
-    meta: { fontFamily: fonts.body, fontSize: 10.5, color: colors.dim, marginTop: 5 },
-    close: { width: 34, height: 34, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderSoft },
-    label: { fontFamily: fonts.bodyBold, fontSize: 8.5, letterSpacing: 1.5, color: colors.dim, marginTop: 22, marginBottom: 9 },
-    modeRow: { flexDirection: "row", gap: 9 },
-    modeCard: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 9,
-      padding: 11,
-      borderRadius: 15,
-      borderWidth: 1,
-      borderColor: colors.borderSoft,
-      backgroundColor: colors.veil(0.035),
-    },
-    modeCardActive: { borderColor: colors.veil(0.22), backgroundColor: colors.veil(0.09) },
-    modeIcon: { width: 31, height: 31, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: colors.veil(0.05) },
-    modeIconActive: { backgroundColor: colors.veil(0.14) },
-    modeTitle: { fontFamily: fonts.bodySemi, fontSize: 11.5, color: colors.muted },
+    meta: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 5 },
+    close: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardStrong },
+    label: { fontFamily: fonts.bodyBold, ...typeScale.footnote, color: colors.muted, marginTop: 22, marginBottom: 10 },
+    modeRow: { flexDirection: "row", gap: 10 },
+    modeCard: { flexDirection: "row", alignItems: "center", gap: 10, padding: 14, borderRadius: radii.md, borderWidth: 1.5, borderColor: colors.cardStrong, backgroundColor: colors.cardStrong },
+    modeCardActive: { borderColor: colors.violet, backgroundColor: `${colors.violet}26` },
+    modeIcon: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center", backgroundColor: colors.card },
+    modeIconActive: { backgroundColor: colors.indigoDeep },
+    modeTitle: { fontFamily: fonts.bodyBold, ...typeScale.subhead, color: colors.muted },
     modeTitleActive: { color: colors.text },
-    modeCaption: { fontFamily: fonts.body, fontSize: 8.8, color: colors.dim, marginTop: 2 },
+    modeCaption: { fontFamily: fonts.body, ...typeScale.caption1, color: colors.muted, marginTop: 1 },
     radio: { width: 15, height: 15, borderRadius: 8, borderWidth: 1.5, borderColor: colors.veil(0.2), alignItems: "center", justifyContent: "center" },
     radioActive: { borderColor: colors.lilac },
     radioDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.lilac },
     countHeader: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: 22, marginBottom: 2 },
-    labelInline: { fontFamily: fonts.bodyBold, fontSize: 8.5, letterSpacing: 1.5, color: colors.dim },
-    countValue: { fontFamily: fonts.display, fontSize: 18, color: colors.text },
+    labelInline: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 0.6, color: colors.dim },
+    countValue: { fontFamily: fonts.display, fontSize: 17, color: colors.text },
     countValueDim: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.dim },
     sliderHit: { height: 44, justifyContent: "center", marginTop: 2 },
     sliderRail: { position: "absolute", left: THUMB_SIZE / 2, right: THUMB_SIZE / 2, top: 19.5, height: 5, borderRadius: 3, backgroundColor: colors.veil(0.10) },
     sliderFill: { position: "absolute", left: THUMB_SIZE / 2, top: 19.5, height: 5, borderRadius: 3, backgroundColor: colors.lilac },
     sliderThumb: { position: "absolute", top: 11, width: THUMB_SIZE, height: THUMB_SIZE, borderRadius: THUMB_SIZE / 2, borderWidth: 3, borderColor: colors.sheet, backgroundColor: colors.text },
     sliderScale: { flexDirection: "row", justifyContent: "space-between", marginTop: -2 },
-    sliderScaleText: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim },
+    sliderScaleText: { fontFamily: fonts.body, fontSize: 11, color: colors.dim },
     startDisabled: { opacity: 0.45 },
     start: {
       height: 54,
@@ -319,5 +310,5 @@ const makeStyles = (colors: Palette) =>
       gap: 9,
       marginTop: 22,
     },
-    startText: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.white },
+    startText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.white },
   });

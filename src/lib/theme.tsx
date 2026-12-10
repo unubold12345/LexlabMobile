@@ -75,104 +75,104 @@ export type Palette = {
 
 const veilFor = (rgb: string) => (alpha: number) => `rgba(${rgb},${alpha})`;
 
-// Dark palette: Material 3 "Content" dark scheme generated from the brand seed #6366F1
-// with Google's @material/material-color-utilities (no hand-picked tones). Roles used:
-// neutral tones 4/6/10/17/22 for surfaces, onSurface / onSurfaceVariant / outline for text,
-// primary tones 30-80 for the single accent. See RULES.md "Dark design system".
+// "Midnight" design (branch design/dark-2026). Every value comes from a published reference;
+// see RULES.md "Midnight design system". Colours: Apple HIG Color tables (iOS system colours
+// and system grays, dark and light columns). Dark mode: black base, brighter elevated
+// surfaces (HIG Dark Mode). Glass only on the floating tab bar (HIG Materials, Tab bars).
 const darkColors: Palette = {
   mode: "dark",
   isDark: true,
   sceneEffects: false,
-  bg: "#0D0D15", // surfaceContainerLowest (N4): dark grey, not pure black
-  bgSoft: "#13131B", // surface (N6)
-  sceneTop: "#0D0D15",
-  sceneGlow: "rgba(13,13,21,0)",
-  dotsFill: "#0D0D15",
+  bg: "#000000", // base: dimmer than every surface (HIG Dark Mode)
+  bgSoft: "#1C1C1E", // systemGray6 (dark)
+  sceneTop: "#000000",
+  sceneGlow: "rgba(0,0,0,0)",
+  dotsFill: "#000000",
   vignette: "rgba(0,0,0,0)",
-  card: "#1B1B23", // surfaceContainerLow (N10): elevated = brighter
-  cardStrong: "#292932", // surfaceContainerHigh (N17)
-  border: "#34343D", // surfaceContainerHighest (N22)
-  borderSoft: "#292932", // surfaceContainerHigh (N17)
-  text: "#E4E1ED", // onSurface: 13.3:1 on card
-  muted: "#C7C4D7", // onSurfaceVariant: 10.0:1 on card
-  dim: "#908FA0", // outline: 5.4:1 on card
+  card: "#1C1C1E", // systemGray6: first elevated level
+  cardStrong: "#2C2C2E", // systemGray5: inner tiles, pressed, selected
+  border: "#2C2C2E", // systemGray5: quiet outlines; containment comes from the fill
+  borderSoft: "#1C1C1E", // systemGray6: disappears on cards, a faint line on the base
+  text: "#FFFFFF", // 17.0:1 on card
+  muted: "rgba(235,235,245,0.6)", // Apple secondary label: 5.9:1 on card
+  dim: "#8E8E93", // systemGray: 5.2:1 on card (keep it off cardStrong)
   white: "#FFFFFF",
-  indigo: "#6366F1", // primary T50 (seed)
-  indigoDeep: "#494BD6", // primary T40
-  violet: "#8083FF", // primary T60
-  lilac: "#C0C1FF", // primary T80 = M3 dark primary
-  pink: "#A0A3FF", // primary T70
-  emerald: "#34D399",
-  emeraldDeep: "#10B981",
-  rose: "#FB7185",
-  roseDeep: "#E11D48",
-  amber: "#E9C46A",
-  amberDeep: "#D4A33F",
-  shadow: "#000000", // M3 shadow
-  sheet: "#292932", // surfaceContainerHigh: modals sit on the brighter elevated level
-  scrim: "rgba(0,0,0,0.6)", // M3 scrim
-  barTint: "rgba(31,31,39,0.86)", // surfaceContainer (N12); glass only on the tab bar
+  indigo: "#6D7CFF", // systemIndigo (dark)
+  indigoDeep: "#6155F5", // systemIndigo (light): fills under white labels, 5.1:1
+  violet: "#6D7CFF", // systemIndigo (dark): selection, progress, focus
+  lilac: "#A7AAFF", // systemIndigo increased contrast (dark): accent text, 8.0:1 on card
+  pink: "#A7AAFF",
+  emerald: "#30D158", // systemGreen (dark)
+  emeraldDeep: "#30D158",
+  rose: "#FF4245", // systemRed (dark)
+  roseDeep: "#FF4245",
+  amber: "#FFD600", // systemYellow (dark)
+  amberDeep: "#FF9230", // systemOrange (dark)
+  shadow: "#000000",
+  sheet: "#1C1C1E", // modals on the elevated level
+  scrim: "rgba(0,0,0,0.6)",
+  barTint: "rgba(28,28,30,0.72)", // systemGray6 under the tab bar blur
   blurTint: "dark",
   statusBarStyle: "light",
-  veil: veilFor("228,225,237"), // onSurface: neutral wash, no tint ("apply color sparingly")
+  veil: veilFor("235,235,245"), // Apple label base colour
   onBrand: veilFor("255,255,255"),
-  // Solid fills (equal stops): one accent, no decorative gradients. White on T30 is 10.8:1,
-  // on T40 7.8:1.
-  gradBrand: ["#2F2EBE", "#2F2EBE"], // primary T30
-  gradAction: ["#494BD6", "#494BD6"], // primary T40
-  gradAvatar: ["#3C3DCA", "#3C3DCA"], // primary T35
-  gradAccent: ["#C0C1FF", "#C0C1FF"], // primary T80
-  gradCard: ["#1B1B23", "#1B1B23"], // surfaceContainerLow
-  gradGold: ["#E9C46A", "#C99B3F"],
-  gradSuccess: ["#10B981", "#34D399"],
-  gradDanger: ["#E11D48", "#FB7185"],
+  // Expressive colour containment for the one key element per screen (Google expressive
+  // design research), as solid fills.
+  gradBrand: ["#6155F5", "#6155F5"],
+  gradAction: ["#6155F5", "#6155F5"],
+  gradAvatar: ["#6155F5", "#6155F5"],
+  gradAccent: ["#6D7CFF", "#6D7CFF"],
+  gradCard: ["#1C1C1E", "#1C1C1E"],
+  gradGold: ["#FFD600", "#FF9230"],
+  gradSuccess: ["#30D158", "#30D158"],
+  gradDanger: ["#FF4245", "#FF4245"],
 };
 
 const lightColors: Palette = {
   mode: "light",
   isDark: false,
-  sceneEffects: true,
-  bg: "#F3F4FD",
+  sceneEffects: false,
+  bg: "#F2F2F7", // systemGray6 (light): grouped page
   bgSoft: "#FFFFFF",
-  sceneTop: "#E8EAFE",
-  sceneGlow: "rgba(99,102,241,0.14)",
-  dotsFill: "#312E81",
-  vignette: "rgba(49,46,129,0.06)",
-  card: "rgba(255,255,255,0.88)",
-  cardStrong: "#FFFFFF",
-  border: "rgba(49,46,129,0.14)",
-  borderSoft: "rgba(49,46,129,0.085)",
-  text: "#15153A",
-  muted: "#54547A",
-  dim: "#6E7191",
+  sceneTop: "#F2F2F7",
+  sceneGlow: "rgba(242,242,247,0)",
+  dotsFill: "#F2F2F7",
+  vignette: "rgba(0,0,0,0)",
+  card: "#FFFFFF",
+  cardStrong: "#E5E5EA", // systemGray5 (light)
+  border: "#D1D1D6", // systemGray4 (light)
+  borderSoft: "#E5E5EA",
+  text: "#000000",
+  muted: "#3C3C43", // Apple label base colour, opaque for 4.5:1+
+  dim: "#636366", // systemGray2 (dark column), legible on light grey
   white: "#FFFFFF",
-  indigo: "#4F46E5",
-  indigoDeep: "#4338CA",
-  violet: "#4F46E5",
-  lilac: "#4F46E5",
-  pink: "#6366F1",
+  indigo: "#6155F5", // systemIndigo (light)
+  indigoDeep: "#6155F5",
+  violet: "#6155F5",
+  lilac: "#6155F5", // 5.1:1 on white
+  pink: "#6155F5",
   emerald: "#059669",
   emeraldDeep: "#047857",
   rose: "#E11D48",
   roseDeep: "#BE123C",
   amber: "#A16207",
   amberDeep: "#854D0E",
-  shadow: "#1E1B4B",
+  shadow: "#000000",
   sheet: "#FFFFFF",
-  scrim: "rgba(23,23,58,0.38)",
-  barTint: "rgba(255,255,255,0.86)",
+  scrim: "rgba(0,0,0,0.32)",
+  barTint: "rgba(255,255,255,0.72)",
   blurTint: "light",
   statusBarStyle: "dark",
-  veil: veilFor("49,46,129"),
+  veil: veilFor("60,60,67"),
   onBrand: veilFor("255,255,255"),
-  gradBrand: ["#4F46E5", "#4338CA", "#312E81"],
-  gradAction: ["#4F46E5", "#4338CA"],
-  gradAvatar: ["#6366F1", "#4338CA"],
-  gradAccent: ["#6366F1", "#A5B4FC"],
-  gradCard: ["rgba(255,255,255,0.98)", "rgba(238,239,255,0.92)"],
-  gradGold: ["#D4A33F", "#B45309"],
-  gradSuccess: ["#059669", "#34D399"],
-  gradDanger: ["#E11D48", "#FB7185"],
+  gradBrand: ["#6155F5", "#6155F5"],
+  gradAction: ["#6155F5", "#6155F5"],
+  gradAvatar: ["#6155F5", "#6155F5"],
+  gradAccent: ["#6155F5", "#6155F5"],
+  gradCard: ["#FFFFFF", "#FFFFFF"],
+  gradGold: ["#FFCC00", "#FF8D28"],
+  gradSuccess: ["#34C759", "#34C759"],
+  gradDanger: ["#FF383C", "#FF383C"],
 };
 
 export const palettes: Record<ThemeMode, Palette> = { dark: darkColors, light: lightColors };
@@ -187,13 +187,30 @@ export const fonts = {
   bodyExtra: "Manrope_800ExtraBold",
 } as const;
 
+// Larger, rounder shapes (Google expressive design research: shape and size).
 export const radii = {
-  xs: 10,
-  sm: 14,
-  md: 18,
-  lg: 24,
-  xl: 30,
+  xs: 12,
+  sm: 16,
+  md: 20,
+  lg: 28,
+  xl: 34,
   pill: 999,
+} as const;
+
+// Apple HIG Typography, iOS Dynamic Type "Large" (default) sizes and leading, in points.
+// Nothing smaller than 11 pt (HIG minimum). Weights: Regular/Semibold/Bold, never light.
+export const typeScale = {
+  largeTitle: { fontSize: 34, lineHeight: 41 },
+  title1: { fontSize: 28, lineHeight: 34 },
+  title2: { fontSize: 22, lineHeight: 28 },
+  title3: { fontSize: 20, lineHeight: 25 },
+  headline: { fontSize: 17, lineHeight: 22 },
+  body: { fontSize: 17, lineHeight: 22 },
+  callout: { fontSize: 16, lineHeight: 21 },
+  subhead: { fontSize: 15, lineHeight: 20 },
+  footnote: { fontSize: 13, lineHeight: 18 },
+  caption1: { fontSize: 12, lineHeight: 16 },
+  caption2: { fontSize: 11, lineHeight: 13 },
 } as const;
 
 export const spacing = {

@@ -8,11 +8,11 @@ Status labels: `PUSHED <sha>`, `LOCAL`, `UNCOMMITTED`, `MIXED`. Every completed 
 
 ## Product maturity
 
-- **Product version: 0.9.4 — release candidate** (assessed 2026-12-11). Core mobile flows are feature-complete and the app is account-only. It is in step with the web 1.4.5: QPay checkout with the API price, Terms, maintenance notice, and the exam picker at the start of every session. The dark theme is now a minimal, darker design taken from references (Material 3 scheme from the brand indigo, Apple HIG dark mode), and the light theme and Гэрэл/Харанхуй switch stay. Still not 1.0 until the production payment flow is verified and real-device/store release QA passes. The Expo app version `1.0.0` is configuration metadata, not a product-release claim.
+- **Product version: 0.9.5 — release candidate, branch `design/dark-2026`** (assessed 2026-12-11; `main` is 0.9.4). Core mobile flows are feature-complete and the app is account-only, in step with the web 1.4.5 (QPay checkout with the API price, Terms, maintenance notice, exam picker at the start of every session). This branch is a full visual redesign ("Midnight"): bento layouts, the iOS type scale and Apple system colours on a black page with dark grey cards, all from published references; the light theme and the Гэрэл/Харанхуй switch stay. Still not 1.0 until the production payment flow is verified and real-device/store release QA passes. The Expo app version `1.0.0` is configuration metadata, not a product-release claim.
 
 ## Retrospective product-version judgment
 
-The date-based IDs below remain the implementation record. This table is a retrospective judgment of how complete the mobile app was after each batch; it is not a claim that these were tagged releases. The current product version is **0.9.1**.
+The date-based IDs below remain the implementation record. This table is a retrospective judgment of how complete the mobile app was after each batch; it is not a claim that these were tagged releases. The current product version is **0.9.5** on `design/dark-2026` (0.9.4 on `main`).
 
 | Implementation | Effective product version | Judgment |
 | --- | --- | --- |
@@ -33,8 +33,20 @@ The date-based IDs below remain the implementation record. This table is a retro
 | v2026.11.05.1 | 0.9.2 | Light/dark theme system; dark theme re-hued from graphite to dark indigo; theme switch in settings. |
 | v2026.12.11.1 | 0.9.3 | Web 1.4.5 sync (QPay, Terms, maintenance, lexlab.site) and exam picker, ported onto the local design. |
 | v2026.12.11.2 | 0.9.4 | Darker, minimal dark theme from references (M3 scheme from #6366F1, HIG dark mode). |
+| v2026.12.11.3 | 0.9.5 | Full "Midnight" redesign on branch `design/dark-2026`: bento layouts, HIG type scale, Apple system colours. |
 
 ## Versions (newest first)
+
+### v2026.12.11.3 — "Midnight" full redesign on branch `design/dark-2026` — LOCAL (branch `design/dark-2026`; `main` unchanged)
+
+**Date:** 2026-12-11 · **Product version after:** 0.9.5 (this branch only)
+
+- Why: the `v2026.12.11.2` palette change was too subtle to notice. The user asked for a complete redesign on a new branch, keeping the current design on `main`, under the same brief: darker, references only, 2026 Gen Z mobile design, minimal with good features. No features were added or removed; every screen keeps its actions and data.
+- Tokens (`src/lib/theme.tsx`): dark page `#000000`, cards `#1C1C1E`, raised `#2C2C2E`, iOS label colours, systemIndigo accents (`#6D7CFF`, `#A7AAFF`), filled indigo `#6155F5`, Apple status colours; light = Apple light greys + `#6155F5`. New `radii` (12/16/20/28/34/pill) and `typeScale` (the HIG iOS sizes). `sceneEffects` off in both themes. 258 `fontSize` values across 26 files were remapped onto the HIG steps (nothing below 11pt). Splash/root background `#000000` (`app.json`).
+- Shared UI: cards are filled with no outline or sheen; chips are pills with a solid white (dark) / black (light) active state; floating glass capsule tab bar (`TabBar.tsx`), the only blurred surface.
+- Screens: Home is a bento grid (indigo focus tile with coverage ring and «Эхлэх», tall streak tile, XP and accuracy tiles, quick 10-question exam, 7-day chart with today highlighted, mistakes and saved tiles, subjects carousel, latest results). Subjects and Practice are bento grids with Large Titles. Profile gets a Large Title, iOS-style switch and setting rows, pill buttons. Quiz answers are filled cards whose selected/correct/wrong states use a solid badge, outline and tint plus the check/cross icon; round icon buttons, pill bottom bar, larger explanation text. Result, exam setup, the quiz setup sheet, custom and browse use the same selection and pill styles. Remaining hard-coded rgba/hex colours in screens were replaced with tokens.
+- References and rules: `RULES.md` "Midnight design system" (Apple HIG Color, Dark Mode, Typography, Materials and Tab bars; Google expressive-design research; the 2026 trend round-up on designstudiouiux.com).
+- Verified: `npx tsc --noEmit` clean; `npx expo export --platform web` succeeds. Expo web dev server at 375x812, dark and light: exam picker, Home, Subjects, Practice, Profile, Quiz (selected/correct/wrong), Result, exam setup, drill, custom, browse. `expo lint` is still not configured; a temporary flat config outside the repo reported 9 errors, all React Compiler rules on existing Reanimated/effect code, none on lines this change touched.
 
 ### v2026.12.11.2 — Darker reference-based dark design on the local theme — PUSHED (see `START.md`)
 

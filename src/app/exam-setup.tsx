@@ -13,7 +13,7 @@ import { createLaunch, shuffle } from "@/lib/quizLaunch";
 import { pickMainExamQuestions } from "@/lib/mainExam";
 import { relativeDay } from "@/lib/format";
 import { classifyQType } from "@/lib/qtype";
-import { fonts, radii, useColors, useThemedStyles, type Palette } from "@/lib/theme";
+import { fonts, radii, typeScale, useColors, useThemedStyles, type Palette } from "@/lib/theme";
 import type { BankQuestion, QuizMode } from "@/lib/types";
 
 type QType = "all" | "case" | "knowledge";
@@ -248,7 +248,7 @@ export default function ExamSetup() {
                   <Icon
                     name={option.value === "exam" ? "clock" : "book"}
                     size={15}
-                    color={mode === option.value ? colors.text : colors.dim}
+                    color={mode === option.value ? colors.lilac : colors.muted}
                   />
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.modeTitle, mode === option.value && styles.modeTitleActive]}>{option.label}</Text>
@@ -438,8 +438,8 @@ const makeStyles = (colors: Palette) =>
       borderWidth: 1,
       borderColor: colors.borderSoft,
     },
-    cardTitle: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text },
-    cardCaption: { fontFamily: fonts.body, fontSize: 10.5, color: colors.dim, marginTop: 3, lineHeight: 15 },
+    cardTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.text },
+    cardCaption: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 3, lineHeight: 16 },
     badge: {
       minWidth: 36,
       height: 28,
@@ -451,8 +451,8 @@ const makeStyles = (colors: Palette) =>
       borderWidth: 1,
       borderColor: colors.borderSoft,
     },
-    badgeText: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: colors.muted },
-    label: { fontFamily: fonts.bodyBold, fontSize: 8.5, letterSpacing: 1.5, color: colors.dim, marginTop: 20, marginBottom: 8 },
+    badgeText: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.muted },
+    label: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 0.6, color: colors.dim, marginTop: 20, marginBottom: 8 },
     selectRow: {
       flexDirection: "row",
       alignItems: "center",
@@ -471,64 +471,27 @@ const makeStyles = (colors: Palette) =>
       justifyContent: "center",
       backgroundColor: colors.veil(0.05),
     },
-    selectValue: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: colors.text },
-    selectMeta: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim, marginTop: 3 },
+    selectValue: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.text },
+    selectMeta: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 3 },
     row: { flexDirection: "row", gap: 8 },
-    typeBtn: {
-      height: 42,
-      borderRadius: 13,
-      alignItems: "center",
-      justifyContent: "center",
-      borderWidth: 1,
-      borderColor: colors.borderSoft,
-      backgroundColor: colors.veil(0.03),
-    },
-    typeActive: { borderColor: colors.veil(0.24), backgroundColor: colors.veil(0.1) },
-    typeText: { fontFamily: fonts.bodySemi, fontSize: 11.5, color: colors.muted },
-    typeTextActive: { color: colors.text },
-    countWrap: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
-    countChip: {
-      paddingHorizontal: 13,
-      height: 38,
-      borderRadius: 999,
-      alignItems: "center",
-      justifyContent: "center",
-      borderWidth: 1,
-      borderColor: colors.borderSoft,
-      backgroundColor: colors.veil(0.03),
-    },
-    countChipActive: { borderColor: colors.veil(0.24), backgroundColor: colors.veil(0.1) },
-    countText: { fontFamily: fonts.bodySemi, fontSize: 11.5, color: colors.muted },
-    countTextActive: { color: colors.text },
+    typeBtn: { height: 44, borderRadius: radii.pill, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardStrong },
+    typeActive: { backgroundColor: colors.text },
+    typeText: { fontFamily: fonts.bodySemi, ...typeScale.subhead, color: colors.muted },
+    typeTextActive: { color: colors.bg, fontFamily: fonts.bodyBold },
+    countWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    countChip: { paddingHorizontal: 16, height: 40, borderRadius: radii.pill, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardStrong },
+    countChipActive: { backgroundColor: colors.text },
+    countText: { fontFamily: fonts.bodySemi, ...typeScale.subhead, color: colors.muted },
+    countTextActive: { color: colors.bg, fontFamily: fonts.bodyBold },
     customRow: { flexDirection: "row", alignItems: "center", gap: 9, marginTop: 9 },
-    customLabel: { fontFamily: fonts.body, fontSize: 10.5, color: colors.dim },
-    customInput: {
-      width: 82,
-      height: 38,
-      borderRadius: 12,
-      borderWidth: 1,
-      borderColor: colors.borderSoft,
-      backgroundColor: colors.veil(0.035),
-      paddingHorizontal: 11,
-      fontFamily: fonts.bodySemi,
-      fontSize: 12,
-      color: colors.text,
-    },
-    customChosen: { fontFamily: fonts.bodySemi, fontSize: 10, color: colors.muted },
-    modeBtn: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 8,
-      padding: 11,
-      borderRadius: 14,
-      borderWidth: 1,
-      borderColor: colors.borderSoft,
-      backgroundColor: colors.veil(0.03),
-    },
-    modeActive: { borderColor: colors.veil(0.22), backgroundColor: colors.veil(0.09) },
-    modeTitle: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.muted },
+    customLabel: { fontFamily: fonts.bodyMedium, ...typeScale.footnote, color: colors.muted },
+    customInput: { width: 88, height: 40, borderRadius: radii.pill, backgroundColor: colors.cardStrong, paddingHorizontal: 14, fontFamily: fonts.bodySemi, ...typeScale.subhead, color: colors.text },
+    customChosen: { fontFamily: fonts.bodySemi, ...typeScale.footnote, color: colors.muted },
+    modeBtn: { flexDirection: "row", alignItems: "center", gap: 10, padding: 14, borderRadius: radii.md, borderWidth: 1.5, borderColor: colors.cardStrong, backgroundColor: colors.cardStrong },
+    modeActive: { borderColor: colors.violet, backgroundColor: `${colors.violet}26` },
+    modeTitle: { fontFamily: fonts.bodyBold, ...typeScale.subhead, color: colors.muted },
     modeTitleActive: { color: colors.text },
-    modeCaption: { fontFamily: fonts.body, fontSize: 8.5, color: colors.dim, marginTop: 2 },
+    modeCaption: { fontFamily: fonts.body, ...typeScale.caption1, color: colors.muted, marginTop: 1 },
     statsRow: { flexDirection: "row", gap: 8, marginTop: 16 },
     miniStat: {
       flex: 1,
@@ -542,8 +505,8 @@ const makeStyles = (colors: Palette) =>
     },
     miniStatDark: { backgroundColor: colors.onBrand(0.07), borderColor: colors.onBrand(0.1) },
     miniValue: { fontFamily: fonts.display, fontSize: 17, color: colors.text, letterSpacing: -0.3 },
-    miniLabel: { fontFamily: fonts.body, fontSize: 9, color: colors.dim, marginTop: 3 },
-    hint: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim, marginTop: 10, lineHeight: 14 },
+    miniLabel: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 3 },
+    hint: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 10, lineHeight: 16 },
     primary: {
       height: 54,
       borderRadius: 16,
@@ -557,8 +520,8 @@ const makeStyles = (colors: Palette) =>
     sectionCard: { padding: 14 },
     emptyNote: {
       fontFamily: fonts.body,
-      fontSize: 10.5,
-      lineHeight: 16,
+      fontSize: 11,
+      lineHeight: 17,
       color: colors.dim,
       marginTop: 12,
       padding: 12,
@@ -586,8 +549,8 @@ const makeStyles = (colors: Palette) =>
       overflow: "hidden",
     },
     mainIcon: { backgroundColor: colors.onBrand(0.09), borderColor: colors.onBrand(0.14) },
-    mainTitle: { fontFamily: fonts.display, fontSize: 18, color: colors.white, letterSpacing: -0.3 },
-    mainCaption: { fontFamily: fonts.body, fontSize: 10, lineHeight: 15, color: colors.onBrand(0.55), marginTop: 4 },
+    mainTitle: { fontFamily: fonts.display, fontSize: 17, color: colors.white, letterSpacing: -0.3 },
+    mainCaption: { fontFamily: fonts.body, fontSize: 11, lineHeight: 16, color: colors.onBrand(0.55), marginTop: 4 },
     mainStats: { flexDirection: "row", gap: 8, marginTop: 14 },
     tagRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 12 },
     mainTag: {
@@ -596,8 +559,8 @@ const makeStyles = (colors: Palette) =>
       borderRadius: 999,
       backgroundColor: colors.onBrand(0.08),
     },
-    mainTagText: { fontFamily: fonts.bodySemi, fontSize: 9, color: colors.onBrand(0.7) },
-    mainLast: { fontFamily: fonts.body, fontSize: 9.5, color: colors.onBrand(0.5), marginTop: 10, textAlign: "center" },
+    mainTagText: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.onBrand(0.7) },
+    mainLast: { fontFamily: fonts.body, fontSize: 11, color: colors.onBrand(0.5), marginTop: 10, textAlign: "center" },
     mainStart: {
       height: 50,
       borderRadius: 15,
@@ -610,7 +573,7 @@ const makeStyles = (colors: Palette) =>
       borderWidth: 1,
       borderColor: colors.onBrand(0.16),
     },
-    mainStartText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.white },
+    mainStartText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.white },
     historyRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10 },
     historyDivider: { borderTopWidth: 1, borderTopColor: colors.veil(0.045) },
     historyPct: {
@@ -622,7 +585,7 @@ const makeStyles = (colors: Palette) =>
       borderWidth: 1,
     },
     historyPctText: { fontFamily: fonts.display, fontSize: 12 },
-    historyName: { fontFamily: fonts.bodySemi, fontSize: 11.5, color: colors.text },
-    historyMeta: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim, marginTop: 2 },
-    historyTime: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim },
+    historyName: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.text },
+    historyMeta: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 2 },
+    historyTime: { fontFamily: fonts.body, fontSize: 11, color: colors.dim },
   });

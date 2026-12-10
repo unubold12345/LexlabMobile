@@ -6,7 +6,7 @@ import { Screen } from "@/components/Screen";
 import { Icon, IconName } from "@/components/Icon";
 import { PressableScale, Reveal } from "@/components/ui";
 import { useResponsive } from "@/lib/responsive";
-import { fonts, useColors, useThemedStyles, type Palette } from "@/lib/theme";
+import { fonts, radii, typeScale, useColors, useThemedStyles, type Palette } from "@/lib/theme";
 
 const MODES: {
   key: string;
@@ -43,45 +43,55 @@ export default function Subjects() {
   const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { gutter, isTablet } = useResponsive();
+  const { gutter } = useResponsive();
+  const [read, drill, plan] = MODES;
+
+  const tile = (mode: (typeof MODES)[number], primary: boolean, delay: number, style: object) => (
+    <Reveal key={mode.key} delay={delay} style={style}>
+      <PressableScale
+        onPress={() => router.push(mode.route)}
+        scaleTo={0.97}
+        accessibilityLabel={mode.title}
+        style={styles.fill}
+        contentStyle={styles.fill}
+      >
+        <View style={[styles.tile, primary && styles.tilePrimary]}>
+          <View style={styles.tileTop}>
+            <View style={[styles.iconWrap, primary && styles.iconWrapPrimary]}>
+              <Icon name={mode.icon} size={22} color={primary ? colors.indigoDeep : colors.text} strokeWidth={2.2} />
+            </View>
+            <Icon name="arrowRight" size={20} color={primary ? colors.white : colors.dim} strokeWidth={2.2} />
+          </View>
+          <View>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              style={[styles.tileTitle, primary ? styles.tileTitleBig : null, primary && styles.onBrand]}
+            >
+              {mode.title}
+            </Text>
+            <Text numberOfLines={2} style={[styles.tileDesc, primary && styles.onBrandSoft]}>
+              {mode.desc}
+            </Text>
+          </View>
+        </View>
+      </PressableScale>
+    </Reveal>
+  );
 
   return (
     <Screen scroll={false}>
-      <View
-        style={[
-          styles.content,
-          { paddingHorizontal: gutter, paddingBottom: insets.bottom + 104 },
-        ]}
-      >
-        <View style={[styles.grid, isTablet && styles.gridTablet]}>
-          {MODES.map((mode, i) => (
-            <Reveal
-              key={mode.key}
-              delay={60 + i * 70}
-              style={[styles.tileWrap, isTablet && styles.tileWrapTablet]}
-            >
-              <PressableScale
-                onPress={() => router.push(mode.route)}
-                scaleTo={0.97}
-                accessibilityLabel={mode.title}
-                style={styles.tilePress}
-                contentStyle={styles.tilePress}
-              >
-                <View style={[styles.tile, isTablet && styles.tileTablet]}>
-                  <View style={[styles.iconWrap, isTablet && styles.iconWrapTablet]}>
-                    <Icon name={mode.icon} size={isTablet ? 30 : 28} color={colors.lilac} strokeWidth={1.9} />
-                  </View>
-                  <View style={styles.textWrap}>
-                    <Text style={[styles.tileTitle, isTablet && styles.tileTitleTablet]}>{mode.title}</Text>
-                    <Text style={[styles.tileDesc, isTablet && styles.tileDescTablet]}>{mode.desc}</Text>
-                  </View>
-                  <View style={[styles.arrow, isTablet && styles.arrowTablet]}>
-                    <Icon name="arrowRight" size={16} color={colors.dim} />
-                  </View>
-                </View>
-              </PressableScale>
-            </Reveal>
-          ))}
+      <View style={[styles.content, { paddingHorizontal: gutter, paddingBottom: insets.bottom + 104 }]}>
+        <Reveal>
+          <Text style={styles.title}>Сэдэв</Text>
+          <Text style={styles.subtitle}>Уншиж ойлгоод, дасгалаар бататгаад, төлөвлөгөөгөөр давтана.</Text>
+        </Reveal>
+        <View style={styles.grid}>
+          {tile(drill, true, 60, styles.big)}
+          <View style={styles.row}>
+            {tile(read, false, 120, styles.fill)}
+            {tile(plan, false, 170, styles.fill)}
+          </View>
         </View>
       </View>
     </Screen>
@@ -90,99 +100,34 @@ export default function Subjects() {
 
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
-    content: {
-      flex: 1,
-    },
-    grid: {
-      flex: 1,
-      gap: 12,
-      marginTop: 20,
-    },
-    gridTablet: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 14,
-    },
-    tileWrap: {
-      flex: 1,
-      minHeight: 124,
-    },
-    tileWrapTablet: {
-      height: 320,
-    },
-    tilePress: {
-      flex: 1,
-    },
+    content: { flex: 1 },
+    fill: { flex: 1 },
+    title: { fontFamily: fonts.display, ...typeScale.largeTitle, color: colors.text, letterSpacing: -1, marginTop: 14 },
+    subtitle: { fontFamily: fonts.body, ...typeScale.subhead, color: colors.muted, marginTop: 4 },
+    grid: { flex: 1, gap: 12, marginTop: 20 },
+    big: { flex: 1.15 },
+    row: { flex: 1, flexDirection: "row", gap: 12 },
     tile: {
       flex: 1,
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 16,
-      borderRadius: 24,
-      borderWidth: 1,
-      borderColor: colors.border,
-      backgroundColor: colors.card,
-      paddingHorizontal: 20,
-      overflow: "hidden",
-    },
-    tileTablet: {
-      flexDirection: "column",
-      alignItems: "flex-start",
       justifyContent: "space-between",
-      padding: 22,
+      borderRadius: radii.xl,
+      backgroundColor: colors.card,
+      padding: 18,
     },
+    tilePrimary: { backgroundColor: colors.indigoDeep },
+    tileTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
     iconWrap: {
-      width: 60,
-      height: 60,
-      borderRadius: 20,
+      width: 48,
+      height: 48,
+      borderRadius: 24,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: colors.veil(0.055),
-      borderWidth: 1,
-      borderColor: colors.veil(0.09),
+      backgroundColor: colors.cardStrong,
     },
-    iconWrapTablet: {
-      width: 66,
-      height: 66,
-      borderRadius: 22,
-    },
-    textWrap: {
-      flex: 1,
-    },
-    tileTitle: {
-      fontFamily: fonts.display,
-      fontSize: 21,
-      color: colors.text,
-    },
-    tileTitleTablet: {
-      fontSize: 23,
-      marginTop: 18,
-    },
-    tileDesc: {
-      fontFamily: fonts.body,
-      fontSize: 10.5,
-      lineHeight: 16,
-      color: colors.dim,
-      marginTop: 5,
-      maxWidth: 210,
-    },
-    tileDescTablet: {
-      fontSize: 11.5,
-      lineHeight: 18,
-      maxWidth: 260,
-      marginTop: 7,
-    },
-    arrow: {
-      width: 34,
-      height: 34,
-      borderRadius: 12,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: colors.veil(0.035),
-    },
-    arrowTablet: {
-      position: "absolute",
-      top: 20,
-      right: 20,
-    },
+    iconWrapPrimary: { backgroundColor: colors.white },
+    tileTitle: { fontFamily: fonts.display, ...typeScale.title3, color: colors.text, letterSpacing: -0.4 },
+    tileTitleBig: { ...typeScale.largeTitle, letterSpacing: -1 },
+    tileDesc: { fontFamily: fonts.body, ...typeScale.footnote, color: colors.muted, marginTop: 4 },
+    onBrand: { color: colors.white },
+    onBrandSoft: { color: colors.onBrand(0.8) },
   });

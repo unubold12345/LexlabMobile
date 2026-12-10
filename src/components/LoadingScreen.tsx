@@ -138,7 +138,7 @@ const makeStyles = (colors: Palette) =>
       width: 130,
       height: 130,
       borderRadius: 65,
-      backgroundColor: colors.isDark ? colors.veil(0.1) : "rgba(99,102,241,0.1)",
+      backgroundColor: colors.isDark ? colors.veil(0.1) : `${colors.indigoDeep}1a`,
       ...Platform.select({ android: { elevation: 0 }, default: {} }),
     },
     wordmark: {
@@ -151,9 +151,9 @@ const makeStyles = (colors: Palette) =>
     },
     tagline: {
       fontFamily: fonts.body,
-      fontSize: 12.5,
+      fontSize: 13,
       color: colors.muted,
-      letterSpacing: 1.2,
+      letterSpacing: 0.6,
       marginTop: 8,
     },
     bottom: { position: "absolute", bottom: 74, left: 36, right: 36 },
@@ -181,5 +181,5 @@ const makeStyles = (colors: Palette) =>
       flexDirection: "row",
       justifyContent: "space-between",
     },
-    footText: { fontFamily: fonts.body, fontSize: 10, letterSpacing: 1.5, color: colors.veil(0.28) },
+    footText: { fontFamily: fonts.body, fontSize: 11, letterSpacing: 0.6, color: colors.veil(0.28) },
   });

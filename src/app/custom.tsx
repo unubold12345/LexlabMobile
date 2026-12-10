@@ -8,7 +8,7 @@ import { Icon } from "@/components/Icon";
 import { GlassCard, PressableScale, Reveal, SectionHeader } from "@/components/ui";
 import { useBank } from "@/lib/bank";
 import { createLaunch, shuffle } from "@/lib/quizLaunch";
-import { fonts, useColors, useThemedStyles, type Palette } from "@/lib/theme";
+import { fonts, radii, typeScale, useColors, useThemedStyles, type Palette } from "@/lib/theme";
 import type { QuizMode } from "@/lib/types";
 
 type Pair = { key: string; main: string; sub: string; count: number };
@@ -316,19 +316,12 @@ const makeStyles = (colors: Palette) =>
     summary: { marginTop: 18, padding: 16 },
     summaryHead: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
     summaryTitle: { fontFamily: fonts.display, fontSize: 17, color: colors.text },
-    summaryCaption: { fontFamily: fonts.body, fontSize: 9.5, lineHeight: 14, color: colors.dim, marginTop: 4 },
-    modeToggle: {
-      flexDirection: "row",
-      padding: 3,
-      borderRadius: 999,
-      backgroundColor: colors.veil(0.04),
-      borderWidth: 1,
-      borderColor: colors.borderSoft,
-    },
-    modeBtn: { paddingHorizontal: 10, height: 30, borderRadius: 999, alignItems: "center", justifyContent: "center" },
-    modeActive: { backgroundColor: colors.veil(0.11) },
-    modeText: { fontFamily: fonts.bodySemi, fontSize: 9.5, color: colors.dim },
-    modeTextActive: { color: colors.text },
+    summaryCaption: { fontFamily: fonts.body, fontSize: 11, lineHeight: 16, color: colors.dim, marginTop: 4 },
+    modeToggle: { flexDirection: "row", padding: 3, borderRadius: radii.pill, backgroundColor: colors.cardStrong },
+    modeBtn: { paddingHorizontal: 12, height: 32, borderRadius: radii.pill, alignItems: "center", justifyContent: "center" },
+    modeActive: { backgroundColor: colors.text },
+    modeText: { fontFamily: fonts.bodySemi, ...typeScale.caption1, color: colors.muted },
+    modeTextActive: { color: colors.bg, fontFamily: fonts.bodyBold },
     statsRow: { flexDirection: "row", gap: 8, marginTop: 15 },
     miniStat: {
       flex: 1,
@@ -341,7 +334,7 @@ const makeStyles = (colors: Palette) =>
       borderColor: colors.borderSoft,
     },
     miniValue: { fontFamily: fonts.display, fontSize: 16, color: colors.text, letterSpacing: -0.3 },
-    miniLabel: { fontFamily: fonts.body, fontSize: 8.5, color: colors.dim, marginTop: 3 },
+    miniLabel: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 3 },
     startRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 13 },
     startBtn: {
       height: 50,
@@ -370,16 +363,16 @@ const makeStyles = (colors: Palette) =>
       gap: 10,
     },
     bundleTop: { flexDirection: "row", alignItems: "center", gap: 7 },
-    bundleTitle: { flex: 1, fontFamily: fonts.bodySemi, fontSize: 11.5, color: colors.text },
+    bundleTitle: { flex: 1, fontFamily: fonts.bodySemi, fontSize: 12, color: colors.text },
     bundleTag: {
       paddingHorizontal: 7,
       paddingVertical: 3,
       borderRadius: 999,
       backgroundColor: colors.veil(0.06),
     },
-    bundleTagText: { fontFamily: fonts.bodySemi, fontSize: 7.5, color: colors.muted },
-    bundleDesc: { fontFamily: fonts.body, fontSize: 9, lineHeight: 13, color: colors.dim, marginTop: 4 },
-    bundleMeta: { fontFamily: fonts.body, fontSize: 8.5, color: colors.dim, marginTop: 5 },
+    bundleTagText: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.muted },
+    bundleDesc: { fontFamily: fonts.body, fontSize: 11, lineHeight: 16, color: colors.dim, marginTop: 4 },
+    bundleMeta: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 5 },
     addBtn: {
       height: 34,
       paddingHorizontal: 10,
@@ -391,7 +384,7 @@ const makeStyles = (colors: Palette) =>
       borderColor: colors.veil(0.14),
       backgroundColor: colors.veil(0.05),
     },
-    addText: { fontFamily: fonts.bodySemi, fontSize: 9, color: colors.lilac },
+    addText: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.lilac },
     mainList: { gap: 10 },
     mainHead: { flexDirection: "row", alignItems: "center", gap: 8, padding: 6, paddingRight: 12 },
     mainHeadInner: { flexDirection: "row", alignItems: "center", gap: 10, padding: 8 },
@@ -405,9 +398,9 @@ const makeStyles = (colors: Palette) =>
       borderWidth: 1,
       borderColor: colors.borderSoft,
     },
-    mainLetter: { fontFamily: fonts.display, fontSize: 14, color: colors.lilac },
-    mainName: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: colors.text },
-    mainMeta: { fontFamily: fonts.body, fontSize: 9, color: colors.dim, marginTop: 3 },
+    mainLetter: { fontFamily: fonts.display, fontSize: 15, color: colors.lilac },
+    mainName: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.text },
+    mainMeta: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 3 },
     allBtn: {
       height: 32,
       paddingHorizontal: 12,
@@ -418,7 +411,7 @@ const makeStyles = (colors: Palette) =>
       borderColor: colors.borderSoft,
       backgroundColor: colors.veil(0.035),
     },
-    allText: { fontFamily: fonts.bodySemi, fontSize: 9.5, color: colors.muted },
+    allText: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.muted },
     subList: { borderTopWidth: 1, borderTopColor: colors.veil(0.05), paddingHorizontal: 12, paddingBottom: 6 },
     subRow: {
       flexDirection: "row",
@@ -438,8 +431,8 @@ const makeStyles = (colors: Palette) =>
       borderColor: colors.veil(0.18),
     },
     checkOn: { backgroundColor: colors.veil(0.16), borderColor: colors.veil(0.28) },
-    subName: { fontFamily: fonts.bodyMedium, fontSize: 10.5, lineHeight: 15, color: colors.muted },
-    subCount: { fontFamily: fonts.body, fontSize: 8.5, color: colors.dim, marginTop: 2 },
+    subName: { fontFamily: fonts.bodyMedium, fontSize: 11, lineHeight: 16, color: colors.muted },
+    subCount: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 2 },
     stepper: { flexDirection: "row", alignItems: "center", gap: 2 },
     stepBtn: {
       width: 30,
@@ -451,9 +444,9 @@ const makeStyles = (colors: Palette) =>
       borderColor: colors.borderSoft,
       backgroundColor: colors.veil(0.03),
     },
-    stepText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.muted },
+    stepText: { fontFamily: fonts.bodySemi, fontSize: 15, color: colors.muted },
     stepValue: { width: 34, height: 30, alignItems: "center", justifyContent: "center" },
     stepValueText: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.text },
     footer: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 18, opacity: 0.75 },
-    footerText: { flex: 1, fontFamily: fonts.body, fontSize: 9.5, color: colors.dim, lineHeight: 14 },
+    footerText: { flex: 1, fontFamily: fonts.body, fontSize: 11, color: colors.dim, lineHeight: 16 },
   });

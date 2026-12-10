@@ -116,7 +116,7 @@ export function PlanBoard({
             <View key={item.id} style={[styles.row, item.done && styles.rowDone]}>
               <Pressable onPress={() => plan.toggle(item.id)} hitSlop={8}>
                 <View style={[styles.check, item.done && styles.checkDone]}>
-                  {item.done ? <Icon name="check" size={13} color="#052E22" strokeWidth={2.8} /> : null}
+                  {item.done ? <Icon name="check" size={13} color={colors.isDark ? colors.bg : colors.white} strokeWidth={2.8} /> : null}
                 </View>
               </Pressable>
               <View style={{ flex: 1 }}>
@@ -186,9 +186,9 @@ const makeStyles = (colors: Palette) =>
     },
     dateArrow: { width: 34, height: 34, borderRadius: 11, alignItems: "center", justifyContent: "center", backgroundColor: colors.veil(0.05) },
     dateTitle: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text },
-    dateMeta: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim, marginTop: 2, letterSpacing: 0.5 },
+    dateMeta: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 2, letterSpacing: 0.5 },
     todayBtn: { paddingHorizontal: 9, paddingVertical: 6, borderRadius: 9, backgroundColor: colors.veil(0.07), borderWidth: 1, borderColor: colors.veil(0.14) },
-    todayText: { fontFamily: fonts.bodySemi, fontSize: 9, color: colors.lilac },
+    todayText: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.lilac },
     summary: {
       padding: 16,
       borderRadius: radii.lg,
@@ -197,18 +197,18 @@ const makeStyles = (colors: Palette) =>
       backgroundColor: colors.card,
     },
     summaryTop: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginBottom: 13 },
-    summaryEyebrow: { fontFamily: fonts.bodyBold, fontSize: 8, letterSpacing: 1.5, color: colors.lilac },
-    summaryValue: { fontFamily: fonts.display, fontSize: 23, color: colors.text, marginTop: 4 },
+    summaryEyebrow: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 0.6, color: colors.lilac },
+    summaryValue: { fontFamily: fonts.display, fontSize: 22, color: colors.text, marginTop: 4 },
     summaryDim: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.dim },
-    summaryPct: { fontFamily: fonts.display, fontSize: 19, color: colors.lilac },
+    summaryPct: { fontFamily: fonts.display, fontSize: 20, color: colors.lilac },
     summaryFoot: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 11 },
     dot: { width: 5, height: 5, borderRadius: 3 },
-    summaryNote: { flex: 1, fontFamily: fonts.body, fontSize: 9, color: colors.dim },
+    summaryNote: { flex: 1, fontFamily: fonts.body, fontSize: 11, color: colors.dim },
     addButton: { height: 50, borderRadius: 15, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
     addText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.white },
     listHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 8 },
-    listTitle: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.text },
-    clearDone: { fontFamily: fonts.bodyMedium, fontSize: 9.5, color: colors.rose },
+    listTitle: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text },
+    clearDone: { fontFamily: fonts.bodyMedium, fontSize: 11, color: colors.rose },
     row: {
       flexDirection: "row",
       alignItems: "center",
@@ -224,11 +224,11 @@ const makeStyles = (colors: Palette) =>
     checkDone: { borderColor: colors.emerald, backgroundColor: colors.emerald },
     rowTitle: { fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 16, color: colors.text },
     rowTitleDone: { textDecorationLine: "line-through", color: colors.muted },
-    rowMeta: { fontFamily: fonts.body, fontSize: 9, color: colors.dim, marginTop: 3 },
+    rowMeta: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 3 },
     play: { width: 31, height: 31, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: colors.veil(0.07), borderWidth: 1, borderColor: colors.veil(0.13) },
     trash: { width: 28, height: 28, alignItems: "center", justifyContent: "center" },
     empty: { alignItems: "center", padding: 24, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.borderSoft, borderStyle: "dashed" },
     emptyIcon: { width: 48, height: 48, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: colors.veil(0.05) },
-    emptyTitle: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.text, marginTop: 10 },
-    emptyText: { fontFamily: fonts.body, fontSize: 10.5, lineHeight: 16, color: colors.dim, textAlign: "center", marginTop: 5, maxWidth: 250 },
+    emptyTitle: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text, marginTop: 10 },
+    emptyText: { fontFamily: fonts.body, fontSize: 11, lineHeight: 17, color: colors.dim, textAlign: "center", marginTop: 5, maxWidth: 250 },
   });
