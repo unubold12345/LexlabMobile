@@ -8,11 +8,11 @@ Status labels: `PUSHED <sha>`, `LOCAL`, `UNCOMMITTED`, `MIXED`. Every completed 
 
 ## Product maturity
 
-- **Product version: 0.9.0 — release candidate** (assessed 2026-10-23). Core mobile flows are feature-complete, but this is not 1.0 until the LawTest mobile backend is deployed, the production payment flow is verified, and real-device/store release QA passes. The Expo app version `1.0.0` is configuration metadata, not a product-release claim.
+- **Product version: 0.9.1 — release candidate** (assessed 2026-12-10). The app is back in step with the web (LawTest 1.4.5): QPay checkout, login required, current Terms, maintenance notice. The LawTest mobile backend has been on `main` since 2026-10-30. This is not 1.0 until a real QPay payment from the app is verified in production and real-device/store release QA passes. The Expo app version `1.0.0` is configuration metadata, not a product-release claim.
 
 ## Retrospective product-version judgment
 
-The date-based IDs below remain the implementation record. This table is a retrospective judgment of how complete the mobile app was after each batch; it is not a claim that these were tagged releases. The current product version is **0.9.0**.
+The date-based IDs below remain the implementation record. This table is a retrospective judgment of how complete the mobile app was after each batch; it is not a claim that these were tagged releases. The current product version is **0.9.1**.
 
 | Implementation | Effective product version | Judgment |
 | --- | --- | --- |
@@ -29,8 +29,23 @@ The date-based IDs below remain the implementation record. This table is a retro
 | v2026.10.23.7 | 0.8.2 | Drill category UX correction. |
 | v2026.10.23.8 | 0.8.3 | Picker minimization across study setup. |
 | v2026.10.23.9 | 0.9.0 | Versioning and release-candidate documentation. |
+| v2026.12.10.1 | 0.9.1 | Web sync: QPay checkout, login required, Terms, maintenance notice. |
 
 ## Versions (newest first)
+
+### v2026.12.10.1 — Web sync: QPay checkout, login required, Terms, maintenance — PUSHED `3004267` (branch `claude/beautiful-dijkstra-uqv97y`, not on `main`)
+
+**Date:** 2026-12-10 · **Product version after:** 0.9.1 (from 0.9.0; patch step: the app catches up with LawTest 1.4.5 rather than adding a new product area)
+
+- Upgrade (`src/app/upgrade.tsx`) is now the web's QPay checkout instead of the Golomt transfer + "I paid" request the web dropped on 2026-12-03: plan card (`2026 · Бүтэн эрх`, features, free-category note), terms checkbox, `POST /api/payments/qpay` with plan `lawyer-2026-full`, steps 1–3, bank/wallet app buttons opened with `Linking.openURL` exactly as QPay returns them, base64 QR with the amount, 5 s `GET /api/payments/qpay/check` polling while the app is in the foreground plus a check on return from the bank app, and the "Шалгах" button (`POST .../check`). On payment it refreshes the account and reloads the full question bank. A legacy pending manual request shows a short notice. Like the web, an admin without a purchase still sees the checkout.
+- Price: no more hardcoded 39,900₮. `src/lib/planStatus.ts` reads `price` from `GET /api/payment-requests?planId=lawyer-2026-full` (falls back to the catalog default until the server sends it; the invoice amount always wins). Profile's upgrade card uses the same price.
+- Terms: `src/lib/terms.ts` is a verbatim copy of LawTest `src/components/TermsModal.tsx` (1.4.5); `src/components/TermsSheet.tsx` shows it from the checkout and from the login footer.
+- Login required (matches web 1.4.5): `src/app/_layout.tsx` wraps every app screen in `Stack.Protected guard={signedIn} redirectTo="/login"` and login in `guard={!signedIn}`; it waits for the stored session before rendering. Login lost its close button and "Зочноор үргэлжлүүлэх"; it offers "Бүртгүүлэх" (web `/login`). Guest-only UI removed from Profile, Mistakes and PlanBoard. The bank no longer loads before sign-in. Expired tokens (401 on profile) still sign out, which now lands on login.
+- Maintenance: the API answers 503 `{ maintenance: true }` during admin maintenance. `src/lib/api.ts` adds `isMaintenance`/`MAINTENANCE_MESSAGE`; login, checkout and the bank show "Lexlab шинэчлэгдэж байна…" (Home row, Practice "Шинэчлэлт" chip) instead of a generic error.
+- Access: `refreshUser` also counts a `lawyer-2026` entitlement from `/api/profile` as paid, not only role/paidAt.
+- Production API is now the canonical domain `https://lexlab.site` (`PRODUCTION_BASE` in `src/lib/api.ts`, also used by the bank's production fallback); `lawtest-rho.vercel.app` is gone from the code.
+- Backend: the `price` field needs the LawTest change on branch `claude/beautiful-dijkstra-uqv97y` (`src/app/api/payment-requests/route.ts`); it is not on LawTest `main` yet. Everything else uses endpoints already on LawTest `main`.
+- Verification: `npx tsc --noEmit` clean; web export green (1,239 modules); Android export green (1,687 modules); Playwright against a mock LawTest API at 390x844 — 26/26 checks: signed-out `/` and deep link `/upgrade` land on login, no guest button, Terms sheet with the QPay clause, maintenance and wrong-password errors on login, sign-in opens Home with the free bank, Upgrade shows the API price (45,000₮ in the mock), no Golomt account, button blocked until terms accepted, invoice with bank apps and QR, "Шалгах" POST says not yet, polling opens access after payment, full bank reloaded, Profile "Бүтэн эрх нээгдсэн", sign-out back to login, zero page errors. Also screenshotted at 1024x768 (bank apps above the fold on both sizes). Not tested: a real QPay invoice/payment and bank-app deeplinks on a device (no network access to the production API from the build machine).
 
 ### v2026.10.23.11 — Product version bump policy — PUSHED `d5ac2eb`
 
