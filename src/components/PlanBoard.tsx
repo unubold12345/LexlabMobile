@@ -152,15 +152,6 @@ export function PlanBoard({
         ) : null}
       </View>
 
-      {!plan.synced ? (
-        <View style={styles.guestNote}>
-          <Icon name="shield" size={13} color={colors.dim} />
-          <Text style={styles.guestText}>
-            Профайл хэсгээр нэвтэрвэл төлөвлөгөө бүх төхөөрөмж дээр хадгалагдана.
-          </Text>
-        </View>
-      ) : null}
-
       <SubjectPickerSheet
         visible={picker}
         onClose={() => setPicker(false)}
@@ -237,6 +228,4 @@ const styles = StyleSheet.create({
   emptyIcon: { width: 48, height: 48, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.05)" },
   emptyTitle: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.text, marginTop: 10 },
   emptyText: { fontFamily: fonts.body, fontSize: 10.5, lineHeight: 16, color: colors.dim, textAlign: "center", marginTop: 5, maxWidth: 250 },
-  guestNote: { flexDirection: "row", alignItems: "flex-start", gap: 8, marginTop: 6, opacity: 0.8 },
-  guestText: { flex: 1, fontFamily: fonts.body, fontSize: 9.5, lineHeight: 14, color: colors.dim },
 });

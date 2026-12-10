@@ -88,7 +88,7 @@ export default function Practice() {
                   ]}
                 />
                 <Text style={styles.syncText}>
-                  {bank.lastError ? "Сан алдаатай" : bank.live ? "Онлайн сан" : "Локал сан"}
+                  {bank.maintenance ? "Шинэчлэлт" : bank.lastError ? "Сан алдаатай" : bank.live ? "Онлайн сан" : "Локал сан"}
                 </Text>
                 <Icon name="refresh" size={12} color={colors.dim} />
               </View>

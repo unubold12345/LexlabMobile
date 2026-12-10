@@ -16,6 +16,8 @@ import {
 } from "@/components/ui";
 import { useProgress } from "@/lib/progress";
 import { useAuth } from "@/lib/auth";
+import { formatPrice } from "@/lib/catalog";
+import { usePlanStatus } from "@/lib/planStatus";
 import { useResponsive } from "@/lib/responsive";
 import { colors, fonts, radii } from "@/lib/theme";
 
@@ -30,6 +32,9 @@ export default function Profile() {
   const levelPct = progress.levelInto / Math.max(1, progress.levelSpan);
   const signedIn = !!auth.user;
   const hasFull = auth.user?.role === "ADMIN" || !!auth.user?.paidAt || !!auth.user?.hasPaid;
+  // Current (admin-set) price for the upgrade card; only asked while access is closed.
+  const plan = usePlanStatus(!!auth.token && !hasFull);
+  const price = formatPrice(plan.price);
   const { width, gutter, maxContentWidth, isTablet } = useResponsive();
   const contentWidth = Math.min(width, maxContentWidth) - gutter * 2;
   const achColumns = isTablet ? (contentWidth >= 660 ? 6 : 4) : 3;
@@ -132,32 +137,7 @@ export default function Profile() {
               </PressableScale>
             </View>
           </GlassCard>
-        ) : (
-          <GlassCard style={styles.guestCard}>
-            <View pointerEvents="none" style={styles.accountSheen} />
-            <View style={styles.guestTop}>
-              <View style={styles.accountIcon}>
-                <Icon name="user" size={17} color={colors.lilac} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.accountName}>Зочноор ашиглаж байна</Text>
-                <Text style={styles.guestDesc}>Бүх асуулт, явцаа хадгалахын тулд нэвтэрнэ үү.</Text>
-              </View>
-            </View>
-            <PressableScale onPress={() => router.push("/login")} scaleTo={0.975}>
-              <LinearGradient
-                colors={["#4F5763", "#30353D"]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.loginButton}
-              >
-                <Text style={styles.loginButtonText}>Бүртгэлдээ нэвтрэх</Text>
-                <Icon name="arrowRight" size={16} color={colors.white} strokeWidth={2} />
-              </LinearGradient>
-            </PressableScale>
-            <Text style={styles.guestHint}>Утасны дугаар + нууц үгээр нэвтэрнэ</Text>
-          </GlassCard>
-        )}
+        ) : null}
       </Reveal>
 
       <Reveal delay={60}>
@@ -169,10 +149,10 @@ export default function Profile() {
             <View style={{ flex: 1 }}>
               <Text style={styles.upgradeTitle}>{hasFull ? "Бүтэн эрх нээгдсэн" : "Эрх авах"}</Text>
               <Text style={styles.upgradeDesc}>
-                {hasFull ? "Бүх ангилал, шалгалт, хадгалах нээлттэй." : "Бүх сорилго, шалгалт, хадгалах — 39,900₮"}
+                {hasFull ? "Бүх ангилал, шалгалт, хадгалах нээлттэй." : `Бүх сорилго, шалгалт, хадгалах — ${price}`}
               </Text>
             </View>
-            <Tag text={hasFull ? "PRO" : "39,900₮"} tint={hasFull ? colors.emerald : colors.amber} />
+            <Tag text={hasFull ? "PRO" : price} tint={hasFull ? colors.emerald : colors.amber} />
             <Icon name="chevronRight" size={16} color={colors.dim} />
           </GlassCard>
         </PressableScale>
@@ -488,24 +468,6 @@ const styles = StyleSheet.create({
   syncDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.emerald },
   syncText: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim },
   syncButton: { width: 28, height: 28, borderRadius: 9, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.04)" },
-  guestCard: { marginTop: 22, padding: 16 },
-  guestTop: { flexDirection: "row", alignItems: "center", gap: 11, marginBottom: 14 },
-  guestDesc: { fontFamily: fonts.body, fontSize: 10.5, color: colors.dim, marginTop: 3, lineHeight: 15 },
-  loginButton: {
-    height: 48,
-    borderRadius: 15,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    shadowColor: "#000",
-    shadowOpacity: 0.35,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 6,
-  },
-  loginButtonText: { fontFamily: fonts.bodyBold, fontSize: 12.8, color: colors.white },
-  guestHint: { fontFamily: fonts.body, fontSize: 9, color: colors.dim, textAlign: "center", marginTop: 9 },
   profileCard: { marginTop: 10, padding: 18 },
   profileCardTablet: { padding: 22 },
   profileTop: { flexDirection: "row", alignItems: "center", gap: 13 },

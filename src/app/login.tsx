@@ -12,8 +12,8 @@ import {
 } from "react-native";
 import type { TextInputInstance } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { router } from "expo-router";
 import { Screen } from "@/components/Screen";
+import { TermsSheet } from "@/components/TermsSheet";
 import { Icon } from "@/components/Icon";
 import { LogoMark } from "@/components/LogoMark";
 import { PressableScale, Reveal } from "@/components/ui";
@@ -30,12 +30,8 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [focused, setFocused] = useState<"phone" | "password" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [termsOpen, setTermsOpen] = useState(false);
   const passwordRef = useRef<TextInputInstance>(null);
-
-  const close = () => {
-    if (router.canGoBack()) router.back();
-    else router.replace("/(tabs)/profile");
-  };
 
   const submit = async () => {
     if (auth.signingIn) return;
@@ -50,8 +46,8 @@ export default function Login() {
     }
     setError(null);
     try {
+      // The root stack opens the app once the session is stored.
       await auth.signIn(cleanPhone, password);
-      close();
     } catch (e) {
       const message = e instanceof Error ? e.message : "";
       if (/fetch|network|abort/i.test(message)) {
@@ -79,11 +75,6 @@ export default function Login() {
       <Screen contentStyle={styles.content}>
         <View style={[styles.formColumn, isTablet && styles.formColumnTablet]}>
           <View style={styles.topBar}>
-          <PressableScale onPress={close} scaleTo={0.9} style={styles.closeButton}>
-            <View style={styles.closeInner}>
-              <Icon name="close" size={17} color={colors.muted} />
-            </View>
-          </PressableScale>
           <View style={styles.securePill}>
             <Icon name="shield" size={11} color={colors.emerald} />
             <Text style={styles.secureText}>АЮУЛГҮЙ НЭВТРЭЛТ</Text>
@@ -96,7 +87,7 @@ export default function Login() {
             <Text style={styles.kicker}>LEXLAB ACCOUNT</Text>
             <Text style={[styles.title, isTablet && styles.titleTablet]}>Суралцах замаа{"\n"}үргэлжлүүлээрэй.</Text>
             <Text style={[styles.subtitle, isTablet && styles.subtitleTablet]}>
-              Нэвтэрснээр бүх асуулт, явц, алдааны түүх таны бүх төхөөрөмж дээр хадгалагдана.
+              2026 оны бэлтгэлд нэвтэрч орно. Асуулт, явц, алдааны түүх таны бүх төхөөрөмж дээр хадгалагдана.
             </Text>
           </View>
         </Reveal>
@@ -197,31 +188,32 @@ export default function Login() {
         </Reveal>
 
         <Reveal delay={230}>
-          <View style={styles.guestBlock}>
+          <View style={styles.signupBlock}>
             <View style={styles.divider}>
               <View style={styles.dividerLine} />
-              <Text style={styles.dividerText}>эсвэл</Text>
+              <Text style={styles.dividerText}>бүртгэл байхгүй юу?</Text>
               <View style={styles.dividerLine} />
             </View>
-            <PressableScale onPress={close} scaleTo={0.98}>
-              <View style={styles.guestButton}>
+            <PressableScale onPress={() => openWeb("/login")} scaleTo={0.98} accessibilityLabel="Lexlab сайт дээр бүртгүүлэх">
+              <View style={styles.signupButton}>
                 <Icon name="user" size={16} color={colors.muted} />
-                <Text style={styles.guestText}>Зочноор үргэлжлүүлэх</Text>
+                <Text style={styles.signupText}>Бүртгүүлэх</Text>
               </View>
             </PressableScale>
-            <Pressable onPress={() => openWeb("/login")} hitSlop={8} style={styles.signup}>
-              <Text style={styles.signupText}>
-                Бүртгэл байхгүй юу? <Text style={styles.signupLink}>Бүртгүүлэх</Text>
-              </Text>
-            </Pressable>
+            <Text style={styles.signupHint}>Бүртгэл Lexlab сайт дээр нээгдэнэ. Дараа нь энд утас, нууц үгээрээ нэвтэрнэ.</Text>
           </View>
         </Reveal>
 
         <Text style={styles.footer}>
-          Үргэлжлүүлснээр та Lexlab-ийн үйлчилгээний нөхцөл болон нууцлалын журмыг хүлээн зөвшөөрнө.
+          Нэвтэрснээр та Lexlab-ийн{" "}
+          <Text style={styles.footerLink} onPress={() => setTermsOpen(true)} accessibilityRole="link">
+            үйлчилгээний нөхцөл
+          </Text>
+          -ийг хүлээн зөвшөөрнө.
         </Text>
         </View>
       </Screen>
+      <TermsSheet visible={termsOpen} onClose={() => setTermsOpen(false)} />
     </KeyboardAvoidingView>
   );
 }
@@ -240,18 +232,7 @@ const styles = StyleSheet.create({
   content: { paddingBottom: 48 },
   formColumn: { width: "100%", maxWidth: 520, alignSelf: "center" },
   formColumnTablet: { maxWidth: 620 },
-  topBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 6 },
-  closeButton: {},
-  closeInner: {
-    width: 38,
-    height: 38,
-    borderRadius: 13,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  topBar: { flexDirection: "row", alignItems: "center", justifyContent: "center", marginTop: 10 },
   securePill: {
     flexDirection: "row",
     alignItems: "center",
@@ -369,11 +350,11 @@ const styles = StyleSheet.create({
   submitText: { fontFamily: fonts.bodyBold, fontSize: 14.5, color: colors.white, letterSpacing: 0.2 },
   forgot: { alignSelf: "center", marginTop: 16, padding: 4 },
   forgotText: { fontFamily: fonts.bodyMedium, fontSize: 11.5, color: colors.dim },
-  guestBlock: { marginTop: 26 },
+  signupBlock: { marginTop: 26 },
   divider: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 16 },
   dividerLine: { flex: 1, height: 1, backgroundColor: "rgba(255,255,255,0.06)" },
-  dividerText: { fontFamily: fonts.body, fontSize: 10, color: colors.dim, textTransform: "lowercase" },
-  guestButton: {
+  dividerText: { fontFamily: fonts.body, fontSize: 10, color: colors.dim },
+  signupButton: {
     height: 52,
     borderRadius: 16,
     borderWidth: 1,
@@ -384,10 +365,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
-  guestText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.muted },
-  signup: { alignSelf: "center", marginTop: 18, padding: 4 },
-  signupText: { fontFamily: fonts.body, fontSize: 12, color: colors.dim },
-  signupLink: { fontFamily: fonts.bodyBold, color: colors.lilac },
+  signupText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.muted },
+  signupHint: { fontFamily: fonts.body, fontSize: 10.5, lineHeight: 15, color: colors.dim, textAlign: "center", marginTop: 10, paddingHorizontal: 12 },
   footer: {
     fontFamily: fonts.body,
     fontSize: 9.5,
@@ -398,4 +377,5 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     marginTop: 30,
   },
+  footerLink: { textDecorationLine: "underline", color: "rgba(255,255,255,0.45)" },
 });
