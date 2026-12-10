@@ -164,12 +164,12 @@ export default function Custom() {
           <View style={styles.startRow}>
             <PressableScale onPress={start} disabled={selectedTotal === 0} scaleTo={0.98} style={{ flex: 1 }}>
               <LinearGradient
-                colors={["#4F5763", "#30353D"]}
+                colors={[colors.accent, colors.accent]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={[styles.startBtn, selectedTotal === 0 && { opacity: 0.4 }]}
               >
-                <Icon name="play" size={15} color={colors.white} strokeWidth={2.4} />
+                <Icon name="play" size={15} color={colors.onAccent} strokeWidth={2.4} />
                 <Text style={styles.startText}>Эхлэх — {selectedTotal} сорилго</Text>
               </LinearGradient>
             </PressableScale>
@@ -312,18 +312,18 @@ const styles = StyleSheet.create({
   summary: { marginTop: 18, padding: 16 },
   summaryHead: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
   summaryTitle: { fontFamily: fonts.display, fontSize: 17, color: colors.text },
-  summaryCaption: { fontFamily: fonts.body, fontSize: 9.5, lineHeight: 14, color: colors.dim, marginTop: 4 },
+  summaryCaption: { fontFamily: fonts.body, fontSize: 11, lineHeight: 14, color: colors.dim, marginTop: 4 },
   modeToggle: {
     flexDirection: "row",
     padding: 3,
     borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.04)",
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.borderSoft,
   },
   modeBtn: { paddingHorizontal: 10, height: 30, borderRadius: 999, alignItems: "center", justifyContent: "center" },
-  modeActive: { backgroundColor: "rgba(255,255,255,0.11)" },
-  modeText: { fontFamily: fonts.bodySemi, fontSize: 9.5, color: colors.dim },
+  modeActive: { backgroundColor: colors.surfaceHighest },
+  modeText: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.dim },
   modeTextActive: { color: colors.white },
   statsRow: { flexDirection: "row", gap: 8, marginTop: 15 },
   miniStat: {
@@ -332,12 +332,12 @@ const styles = StyleSheet.create({
     borderRadius: 13,
     padding: 10,
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.032)",
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.borderSoft,
   },
   miniValue: { fontFamily: fonts.display, fontSize: 16, color: colors.text, letterSpacing: -0.3 },
-  miniLabel: { fontFamily: fonts.body, fontSize: 8.5, color: colors.dim, marginTop: 3 },
+  miniLabel: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 3 },
   startRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 13 },
   startBtn: {
     height: 50,
@@ -347,7 +347,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
-  startText: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.white },
+  startText: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.onAccent},
   clearBtn: {
     width: 50,
     height: 50,
@@ -356,7 +356,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderWidth: 1,
     borderColor: colors.borderSoft,
-    backgroundColor: "rgba(255,255,255,0.035)",
+    backgroundColor: colors.surface,
   },
   bundleList: { gap: 8 },
   bundle: {
@@ -371,11 +371,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 3,
     borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.06)",
+    backgroundColor: colors.surfaceHigh,
   },
-  bundleTagText: { fontFamily: fonts.bodySemi, fontSize: 7.5, color: colors.muted },
-  bundleDesc: { fontFamily: fonts.body, fontSize: 9, lineHeight: 13, color: colors.dim, marginTop: 4 },
-  bundleMeta: { fontFamily: fonts.body, fontSize: 8.5, color: colors.dim, marginTop: 5 },
+  bundleTagText: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.muted },
+  bundleDesc: { fontFamily: fonts.body, fontSize: 11, lineHeight: 13, color: colors.dim, marginTop: 4 },
+  bundleMeta: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 5 },
   addBtn: {
     height: 34,
     paddingHorizontal: 10,
@@ -384,10 +384,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 4,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.14)",
-    backgroundColor: "rgba(255,255,255,0.05)",
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
-  addText: { fontFamily: fonts.bodySemi, fontSize: 9, color: colors.lilac },
+  addText: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.lilac },
   mainList: { gap: 10 },
   mainHead: { flexDirection: "row", alignItems: "center", gap: 8, padding: 6, paddingRight: 12 },
   mainHeadInner: { flexDirection: "row", alignItems: "center", gap: 10, padding: 8 },
@@ -397,13 +397,13 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.05)",
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.borderSoft,
   },
   mainLetter: { fontFamily: fonts.display, fontSize: 14, color: colors.lilac },
   mainName: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: colors.text },
-  mainMeta: { fontFamily: fonts.body, fontSize: 9, color: colors.dim, marginTop: 3 },
+  mainMeta: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 3 },
   allBtn: {
     height: 32,
     paddingHorizontal: 12,
@@ -412,17 +412,17 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderWidth: 1,
     borderColor: colors.borderSoft,
-    backgroundColor: "rgba(255,255,255,0.035)",
+    backgroundColor: colors.surface,
   },
-  allText: { fontFamily: fonts.bodySemi, fontSize: 9.5, color: colors.muted },
-  subList: { borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.05)", paddingHorizontal: 12, paddingBottom: 6 },
+  allText: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.muted },
+  subList: { borderTopWidth: 1, borderTopColor: colors.borderSoft, paddingHorizontal: 12, paddingBottom: 6 },
   subRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 9,
     paddingVertical: 9,
     borderBottomWidth: 1,
-    borderBottomColor: "rgba(255,255,255,0.035)",
+    borderBottomColor: colors.borderSoft,
   },
   check: {
     width: 22,
@@ -431,11 +431,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.18)",
+    borderColor: colors.border,
   },
-  checkOn: { backgroundColor: "rgba(255,255,255,0.16)", borderColor: "rgba(255,255,255,0.28)" },
-  subName: { fontFamily: fonts.bodyMedium, fontSize: 10.5, lineHeight: 15, color: colors.muted },
-  subCount: { fontFamily: fonts.body, fontSize: 8.5, color: colors.dim, marginTop: 2 },
+  checkOn: { backgroundColor: colors.surfaceHighest, borderColor: colors.border },
+  subName: { fontFamily: fonts.bodyMedium, fontSize: 11, lineHeight: 15, color: colors.muted },
+  subCount: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 2 },
   stepper: { flexDirection: "row", alignItems: "center", gap: 2 },
   stepBtn: {
     width: 30,
@@ -445,11 +445,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderWidth: 1,
     borderColor: colors.borderSoft,
-    backgroundColor: "rgba(255,255,255,0.03)",
+    backgroundColor: colors.surface,
   },
   stepText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.muted },
   stepValue: { width: 34, height: 30, alignItems: "center", justifyContent: "center" },
   stepValueText: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.text },
   footer: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 18, opacity: 0.75 },
-  footerText: { flex: 1, fontFamily: fonts.body, fontSize: 9.5, color: colors.dim, lineHeight: 14 },
+  footerText: { flex: 1, fontFamily: fonts.body, fontSize: 11, color: colors.dim, lineHeight: 14 },
 });

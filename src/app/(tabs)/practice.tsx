@@ -88,7 +88,7 @@ export default function Practice() {
                   ]}
                 />
                 <Text style={styles.syncText}>
-                  {bank.lastError ? "Сан алдаатай" : bank.live ? "Онлайн сан" : "Локал сан"}
+                  {bank.maintenance ? "Шинэчлэлт" : bank.lastError ? "Сан алдаатай" : bank.live ? "Онлайн сан" : "Локал сан"}
                 </Text>
                 <Icon name="refresh" size={12} color={colors.dim} />
               </View>
@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
   metaRow: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 18 },
   metaItem: { gap: 2 },
   metaValue: { fontFamily: fonts.display, fontSize: 16, color: colors.text },
-  metaLabel: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim },
+  metaLabel: { fontFamily: fonts.body, fontSize: 11, color: colors.dim },
   metaDivider: { width: 1, height: 24, backgroundColor: colors.borderSoft },
   sync: {
     flexDirection: "row",
@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
     borderColor: colors.borderSoft,
   },
   syncDot: { width: 5, height: 5, borderRadius: 3 },
-  syncText: { fontFamily: fonts.bodySemi, fontSize: 10, color: colors.muted },
+  syncText: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.muted },
   grid: { flex: 1, gap: 10, marginTop: 18 },
   gridTablet: { flexDirection: "row", flexWrap: "wrap" },
   cell: { flexGrow: 1, flexBasis: 0, minHeight: 88 },
@@ -171,8 +171,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.075)",
-    backgroundColor: "rgba(255,255,255,0.042)",
+    borderColor: colors.borderSoft,
+    backgroundColor: colors.surface,
     overflow: "hidden",
   },
   tileTablet: { paddingHorizontal: 22 },
@@ -182,15 +182,15 @@ const styles = StyleSheet.create({
     borderRadius: 17,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.055)",
+    backgroundColor: colors.surfaceHigh,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.09)",
+    borderColor: colors.borderSoft,
   },
   iconWrapTablet: { width: 58, height: 58, borderRadius: 19 },
   copy: { flex: 1, minWidth: 0 },
   title: { fontFamily: fonts.display, fontSize: 19, color: colors.text, letterSpacing: -0.4 },
   titleTablet: { fontSize: 22 },
-  desc: { fontFamily: fonts.body, fontSize: 10, lineHeight: 15, color: colors.dim, marginTop: 4 },
+  desc: { fontFamily: fonts.body, fontSize: 11, lineHeight: 15, color: colors.dim, marginTop: 4 },
   descTablet: { fontSize: 11.5, lineHeight: 17, marginTop: 6 },
   arrow: {
     width: 32,
@@ -198,8 +198,8 @@ const styles = StyleSheet.create({
     borderRadius: 11,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.035)",
+    backgroundColor: colors.surface,
   },
   tip: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 14, opacity: 0.75 },
-  tipText: { flex: 1, fontFamily: fonts.body, fontSize: 10, lineHeight: 15, color: colors.dim },
+  tipText: { flex: 1, fontFamily: fonts.body, fontSize: 11, lineHeight: 15, color: colors.dim },
 });

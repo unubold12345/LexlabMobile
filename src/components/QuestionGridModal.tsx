@@ -109,7 +109,7 @@ export function QuestionGridModal({
           <View style={styles.legend}>
             {answeredIndexes ? (
               <View style={styles.legendItem}>
-                <View style={[styles.legendDot, { backgroundColor: "rgba(52,211,153,0.7)" }]} />
+                <View style={[styles.legendDot, { backgroundColor: "rgba(48,209,88,0.7)" }]} />
                 <Text style={styles.legendText}>Хариулсан {answeredCount}</Text>
               </View>
             ) : null}
@@ -118,7 +118,7 @@ export function QuestionGridModal({
               <Text style={styles.legendText}>Одоогийн {safeIndex + 1}</Text>
             </View>
             <View style={styles.legendItem}>
-              <View style={[styles.legendDot, { backgroundColor: "rgba(255,255,255,0.18)" }]} />
+              <View style={[styles.legendDot, { backgroundColor: colors.surfaceHighest }]} />
               <Text style={styles.legendText}>
                 {answeredIndexes ? `Үлдсэн ${Math.max(0, total - answeredCount)}` : `Нийт ${total}`}
               </Text>
@@ -133,7 +133,7 @@ export function QuestionGridModal({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: "rgba(3,3,8,0.72)",
+    backgroundColor: "rgba(0,0,0,0.72)",
     alignItems: "center",
     justifyContent: "center",
     padding: 20,
@@ -142,13 +142,13 @@ const styles = StyleSheet.create({
     width: "100%",
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
-    backgroundColor: "#101018",
+    borderColor: colors.borderSoft,
+    backgroundColor: colors.surface,
     padding: 16,
   },
   head: { flexDirection: "row", alignItems: "center", gap: 10 },
   title: { fontFamily: fonts.display, fontSize: 17, color: colors.text },
-  meta: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim, marginTop: 3 },
+  meta: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 3 },
   metaAccent: { color: colors.emerald },
   close: {
     width: 34,
@@ -170,12 +170,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    backgroundColor: "rgba(255,255,255,0.025)",
+    borderColor: colors.borderSoft,
+    backgroundColor: colors.surface,
   },
-  answered: { backgroundColor: "rgba(52,211,153,0.20)", borderColor: "rgba(52,211,153,0.38)" },
-  current: { borderColor: colors.lilac, borderWidth: 1.5, backgroundColor: "rgba(205,210,218,0.10)" },
-  numberText: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: colors.muted },
+  answered: { backgroundColor: "rgba(48,209,88,0.20)", borderColor: "rgba(48,209,88,0.38)" },
+  current: { borderColor: colors.lilac, borderWidth: 1.5, backgroundColor: "rgba(109,124,255,0.10)" },
+  numberText: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.muted },
   answeredText: { color: colors.white },
   currentText: { color: colors.text },
   legend: {
@@ -185,9 +185,9 @@ const styles = StyleSheet.create({
     marginTop: 14,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: "rgba(255,255,255,0.06)",
+    borderTopColor: colors.borderSoft,
   },
   legendItem: { flexDirection: "row", alignItems: "center", gap: 5 },
   legendDot: { width: 8, height: 8, borderRadius: 2 },
-  legendText: { fontFamily: fonts.body, fontSize: 8.5, color: colors.dim },
+  legendText: { fontFamily: fonts.body, fontSize: 11, color: colors.dim },
 });

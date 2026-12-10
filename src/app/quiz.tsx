@@ -552,7 +552,7 @@ export default function Quiz() {
           </View>
 
           {boot.mode === "practice" && isChecked ? (
-            <View style={[styles.feedback, { borderColor: selected === current.answer ? "rgba(52,211,153,0.22)" : "rgba(251,113,133,0.22)" }]}>
+            <View style={[styles.feedback, { borderColor: selected === current.answer ? "rgba(48,209,88,0.22)" : "rgba(255,66,69,0.22)" }]}>
               <View style={styles.feedbackHead}>
                 <Icon
                   name={selected === current.answer ? "check" : "close"}
@@ -597,7 +597,7 @@ export default function Quiz() {
       </View>
 
       <LinearGradient
-        colors={["rgba(8,9,11,0)", colors.bg]}
+        colors={["rgba(0,0,0,0)", colors.bg]}
         start={{ x: 0, y: 0 }}
         end={{ x: 0, y: 1 }}
         style={styles.bottomFade}
@@ -619,7 +619,7 @@ export default function Quiz() {
             style={{ flex: 1 }}
           >
             <LinearGradient
-              colors={["#4F5763", "#30353D"]}
+              colors={[colors.accent, colors.accent]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={[
@@ -628,7 +628,7 @@ export default function Quiz() {
               ]}
             >
               <Text style={styles.primaryText}>{primaryLabel}</Text>
-              <Icon name={isLast ? "check" : "arrowRight"} size={15} color={colors.white} strokeWidth={2.4} />
+              <Icon name={isLast ? "check" : "arrowRight"} size={15} color={colors.onAccent} strokeWidth={2.4} />
             </LinearGradient>
           </PressableScale>
         </View>
@@ -653,8 +653,8 @@ export default function Quiz() {
             <Text style={styles.pauseTime}>{boot.minutes > 0 ? clock(timeLeft) : clock(elapsed)}</Text>
             <Text style={styles.pauseHint}>Хугацаа зогссон. Үргэлжлүүлэхэд бэлэн болсон үедээ дарна уу.</Text>
             <PressableScale onPress={() => setPaused(false)} scaleTo={0.98}>
-              <LinearGradient colors={["#4F5763", "#30353D"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.pauseBtn}>
-                <Icon name="play" size={15} color={colors.white} strokeWidth={2.4} />
+              <LinearGradient colors={[colors.accent, colors.accent]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.pauseBtn}>
+                <Icon name="play" size={15} color={colors.onAccent} strokeWidth={2.4} />
                 <Text style={styles.pauseBtnText}>Үргэлжлүүлэх</Text>
               </LinearGradient>
             </PressableScale>
@@ -686,8 +686,8 @@ export default function Quiz() {
               </View>
             </PressableScale>
             <PressableScale onPress={() => void saveDraft()} scaleTo={0.98}>
-              <LinearGradient colors={["#4F5763", "#30353D"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.exitPrimary}>
-                <Icon name="bookmark" size={14} color={colors.white} />
+              <LinearGradient colors={[colors.accent, colors.accent]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.exitPrimary}>
+                <Icon name="bookmark" size={14} color={colors.onAccent} />
                 <Text style={styles.exitPrimaryText}>Хадгалах</Text>
               </LinearGradient>
             </PressableScale>
@@ -715,7 +715,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.045)",
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.borderSoft,
   },
@@ -729,8 +729,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginTop: 18,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.14)",
-    backgroundColor: "rgba(255,255,255,0.06)",
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceHigh,
   },
   emptyBtnText: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.text },
   top: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 20, paddingBottom: 10 },
@@ -747,7 +747,7 @@ const styles = StyleSheet.create({
   counterWrap: { flex: 1, minWidth: 0 },
   counter: { fontFamily: fonts.display, fontSize: 15, color: colors.text },
   counterMuted: { fontFamily: fonts.body, fontSize: 11, color: colors.dim },
-  counterTag: { fontFamily: fonts.body, fontSize: 9, color: colors.dim, marginTop: 2 },
+  counterTag: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 2 },
   timerPill: {
     height: 34,
     paddingHorizontal: 10,
@@ -759,8 +759,8 @@ const styles = StyleSheet.create({
     borderColor: colors.borderSoft,
     backgroundColor: colors.card,
   },
-  timerDanger: { borderColor: "rgba(251,113,133,0.28)", backgroundColor: "rgba(251,113,133,0.08)" },
-  timerText: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: colors.muted, fontVariant: ["tabular-nums"] },
+  timerDanger: { borderColor: "rgba(255,66,69,0.28)", backgroundColor: "rgba(255,66,69,0.08)" },
+  timerText: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.muted, fontVariant: ["tabular-nums"] },
   controlRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 20, marginTop: 2 },
   smallBtn: {
     width: 34,
@@ -776,7 +776,7 @@ const styles = StyleSheet.create({
   pauseBar: { width: 3, height: 12, borderRadius: 2, backgroundColor: colors.muted },
   scroll: { paddingHorizontal: 20, paddingTop: 20 },
   metaRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  category: { flexShrink: 1, fontFamily: fonts.body, fontSize: 9.5, color: colors.dim, maxWidth: "46%" },
+  category: { flexShrink: 1, fontFamily: fonts.body, fontSize: 11, color: colors.dim, maxWidth: "46%" },
   bookmark: {
     width: 36,
     height: 36,
@@ -787,7 +787,7 @@ const styles = StyleSheet.create({
     borderColor: colors.borderSoft,
     backgroundColor: colors.card,
   },
-  bookmarkActive: { borderColor: "rgba(205,210,218,0.32)", backgroundColor: "rgba(255,255,255,0.09)" },
+  bookmarkActive: { borderColor: "rgba(109,124,255,0.32)", backgroundColor: colors.surfaceHigh },
   question: {
     fontFamily: fonts.displayMedium,
     fontSize: 19,
@@ -799,16 +799,16 @@ const styles = StyleSheet.create({
   },
   questionTablet: { fontSize: 21, lineHeight: 31 },
   options: { gap: 10 },
-  feedback: { marginTop: 16, padding: 14, borderRadius: 16, borderWidth: 1, backgroundColor: "rgba(255,255,255,0.035)" },
+  feedback: { marginTop: 16, padding: 14, borderRadius: 16, borderWidth: 1, backgroundColor: colors.surface },
   feedbackHead: { flexDirection: "row", alignItems: "center", gap: 6 },
   feedbackTitle: { fontFamily: fonts.bodyBold, fontSize: 12.5 },
-  xp: { marginLeft: "auto", fontFamily: fonts.bodySemi, fontSize: 10, color: colors.emerald },
-  correctAnswer: { marginTop: 11, paddingTop: 10, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.06)" },
-  correctLabel: { fontFamily: fonts.bodyBold, fontSize: 8, letterSpacing: 1.2, color: colors.dim, textTransform: "uppercase" },
+  xp: { marginLeft: "auto", fontFamily: fonts.bodySemi, fontSize: 11, color: colors.emerald },
+  correctAnswer: { marginTop: 11, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.borderSoft },
+  correctLabel: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 1.2, color: colors.dim, textTransform: "uppercase" },
   correctText: { fontFamily: fonts.bodyMedium, fontSize: 11.5, lineHeight: 17, color: colors.text, marginTop: 4 },
   explanation: { fontFamily: fonts.body, fontSize: 11, lineHeight: 18, color: colors.muted, marginTop: 10 },
   lawRef: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 10 },
-  lawRefText: { flex: 1, fontFamily: fonts.body, fontSize: 9.5, lineHeight: 14, color: colors.dim },
+  lawRefText: { flex: 1, fontFamily: fonts.body, fontSize: 11, lineHeight: 14, color: colors.dim },
   examHint: {
     flexDirection: "row",
     alignItems: "flex-start",
@@ -816,11 +816,11 @@ const styles = StyleSheet.create({
     marginTop: 16,
     padding: 12,
     borderRadius: 14,
-    backgroundColor: "rgba(255,255,255,0.03)",
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.borderSoft,
   },
-  examHintText: { flex: 1, fontFamily: fonts.body, fontSize: 9.5, lineHeight: 14, color: colors.dim },
+  examHintText: { flex: 1, fontFamily: fonts.body, fontSize: 11, lineHeight: 14, color: colors.dim },
   bottomFade: { position: "absolute", left: 0, right: 0, bottom: 0, height: 130 },
   bottom: { position: "absolute", left: 0, right: 0, bottom: 0, alignItems: "center", paddingTop: 8 },
   bottomInner: { width: "100%", alignSelf: "center" },
@@ -834,9 +834,9 @@ const styles = StyleSheet.create({
     gap: 4,
     borderWidth: 1,
     borderColor: colors.borderSoft,
-    backgroundColor: "rgba(8,9,11,0.85)",
+    backgroundColor: "rgba(0,0,0,0.85)",
   },
-  prevText: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: colors.muted },
+  prevText: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.muted },
   primary: {
     height: 52,
     borderRadius: 15,
@@ -845,15 +845,15 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
-  primaryText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.white },
-  skipLink: { fontFamily: fonts.bodySemi, fontSize: 10, color: colors.dim, textAlign: "center", marginTop: 9 },
+  primaryText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.onAccent},
+  skipLink: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.dim, textAlign: "center", marginTop: 9 },
   pauseOverlay: {
     position: "absolute",
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: "rgba(8,9,11,0.96)",
+    backgroundColor: "rgba(0,0,0,0.96)",
     alignItems: "center",
     justifyContent: "center",
     padding: 24,
@@ -867,7 +867,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.05)",
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
   },
@@ -875,7 +875,7 @@ const styles = StyleSheet.create({
   pauseBarBig: { width: 5, height: 22, borderRadius: 3, backgroundColor: colors.lilac },
   pauseTitle: { fontFamily: fonts.display, fontSize: 20, color: colors.text, marginTop: 18 },
   pauseTime: { fontFamily: fonts.display, fontSize: 28, color: colors.lilac, marginTop: 8, fontVariant: ["tabular-nums"] },
-  pauseHint: { fontFamily: fonts.body, fontSize: 10, lineHeight: 16, color: colors.dim, textAlign: "center", marginTop: 8 },
+  pauseHint: { fontFamily: fonts.body, fontSize: 11, lineHeight: 16, color: colors.dim, textAlign: "center", marginTop: 8 },
   pauseBtn: {
     height: 50,
     borderRadius: 15,
@@ -886,10 +886,10 @@ const styles = StyleSheet.create({
     marginTop: 20,
     paddingHorizontal: 30,
   },
-  pauseBtnText: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.white },
+  pauseBtnText: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.onAccent},
   modalOverlay: {
     flex: 1,
-    backgroundColor: "rgba(3,3,8,0.72)",
+    backgroundColor: "rgba(0,0,0,0.72)",
     alignItems: "center",
     justifyContent: "center",
     padding: 20,
@@ -899,13 +899,13 @@ const styles = StyleSheet.create({
     maxWidth: 360,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
-    backgroundColor: "#101018",
+    borderColor: colors.borderSoft,
+    backgroundColor: colors.surface,
     padding: 20,
   },
   exitCardTablet: { maxWidth: 420, padding: 24 },
   exitTitle: { fontFamily: fonts.display, fontSize: 17, color: colors.text },
-  exitText: { fontFamily: fonts.body, fontSize: 10.5, lineHeight: 16, color: colors.dim, marginTop: 6, marginBottom: 14 },
+  exitText: { fontFamily: fonts.body, fontSize: 11, lineHeight: 16, color: colors.dim, marginTop: 6, marginBottom: 14 },
   exitGhost: {
     height: 46,
     borderRadius: 14,
@@ -924,7 +924,7 @@ const styles = StyleSheet.create({
     gap: 7,
     marginTop: 8,
   },
-  exitPrimaryText: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.white },
+  exitPrimaryText: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.onAccent},
   exitDanger: { height: 42, alignItems: "center", justifyContent: "center", marginTop: 4 },
-  exitDangerText: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: colors.rose },
+  exitDangerText: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.rose },
 });

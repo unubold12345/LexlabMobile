@@ -10,13 +10,14 @@ Lexlab Mobile = Expo/React Native app for the Lexlab law exam prep service. This
 
 Moving this folder did NOT move the backend. The app still talks to the Lexlab Next.js app in `C:\Users\PC\Desktop\Codes\LawTest`:
 
-- Production API: `https://lawtest-rho.vercel.app`
+- Production API: `https://lexlab.site` (`PRODUCTION_BASE` in `src/lib/api.ts`)
 - Local dev API: the LawTest server on port 3000 (or 3010 for the revenue dashboard)
-- Endpoints used: `/api/mobile/login`, `/api/questions?full=1`, `/api/profile`, `/api/attempts`, `/api/mistakes`, `/api/saved-exams`, `/api/study/todos`, `/api/announcements`, `/api/announcements/read`, `/api/payment-requests`
-- Server-side auth/CORS stays in LawTest: `src/lib/mobileAuth.ts`, `src/app/api/mobile/login`, `requestUserId(req)` in the API routes, and the `/api/*` CORS headers in `next.config.ts`
-- Some of those server pieces are still local-only in the LawTest working tree. Deploy them before shipping a mobile release.
+- Endpoints used: `/api/mobile/login`, `/api/questions?full=1`, `/api/profile`, `/api/attempts`, `/api/mistakes`, `/api/saved-exams`, `/api/study/todos`, `/api/announcements`, `/api/announcements/read`, `/api/payment-requests?planId=lawyer-2026-full` (GET: purchase state + current price), `/api/payments/qpay` (POST: QPay invoice), `/api/payments/qpay/check` (GET poll / POST check)
+- Server-side auth/CORS stays in LawTest: `src/lib/mobileAuth.ts`, `src/app/api/mobile/login`, `requestUserId(req)` in the API routes, and the `/api/*` CORS headers in `src/proxy.ts`. All of it is on LawTest `main` (mobile auth since `a5ad9fe`, 2026-10-30).
+- The `price` field of `GET /api/payment-requests` (current admin-set price) is on LawTest `main` since PR #4 (`337906f`, deployed 2026-12-10).
+- During admin maintenance every API route answers 503 `{ maintenance: true }`; the app shows "Lexlab шинэчлэгдэж байна".
 
-`src/lib/api.ts` auto-targets the Metro host on port 3000 only in `__DEV__`; production builds fall back to the production URL. Override with `EXPO_PUBLIC_API_URL` when needed. `src/lib/bank.tsx` also has a hardcoded production recovery URL.
+`src/lib/api.ts` auto-targets the Metro host on port 3000 only in `__DEV__`; production builds fall back to `PRODUCTION_BASE`. Override with `EXPO_PUBLIC_API_URL` when needed. `src/lib/bank.tsx` falls back to `PRODUCTION_BASE` when the configured API fails.
 
 ## Commands (PowerShell 5.1: run npm/npx through `cmd /c`)
 
@@ -39,9 +40,13 @@ Moving this folder did NOT move the backend. The app still talks to the Lexlab N
 
 ## Current state
 
+- 2026-12-10: dark design from references, product version 0.9.3 (`v2026.12.10.3`, on `main` via PR #1). Tokens in `src/lib/theme.ts` follow Apple HIG (black base, systemGray6/5/4 surfaces, dark Indigo accent `#6D7CFF` with black labels, systemGreen/Red/Yellow states, 4.5:1 contrast, 11 pt minimum) and Material (87/60/38% text, depth from lighter surfaces). No gradients, glows, shadows or dot grid; glass only on the tab bar. Home is a bento grid. The rules are in `RULES.md` ("Dark design system"). Verified: tsc clean, web + Android exports green, Playwright 27/27 + 18/18.
+- 2026-12-10: exam picker + access refresh, product version 0.9.2 (`v2026.12.10.2`). After login every session opens `/exams` (`src/app/exams.tsx`, like the web's `/exams`); the tabs redirect there until an exam is chosen (`src/lib/exam.tsx`, session-only); Home's exam chip reopens it. A purchase made on the website now opens in the app without a restart: account re-read on foreground (`auth.tsx`, 15 s throttle) and full bank reload when access turns on (`bank.tsx`). Gotcha: in Playwright, screens lower in the stack stay mounted but hidden, so match visible text only (`locator("visible=true")`), and `page.goto` starts a new session at the picker.
+- 2026-12-10: web sync to LawTest 1.4.5, product version 0.9.1 (`v2026.12.10.1`). Upgrade is the QPay checkout (invoice, bank-app buttons, QR, 5 s polling + "Шалгах", auto unlock, full bank reload) instead of the dropped Golomt transfer; price from the API; Terms copied from the web (`src/lib/terms.ts`, `TermsSheet`); login required for the whole app via `Stack.Protected` in `src/app/_layout.tsx` (no guest mode); maintenance notice; production API `https://lexlab.site`. Verified: tsc clean, web + Android exports green, Playwright 26/26 against a mock API. Gotchas: keep `src/lib/terms.ts` identical to LawTest `TermsModal.tsx`; QPay deeplinks are opened exactly as received; the root layout renders nothing until the stored session is read, so no login flash. Untested: a real QPay payment and bank deeplinks on a device.
+
 Split from `LawTest/lawopen/START.md` on 2026-10-23. Paths below are written as they were inside LawTest (`mobile/...`); in this repo the same files are at the repo root (for example `src/lib/api.ts`).
 
-**Push status (2026-10-24):** the mobile client code and versioning docs are committed and pushed: code in `ffe9c7a`, docs in `d5ac2eb`; `main` tracks `origin/main`. The status labels below were recorded in a follow-up docs commit. The older entries are inherited pre-split history — any LawTest server-side changes they mention (`src/app/api/...`, `src/lib/mobileAuth.ts`, CORS, backend builds) are not in this repo and remain local-only in LawTest until separately pushed/deployed.
+**Push status (2026-12-10):** the web-sync (`v2026.12.10.1`, `3004267`), exam-picker (`v2026.12.10.2`, `db1af31`) and dark-design (`v2026.12.10.3`, `f880a86`) batches are on `main`, merged from branch `claude/beautiful-dijkstra-uqv97y` via PR #1. Everything before it is pushed: code in `ffe9c7a`, docs in `d5ac2eb`. The status labels below were recorded in a follow-up docs commit. The older entries are inherited pre-split history — any LawTest server-side changes they mention (`src/app/api/...`, `src/lib/mobileAuth.ts`, CORS, backend builds) are not in this repo and remain local-only in LawTest until separately pushed/deployed.
 
 - 2026-10-23: product version bump policy. `RULES.md` now says a big implementation bumps the product version by 0.1, fixes and small additions by 0.01 (one patch step); the AI agent judges scope and prefers the smaller bump when unsure. Entry `v2026.10.23.11`; current product maturity stays 0.9.0. Docs only, no code/build changes. Pushed 2026-10-24 (code `ffe9c7a`; docs `d5ac2eb`).
 - 2026-10-23: retrospective product-version judgment in `VERSION.md`. New table judges each earlier implementation batch as an effective product version from 0.1.0 through the current release candidate 0.9.0, with entry `v2026.10.23.10`; `RULES.md` now requires the product version after each change. Date IDs remain implementation versions; docs only, no code/build changes. Pushed 2026-10-24 (code `ffe9c7a`; docs `d5ac2eb`).

@@ -82,7 +82,7 @@ export default function Mistakes() {
       {rows.length > 0 ? (
         <>
           <Reveal delay={60}>
-            <LinearGradient colors={["#1B1E23", "#111317"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+            <LinearGradient colors={[colors.surface, colors.surface]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
               <View style={styles.heroIcon}>
                 <Icon name="trending" size={18} color={colors.lilac} />
               </View>
@@ -169,13 +169,11 @@ export default function Mistakes() {
             </View>
             <Text style={styles.emptyTitle}>Их алддаг сорилгууд</Text>
             <Text style={styles.emptyText}>
-              {auth.token
-                ? "Хоёр ба түүнээс дээш удаа алдсан сорилго энд гарна. Шалгалт өгч эхлээрэй."
-                : "Нэвтэрч орвол алдсан сорилгууд чинь бүх төхөөрөмжид хадгалагдана."}
+              Хоёр ба түүнээс дээш удаа алдсан сорилго энд гарна. Шалгалт өгч эхлээрэй.
             </Text>
-            <PressableScale onPress={() => router.push(auth.token ? "/exam-setup" : "/login")} scaleTo={0.97}>
+            <PressableScale onPress={() => router.push("/exam-setup")} scaleTo={0.97}>
               <View style={styles.emptyBtn}>
-                <Text style={styles.emptyBtnText}>{auth.token ? "Шалгалт эхлэх" : "Нэвтрэх"}</Text>
+                <Text style={styles.emptyBtnText}>Шалгалт эхлэх</Text>
                 <Icon name="arrowRight" size={14} color={colors.text} />
               </View>
             </PressableScale>
@@ -195,7 +193,7 @@ const styles = StyleSheet.create({
     padding: 15,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
+    borderColor: colors.borderSoft,
     overflow: "hidden",
   },
   heroIcon: {
@@ -204,21 +202,21 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.08)",
+    backgroundColor: colors.surfaceHigh,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.12)",
+    borderColor: colors.border,
   },
   heroTitle: { fontFamily: fonts.display, fontSize: 17, color: colors.white },
-  heroText: { fontFamily: fonts.body, fontSize: 9.5, lineHeight: 14, color: "rgba(255,255,255,0.55)", marginTop: 3 },
+  heroText: { fontFamily: fonts.body, fontSize: 11, lineHeight: 14, color: colors.muted, marginTop: 3 },
   heroBtn: {
     width: 42,
     height: 42,
     borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.12)",
+    backgroundColor: colors.surfaceHighest,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.16)",
+    borderColor: colors.border,
   },
   startBtn: {
     height: 50,
@@ -228,9 +226,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
     marginTop: 12,
-    backgroundColor: "rgba(255,255,255,0.07)",
+    backgroundColor: colors.surfaceHigh,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.12)",
+    borderColor: colors.border,
   },
   startText: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.text },
   list: { gap: 10, marginTop: 16 },
@@ -242,13 +240,13 @@ const styles = StyleSheet.create({
     borderRadius: 9,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(251,113,133,0.10)",
+    backgroundColor: "rgba(255,66,69,0.10)",
     borderWidth: 1,
-    borderColor: "rgba(251,113,133,0.20)",
+    borderColor: "rgba(255,66,69,0.20)",
   },
-  cardIndexText: { fontFamily: fonts.bodyBold, fontSize: 10, color: colors.rose },
+  cardIndexText: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.rose },
   question: { fontFamily: fonts.bodyMedium, fontSize: 11.5, lineHeight: 17, color: colors.text },
-  category: { fontFamily: fonts.body, fontSize: 9, color: colors.dim, marginTop: 5 },
+  category: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 5 },
   cardFooter: { flexDirection: "row", justifyContent: "flex-end", marginTop: 10 },
   deleteBtn: {
     height: 32,
@@ -258,10 +256,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 5,
     borderWidth: 1,
-    borderColor: "rgba(251,113,133,0.22)",
-    backgroundColor: "rgba(251,113,133,0.06)",
+    borderColor: "rgba(255,66,69,0.22)",
+    backgroundColor: "rgba(255,66,69,0.06)",
   },
-  deleteText: { fontFamily: fonts.bodySemi, fontSize: 9, color: colors.rose },
+  deleteText: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.rose },
   pager: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 14, marginTop: 16 },
   pageBtn: {
     width: 38,
@@ -271,9 +269,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderWidth: 1,
     borderColor: colors.borderSoft,
-    backgroundColor: "rgba(255,255,255,0.035)",
+    backgroundColor: colors.surface,
   },
-  pageText: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: colors.muted },
+  pageText: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.muted },
   empty: { marginTop: 24, padding: 24, alignItems: "center" },
   emptyIcon: {
     width: 54,
@@ -281,12 +279,12 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.045)",
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.borderSoft,
   },
   emptyTitle: { fontFamily: fonts.display, fontSize: 16, color: colors.text, marginTop: 14 },
-  emptyText: { fontFamily: fonts.body, fontSize: 10.5, lineHeight: 16, color: colors.dim, marginTop: 6, textAlign: "center" },
+  emptyText: { fontFamily: fonts.body, fontSize: 11, lineHeight: 16, color: colors.dim, marginTop: 6, textAlign: "center" },
   emptyBtn: {
     height: 44,
     paddingHorizontal: 18,
@@ -296,8 +294,8 @@ const styles = StyleSheet.create({
     gap: 7,
     marginTop: 18,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.14)",
-    backgroundColor: "rgba(255,255,255,0.06)",
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceHigh,
   },
   emptyBtnText: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.text },
 });

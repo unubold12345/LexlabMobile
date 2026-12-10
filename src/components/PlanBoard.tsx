@@ -83,12 +83,12 @@ export function PlanBoard({
 
       <PressableScale onPress={() => setPicker(true)} scaleTo={0.97}>
         <LinearGradient
-          colors={["#4F5763", "#30353D"]}
+          colors={[colors.accent, colors.accent]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.addButton}
         >
-          <Icon name="plus" size={17} color={colors.white} strokeWidth={2.4} />
+          <Icon name="plus" size={17} color={colors.onAccent} strokeWidth={2.4} />
           <Text style={styles.addText}>Зорилт нэмэх</Text>
         </LinearGradient>
       </PressableScale>
@@ -114,7 +114,7 @@ export function PlanBoard({
             <View key={item.id} style={[styles.row, item.done && styles.rowDone]}>
               <Pressable onPress={() => plan.toggle(item.id)} hitSlop={8}>
                 <View style={[styles.check, item.done && styles.checkDone]}>
-                  {item.done ? <Icon name="check" size={13} color="#052E22" strokeWidth={2.8} /> : null}
+                  {item.done ? <Icon name="check" size={13} color={colors.onAccent} strokeWidth={2.8} /> : null}
                 </View>
               </Pressable>
               <View style={{ flex: 1 }}>
@@ -152,15 +152,6 @@ export function PlanBoard({
         ) : null}
       </View>
 
-      {!plan.synced ? (
-        <View style={styles.guestNote}>
-          <Icon name="shield" size={13} color={colors.dim} />
-          <Text style={styles.guestText}>
-            Профайл хэсгээр нэвтэрвэл төлөвлөгөө бүх төхөөрөмж дээр хадгалагдана.
-          </Text>
-        </View>
-      ) : null}
-
       <SubjectPickerSheet
         visible={picker}
         onClose={() => setPicker(false)}
@@ -190,31 +181,31 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.borderSoft,
   },
-  dateArrow: { width: 34, height: 34, borderRadius: 11, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.05)" },
+  dateArrow: { width: 34, height: 34, borderRadius: 11, alignItems: "center", justifyContent: "center", backgroundColor: colors.surface },
   dateTitle: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text },
-  dateMeta: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim, marginTop: 2, letterSpacing: 0.5 },
-  todayBtn: { paddingHorizontal: 9, paddingVertical: 6, borderRadius: 9, backgroundColor: "rgba(255,255,255,0.07)", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)" },
-  todayText: { fontFamily: fonts.bodySemi, fontSize: 9, color: colors.lilac },
+  dateMeta: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 2, letterSpacing: 0.5 },
+  todayBtn: { paddingHorizontal: 9, paddingVertical: 6, borderRadius: 9, backgroundColor: colors.surfaceHigh, borderWidth: 1, borderColor: colors.border },
+  todayText: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.lilac },
   summary: {
     padding: 16,
     borderRadius: radii.lg,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.12)",
-    backgroundColor: "rgba(255,255,255,0.05)",
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
   summaryTop: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginBottom: 13 },
-  summaryEyebrow: { fontFamily: fonts.bodyBold, fontSize: 8, letterSpacing: 1.5, color: colors.lilac },
+  summaryEyebrow: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 1.5, color: colors.lilac },
   summaryValue: { fontFamily: fonts.display, fontSize: 23, color: colors.text, marginTop: 4 },
   summaryDim: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.dim },
   summaryPct: { fontFamily: fonts.display, fontSize: 19, color: colors.lilac },
   summaryFoot: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 11 },
   dot: { width: 5, height: 5, borderRadius: 3 },
-  summaryNote: { flex: 1, fontFamily: fonts.body, fontSize: 9, color: colors.dim },
+  summaryNote: { flex: 1, fontFamily: fonts.body, fontSize: 11, color: colors.dim },
   addButton: { height: 50, borderRadius: 15, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-  addText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.white },
+  addText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.onAccent},
   listHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 8 },
   listTitle: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.text },
-  clearDone: { fontFamily: fonts.bodyMedium, fontSize: 9.5, color: colors.rose },
+  clearDone: { fontFamily: fonts.bodyMedium, fontSize: 11, color: colors.rose },
   row: {
     flexDirection: "row",
     alignItems: "center",
@@ -223,20 +214,18 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     borderWidth: 1,
     borderColor: colors.borderSoft,
-    backgroundColor: "rgba(255,255,255,0.032)",
+    backgroundColor: colors.surface,
   },
   rowDone: { opacity: 0.58 },
-  check: { width: 23, height: 23, borderRadius: 8, borderWidth: 1.5, borderColor: "rgba(255,255,255,0.2)", alignItems: "center", justifyContent: "center" },
+  check: { width: 23, height: 23, borderRadius: 8, borderWidth: 1.5, borderColor: colors.border, alignItems: "center", justifyContent: "center" },
   checkDone: { borderColor: colors.emerald, backgroundColor: colors.emerald },
   rowTitle: { fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 16, color: colors.text },
   rowTitleDone: { textDecorationLine: "line-through", color: colors.muted },
-  rowMeta: { fontFamily: fonts.body, fontSize: 9, color: colors.dim, marginTop: 3 },
-  play: { width: 31, height: 31, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.07)", borderWidth: 1, borderColor: "rgba(255,255,255,0.13)" },
+  rowMeta: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 3 },
+  play: { width: 31, height: 31, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: colors.surfaceHigh, borderWidth: 1, borderColor: colors.border },
   trash: { width: 28, height: 28, alignItems: "center", justifyContent: "center" },
   empty: { alignItems: "center", padding: 24, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.borderSoft, borderStyle: "dashed" },
-  emptyIcon: { width: 48, height: 48, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.05)" },
+  emptyIcon: { width: 48, height: 48, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: colors.surface },
   emptyTitle: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.text, marginTop: 10 },
-  emptyText: { fontFamily: fonts.body, fontSize: 10.5, lineHeight: 16, color: colors.dim, textAlign: "center", marginTop: 5, maxWidth: 250 },
-  guestNote: { flexDirection: "row", alignItems: "flex-start", gap: 8, marginTop: 6, opacity: 0.8 },
-  guestText: { flex: 1, fontFamily: fonts.body, fontSize: 9.5, lineHeight: 14, color: colors.dim },
+  emptyText: { fontFamily: fonts.body, fontSize: 11, lineHeight: 16, color: colors.dim, textAlign: "center", marginTop: 5, maxWidth: 250 },
 });

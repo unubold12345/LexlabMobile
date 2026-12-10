@@ -69,15 +69,15 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: "rgba(3,3,8,0.78)",
+    backgroundColor: "rgba(0,0,0,0.78)",
   },
   card: {
     width: "100%",
     maxWidth: 340,
     borderRadius: radii.lg,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
-    backgroundColor: "#12121B",
+    borderColor: colors.borderSoft,
+    backgroundColor: colors.surface,
     padding: 22,
     overflow: "hidden",
     shadowColor: "#000",
@@ -122,14 +122,12 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.055)",
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
+    backgroundColor: colors.surfaceHigh,
   },
   cancelText: {
     fontFamily: fonts.bodySemi,
     fontSize: 12.5,
-    color: colors.muted,
+    color: colors.text,
   },
   confirmButton: {
     height: 46,
@@ -144,6 +142,6 @@ const styles = StyleSheet.create({
   confirmText: {
     fontFamily: fonts.bodyBold,
     fontSize: 12.5,
-    color: colors.white,
+    color: colors.onAccent,
   },
 });

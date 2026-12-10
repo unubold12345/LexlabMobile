@@ -1,8 +1,9 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { Platform } from "react-native";
+import { AppState, Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
-import { apiUrl } from "@/lib/api";
+import { apiUrl, isMaintenance, MAINTENANCE_MESSAGE } from "@/lib/api";
+import { EDITION } from "@/lib/catalog";
 
 const TOKEN_KEY = "lexlab.auth.token.v1";
 const USER_KEY = "lexlab.auth.user.v1";
@@ -113,7 +114,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       if (!res.ok) return;
       const data = (await res.json()) as Record<string, unknown>;
-      const next = parseUser({ ...data, id: user?.id ?? data.id, hasPaid: data.role === "ADMIN" || !!data.paidAt });
+      // Access comes from the role, the legacy paid date or an entitlement to the 2026 edition.
+      const entitlements = Array.isArray(data.entitlements) ? (data.entitlements as { editionId?: unknown }[]) : [];
+      const hasPaid = data.role === "ADMIN" || !!data.paidAt || entitlements.some((e) => e?.editionId === EDITION.id);
+      const next = parseUser({ ...data, id: user?.id ?? data.id, hasPaid });
       if (next) {
         setUserState(next);
         void persist(token, next);
@@ -146,6 +150,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated, token]);
 
+  // Coming back to the app (e.g. after paying on the website) re-reads the account, so a
+  // newly opened plan shows without restarting. At most every 15 s.
+  useEffect(() => {
+    if (!hydrated || !token) return;
+    let last = Date.now();
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state !== "active" || Date.now() - last < 15000) return;
+      last = Date.now();
+      void refreshUser();
+    });
+    return () => subscription.remove();
+  }, [hydrated, token, refreshUser]);
+
   const signIn = useCallback(
     async (phone: string, password: string) => {
       setSigningIn(true);
@@ -155,6 +172,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ phone, password }),
         });
+        if (await isMaintenance(res)) throw new Error(MAINTENANCE_MESSAGE);
         const data = (await res.json().catch(() => ({}))) as { token?: string; user?: unknown; error?: string };
         if (!res.ok || !data.token) throw new Error(data.error || "Нэвтрэх боломжгүй");
         const nextUser = parseUser(data.user);

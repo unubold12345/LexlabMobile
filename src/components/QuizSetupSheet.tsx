@@ -186,16 +186,16 @@ export function QuizSetupSheet({
             style={count <= 0 ? styles.startDisabled : undefined}
           >
             <LinearGradient
-              colors={["#4F5763", "#30353D"]}
+              colors={[colors.accent, colors.accent]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.start}
             >
-              <Icon name="play" size={16} color={colors.white} strokeWidth={2.4} />
+              <Icon name="play" size={16} color={colors.onAccent} strokeWidth={2.4} />
               <Text style={styles.startText}>
                 {count > 0 ? `${count.toLocaleString()} асуултаар эхлэх` : "Асуултын тоо сонгоно уу"}
               </Text>
-              <Icon name="arrowRight" size={16} color={colors.white} />
+              <Icon name="arrowRight" size={16} color={colors.onAccent} />
             </LinearGradient>
           </PressableScale>
         </View>
@@ -241,15 +241,15 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: "rgba(3,3,8,0.76)",
+    backgroundColor: "rgba(0,0,0,0.76)",
   },
   sheet: {
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     borderWidth: 1,
     borderBottomWidth: 0,
-    borderColor: "rgba(255,255,255,0.1)",
-    backgroundColor: "#101018",
+    borderColor: colors.borderSoft,
+    backgroundColor: colors.surface,
     paddingHorizontal: 20,
     paddingTop: 9,
     shadowColor: "#000",
@@ -266,13 +266,13 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 28,
     borderBottomRightRadius: 28,
   },
-  handle: { alignSelf: "center", width: 38, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.18)" },
+  handle: { alignSelf: "center", width: 38, height: 4, borderRadius: 2, backgroundColor: colors.surfaceHighest },
   head: { flexDirection: "row", alignItems: "flex-start", gap: 12, marginTop: 18 },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 8.5, letterSpacing: 1.8, color: colors.lilac },
+  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 1.8, color: colors.lilac },
   title: { fontFamily: fonts.display, fontSize: 20, lineHeight: 26, color: colors.text, marginTop: 5 },
-  meta: { fontFamily: fonts.body, fontSize: 10.5, color: colors.dim, marginTop: 5 },
+  meta: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 5 },
   close: { width: 34, height: 34, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderSoft },
-  label: { fontFamily: fonts.bodyBold, fontSize: 8.5, letterSpacing: 1.5, color: colors.dim, marginTop: 22, marginBottom: 9 },
+  label: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 1.5, color: colors.dim, marginTop: 22, marginBottom: 9 },
   modeRow: { flexDirection: "row", gap: 9 },
   modeCard: {
     flexDirection: "row",
@@ -282,27 +282,27 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     borderWidth: 1,
     borderColor: colors.borderSoft,
-    backgroundColor: "rgba(255,255,255,0.035)",
+    backgroundColor: colors.surface,
   },
-  modeCardActive: { borderColor: "rgba(255,255,255,0.22)", backgroundColor: "rgba(255,255,255,0.09)" },
-  modeIcon: { width: 31, height: 31, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.05)" },
-  modeIconActive: { backgroundColor: "rgba(255,255,255,0.14)" },
+  modeCardActive: { borderColor: colors.border, backgroundColor: colors.surfaceHigh },
+  modeIcon: { width: 31, height: 31, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: colors.surface },
+  modeIconActive: { backgroundColor: colors.surfaceHighest },
   modeTitle: { fontFamily: fonts.bodySemi, fontSize: 11.5, color: colors.muted },
   modeTitleActive: { color: colors.text },
-  modeCaption: { fontFamily: fonts.body, fontSize: 8.8, color: colors.dim, marginTop: 2 },
-  radio: { width: 15, height: 15, borderRadius: 8, borderWidth: 1.5, borderColor: "rgba(255,255,255,0.2)", alignItems: "center", justifyContent: "center" },
+  modeCaption: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 2 },
+  radio: { width: 15, height: 15, borderRadius: 8, borderWidth: 1.5, borderColor: colors.border, alignItems: "center", justifyContent: "center" },
   radioActive: { borderColor: colors.lilac },
   radioDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.lilac },
   countHeader: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: 22, marginBottom: 2 },
-  labelInline: { fontFamily: fonts.bodyBold, fontSize: 8.5, letterSpacing: 1.5, color: colors.dim },
+  labelInline: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 1.5, color: colors.dim },
   countValue: { fontFamily: fonts.display, fontSize: 18, color: colors.text },
   countValueDim: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.dim },
   sliderHit: { height: 44, justifyContent: "center", marginTop: 2 },
-  sliderRail: { position: "absolute", left: THUMB_SIZE / 2, right: THUMB_SIZE / 2, top: 19.5, height: 5, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.10)" },
+  sliderRail: { position: "absolute", left: THUMB_SIZE / 2, right: THUMB_SIZE / 2, top: 19.5, height: 5, borderRadius: 3, backgroundColor: colors.surfaceHigh },
   sliderFill: { position: "absolute", left: THUMB_SIZE / 2, top: 19.5, height: 5, borderRadius: 3, backgroundColor: colors.lilac },
-  sliderThumb: { position: "absolute", top: 11, width: THUMB_SIZE, height: THUMB_SIZE, borderRadius: THUMB_SIZE / 2, borderWidth: 3, borderColor: "#101018", backgroundColor: colors.text },
+  sliderThumb: { position: "absolute", top: 11, width: THUMB_SIZE, height: THUMB_SIZE, borderRadius: THUMB_SIZE / 2, borderWidth: 3, borderColor: colors.surface, backgroundColor: colors.text },
   sliderScale: { flexDirection: "row", justifyContent: "space-between", marginTop: -2 },
-  sliderScaleText: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim },
+  sliderScaleText: { fontFamily: fonts.body, fontSize: 11, color: colors.dim },
   startDisabled: { opacity: 0.45 },
   start: {
     height: 54,
@@ -313,5 +313,5 @@ const styles = StyleSheet.create({
     gap: 9,
     marginTop: 22,
   },
-  startText: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.white },
+  startText: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.onAccent},
 });

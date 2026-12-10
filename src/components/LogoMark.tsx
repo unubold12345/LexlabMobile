@@ -2,7 +2,7 @@ import React from "react";
 import { Platform, View, StyleSheet } from "react-native";
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 
-export function LogoMark({ size = 44, glow = true }: { size?: number; glow?: boolean }) {
+export function LogoMark({ size = 44, glow = false }: { size?: number; glow?: boolean }) {
   return (
     <View
       style={[

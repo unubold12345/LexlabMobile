@@ -7,7 +7,7 @@ import { useBank } from "@/lib/bank";
 import { useResponsive } from "@/lib/responsive";
 import { colors, fonts, radii } from "@/lib/theme";
 
-const TINTS = ["#CDD2DA"];
+const TINTS: string[] = [colors.accent];
 
 function shortName(name: string): string {
   return name.replace(/^\d+\.\s+/, "");
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: "rgba(3,3,8,0.72)",
+    backgroundColor: "rgba(0,0,0,0.72)",
   },
   sheet: {
     flex: 1,
@@ -211,8 +211,8 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 28,
     borderWidth: 1,
     borderBottomWidth: 0,
-    borderColor: "rgba(255,255,255,0.1)",
-    backgroundColor: "#0C0C13",
+    borderColor: colors.borderSoft,
+    backgroundColor: colors.surface,
     paddingHorizontal: 20,
   },
   sheetTablet: {
@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 28,
   },
   head: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 10 },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 8.5, letterSpacing: 1.8, color: colors.lilac },
+  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 1.8, color: colors.lilac },
   title: { fontFamily: fonts.display, fontSize: 22, color: colors.text, marginTop: 4 },
   close: { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderSoft },
   search: {
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     height: 46,
     borderRadius: 14,
     paddingHorizontal: 13,
-    backgroundColor: "rgba(255,255,255,0.045)",
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.borderSoft,
     marginTop: 18,
@@ -248,23 +248,23 @@ const styles = StyleSheet.create({
     padding: 13,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.14)",
-    backgroundColor: "rgba(255,255,255,0.06)",
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceHigh,
   },
-  allIcon: { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.07)" },
+  allIcon: { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: colors.surfaceHigh },
   allTitle: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.text },
-  allMeta: { fontFamily: fonts.body, fontSize: 9.5, color: colors.dim, marginTop: 2 },
-  group: { borderRadius: 16, borderWidth: 1, borderColor: colors.borderSoft, backgroundColor: "rgba(255,255,255,0.028)", overflow: "hidden" },
+  allMeta: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 2 },
+  group: { borderRadius: 16, borderWidth: 1, borderColor: colors.borderSoft, backgroundColor: colors.surface, overflow: "hidden" },
   groupHead: { flexDirection: "row", alignItems: "center", gap: 11, padding: 12 },
   groupIcon: { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", borderWidth: 1 },
   groupName: { fontFamily: fonts.bodySemi, fontSize: 12.8, color: colors.text },
-  groupMeta: { fontFamily: fonts.body, fontSize: 9, color: colors.dim, marginTop: 3 },
+  groupMeta: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 3 },
   subs: { paddingHorizontal: 11, paddingBottom: 8, gap: 2 },
-  subRow: { flexDirection: "row", alignItems: "center", gap: 9, paddingVertical: 10, paddingHorizontal: 8, borderRadius: 11, backgroundColor: "rgba(255,255,255,0.03)", marginTop: 4 },
+  subRow: { flexDirection: "row", alignItems: "center", gap: 9, paddingVertical: 10, paddingHorizontal: 8, borderRadius: 11, backgroundColor: colors.surface, marginTop: 4 },
   subDot: { width: 5, height: 5, borderRadius: 3 },
-  subName: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 10.8, lineHeight: 15, color: colors.muted },
-  subCount: { fontFamily: fonts.bodySemi, fontSize: 9.5, color: colors.dim },
-  add: { width: 24, height: 24, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.08)" },
+  subName: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 11, lineHeight: 15, color: colors.muted },
+  subCount: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.dim },
+  add: { width: 24, height: 24, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: colors.surfaceHigh },
   empty: { alignItems: "center", gap: 8, paddingVertical: 36 },
   emptyText: { fontFamily: fonts.body, fontSize: 11.5, color: colors.dim },
 });
