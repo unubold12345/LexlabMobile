@@ -8,11 +8,11 @@ Status labels: `PUSHED <sha>`, `LOCAL`, `UNCOMMITTED`, `MIXED`. Every completed 
 
 ## Product maturity
 
-- **Product version: 0.9.1 — release candidate** (assessed 2026-12-10). The app is back in step with the web (LawTest 1.4.5): QPay checkout, login required, current Terms, maintenance notice. The LawTest mobile backend has been on `main` since 2026-10-30. This is not 1.0 until a real QPay payment from the app is verified in production and real-device/store release QA passes. The Expo app version `1.0.0` is configuration metadata, not a product-release claim.
+- **Product version: 0.9.2 — release candidate** (assessed 2026-12-10). The app is back in step with the web (LawTest 1.4.5): exam picker, QPay checkout, login required, current Terms, maintenance notice; a purchase made on the website opens in the app without a restart. The LawTest mobile backend has been on `main` since 2026-10-30. This is not 1.0 until a real QPay payment from the app is verified in production and real-device/store release QA passes. The Expo app version `1.0.0` is configuration metadata, not a product-release claim.
 
 ## Retrospective product-version judgment
 
-The date-based IDs below remain the implementation record. This table is a retrospective judgment of how complete the mobile app was after each batch; it is not a claim that these were tagged releases. The current product version is **0.9.1**.
+The date-based IDs below remain the implementation record. This table is a retrospective judgment of how complete the mobile app was after each batch; it is not a claim that these were tagged releases. The current product version is **0.9.2**.
 
 | Implementation | Effective product version | Judgment |
 | --- | --- | --- |
@@ -30,8 +30,19 @@ The date-based IDs below remain the implementation record. This table is a retro
 | v2026.10.23.8 | 0.8.3 | Picker minimization across study setup. |
 | v2026.10.23.9 | 0.9.0 | Versioning and release-candidate documentation. |
 | v2026.12.10.1 | 0.9.1 | Web sync: QPay checkout, login required, Terms, maintenance notice. |
+| v2026.12.10.2 | 0.9.2 | Exam picker like the web's /exams; access refresh without restart. |
 
 ## Versions (newest first)
+
+### v2026.12.10.2 — Exam picker and access refresh — PUSHED (branch `claude/beautiful-dijkstra-uqv97y`, not on `main`)
+
+**Date:** 2026-12-10 · **Product version after:** 0.9.2 (from 0.9.1; small addition + fix)
+
+- Exam picker (`src/app/exams.tsx`), modelled on the web's `/exams` page: hero, "ШАЛГАЛТЫН САН" list with one card per edition (year, "Бэлтгэх боломжтой", exam title, description, total question count from public `GET /api/questions?meta=1`, free-trial note, "2026 бэлтгэл рүү", price link to `/upgrade` or "Бүтэн эрх нээгдсэн"), the "Шинэ шалгалтууд нэмэгдэнэ" card and the three steps. Two columns on tablets.
+- Every app session starts there, even with one exam: `src/lib/exam.tsx` (`ExamProvider`, session-only choice, reset on sign-in/out) and `src/app/(tabs)/_layout.tsx` redirects to `/exams` until an exam is chosen. Home shows the chosen exam as a chip ("2026 · Хуульчийн мэргэжлийн шалгалт") that reopens the picker, where the button reads "Үргэлжлүүлэх".
+- Catalog: `src/lib/catalog.ts` now lists `EDITIONS` (id, titles, year, description, free categories, plan ID) like LawTest's catalog; `EDITION` is the 2026 entry.
+- Access refresh: a purchase made on the website used to show only after an app restart. Now `src/lib/auth.tsx` re-reads the account when the app comes back to the foreground (at most every 15 s); `src/lib/bank.tsx` reloads the full bank as soon as the same account's access turns on; the Upgrade page re-reads the account when the server says the plan is owned. In-app QPay payment uses the same path.
+- Verification: `npx tsc --noEmit` clean; web export green (1,241 modules); Android export green (1,689 modules); Playwright against the mock API: picker/refresh suite 18/18 (login → picker at `/exams`, 125-question count from meta, free-trial note, 45,000₮ price link, coming-soon card, choose → Home with chip, chip → picker → "Үргэлжлүүлэх" → Home, website purchase + background/foreground → full bank and Profile "Бүтэн эрх нээгдсэн" without restart, website purchase then in-app Upgrade → "Эрх нээгдсэн" and full bank on Home, tablet picker, reload starts at picker, zero page errors) and the QPay suite 27/27 (updated for the picker).
 
 ### v2026.12.10.1 — Web sync: QPay checkout, login required, Terms, maintenance — PUSHED `3004267` (branch `claude/beautiful-dijkstra-uqv97y`, not on `main`)
 

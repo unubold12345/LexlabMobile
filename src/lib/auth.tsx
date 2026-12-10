@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { Platform } from "react-native";
+import { AppState, Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
 import { apiUrl, isMaintenance, MAINTENANCE_MESSAGE } from "@/lib/api";
@@ -149,6 +149,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // only on boot / token change
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated, token]);
+
+  // Coming back to the app (e.g. after paying on the website) re-reads the account, so a
+  // newly opened plan shows without restarting. At most every 15 s.
+  useEffect(() => {
+    if (!hydrated || !token) return;
+    let last = Date.now();
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state !== "active" || Date.now() - last < 15000) return;
+      last = Date.now();
+      void refreshUser();
+    });
+    return () => subscription.remove();
+  }, [hydrated, token, refreshUser]);
 
   const signIn = useCallback(
     async (phone: string, password: string) => {

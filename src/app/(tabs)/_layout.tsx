@@ -1,9 +1,14 @@
 import React from "react";
+import { Redirect } from "expo-router";
 import { Tabs } from "expo-router/js-tabs";
 import { FloatingTabBar } from "@/components/TabBar";
+import { useExam } from "@/lib/exam";
 import { colors } from "@/lib/theme";
 
 export default function TabsLayout() {
+  const exam = useExam();
+  // Every session starts at the exam picker, like the web's /exams page.
+  if (!exam.edition) return <Redirect href="/exams" />;
   return (
     <Tabs
       tabBar={(props) => <FloatingTabBar {...props} />}

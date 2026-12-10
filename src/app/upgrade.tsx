@@ -39,6 +39,8 @@ export default function Upgrade() {
   const { isTablet } = useResponsive();
   const mounted = useRef(true);
   const doneRef = useRef(false);
+  const reload = useRef({ refreshUser: auth.refreshUser });
+  reload.current = { refreshUser: auth.refreshUser };
   // Purchase, not access: like the web, admins without a purchase still see the checkout
   // (to test payments).
   const [paid, setPaid] = useState(!!auth.user?.paidAt || (auth.user?.role !== "ADMIN" && !!auth.user?.hasPaid));
@@ -65,13 +67,15 @@ export default function Upgrade() {
     };
   }, []);
 
-  // The server is the authority: it also reports a purchase made on the web.
+  // The server is the authority: it also reports a purchase made on the website. Then the
+  // account is re-read, which also reloads the full question bank (see BankProvider).
+  const userPaid = !!auth.user?.paidAt || !!auth.user?.hasPaid;
   useEffect(() => {
-    if (status.hasPaid) setPaid(true);
-  }, [status.hasPaid]);
+    if (!status.hasPaid) return;
+    setPaid(true);
+    if (!userPaid) void reload.current.refreshUser();
+  }, [status.hasPaid, userPaid]);
 
-  const reload = useRef({ refreshUser: auth.refreshUser, refreshBank: bank.refresh });
-  reload.current = { refreshUser: auth.refreshUser, refreshBank: bank.refresh };
 
   const finish = useCallback(() => {
     if (doneRef.current) return;
@@ -79,9 +83,8 @@ export default function Upgrade() {
     hapticSuccess();
     setJustPaid(true);
     setPaid(true);
-    // Access opened: reload the account and the full question bank.
+    // Access opened: re-read the account; BankProvider then reloads the full question bank.
     void reload.current.refreshUser();
-    void reload.current.refreshBank();
   }, []);
 
   const check = useCallback(
