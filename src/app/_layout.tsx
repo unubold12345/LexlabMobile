@@ -14,6 +14,7 @@ import {
 } from "@expo-google-fonts/manrope";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { BankProvider } from "@/lib/bank";
+import { ExamProvider } from "@/lib/exam";
 import { ProgressProvider } from "@/lib/progress";
 import { ThemeProvider, useColors } from "@/lib/theme";
 import { LoadingScreen } from "@/components/LoadingScreen";
@@ -42,7 +43,9 @@ export default function RootLayout() {
         <AuthProvider>
           <ProgressProvider>
             <BankProvider>
-              <ThemedApp />
+              <ExamProvider>
+                <ThemedApp />
+              </ExamProvider>
             </BankProvider>
           </ProgressProvider>
         </AuthProvider>
@@ -70,6 +73,9 @@ function BootOverlay({ booted, onFinish }: { booted: boolean; onFinish: () => vo
   return <LoadingScreen ready={auth.hydrated} onFinish={onFinish} />;
 }
 
+// The whole app needs an account (LawTest 1.4.5). Signed-out users only reach the login
+// screen. Signed-in users start at the exam picker (`exams`); the tabs send them there
+// until an exam is chosen.
 function AppStack() {
   const auth = useAuth();
   const colors = useColors();
@@ -86,6 +92,7 @@ function AppStack() {
     >
       <Stack.Protected guard={signedIn} redirectTo="/login">
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="exams" options={{ animation: "fade" }} />
         <Stack.Screen name="quiz" options={{ animation: "slide_from_bottom" }} />
         <Stack.Screen name="exam-setup" options={{ animation: "slide_from_right" }} />
         <Stack.Screen name="saved" options={{ animation: "slide_from_right" }} />

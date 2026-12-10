@@ -102,6 +102,8 @@ export function BankProvider({ children }: { children: React.ReactNode }) {
   const mounted = useRef(true);
   const questionsRef = useRef(questions);
   const cacheKey = auth.user?.id ? `${CACHE_PREFIX}:${auth.user.id}` : null;
+  const hasPaid = auth.user?.role === "ADMIN" || !!auth.user?.paidAt || !!auth.user?.hasPaid;
+  const paidSeen = useRef<{ userId: string | undefined; paid: boolean } | null>(null);
 
   useEffect(() => {
     mounted.current = true;
@@ -183,6 +185,18 @@ export function BankProvider({ children }: { children: React.ReactNode }) {
       alive = false;
     };
   }, [auth.hydrated, auth.user?.id, auth.token, cacheKey, refresh]);
+
+  // Access just opened for this account (paid in the app or on the website): the server now
+  // sends the whole bank, so load it at once instead of at the next app start.
+  const refreshRef = useRef(refresh);
+  refreshRef.current = refresh;
+  useEffect(() => {
+    const before = paidSeen.current;
+    paidSeen.current = { userId: auth.user?.id, paid: hasPaid };
+    if (before && before.userId === auth.user?.id && !before.paid && hasPaid && auth.token) {
+      void refreshRef.current();
+    }
+  }, [auth.user?.id, auth.token, hasPaid]);
 
   const mains = useMemo<MainGroup[]>(() => {
     const map = new Map<string, Map<string, number>>();

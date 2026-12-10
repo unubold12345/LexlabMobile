@@ -18,6 +18,7 @@ import {
   Tag,
 } from "@/components/ui";
 import { useBank } from "@/lib/bank";
+import { useExam } from "@/lib/exam";
 import { useProgress } from "@/lib/progress";
 import { useResponsive } from "@/lib/responsive";
 import { greeting, relativeDay } from "@/lib/format";
@@ -33,6 +34,7 @@ export default function Home() {
   const colors = useColors();
   const styles = useThemedStyles(makeStyles);
   const bank = useBank();
+  const exam = useExam();
   const progress = useProgress();
   const router = useRouter();
   const { width, gutter, maxContentWidth, isTablet, columns } = useResponsive();
@@ -119,6 +121,18 @@ export default function Home() {
             </PressableScale>
           </View>
         </View>
+
+        {exam.edition ? (
+          <PressableScale onPress={() => router.push("/exams")} scaleTo={0.97} accessibilityLabel="Шалгалт солих" style={styles.editionChipWrap}>
+            <View style={styles.editionChip}>
+              <Text style={styles.editionYear}>{exam.edition.year}</Text>
+              <Text style={styles.editionTitle} numberOfLines={1}>
+                {exam.edition.examTitle}
+              </Text>
+              <Icon name="chevronRight" size={14} color={colors.dim} />
+            </View>
+          </PressableScale>
+        ) : null}
 
         <Text style={styles.hello}>
           {greeting()}, {progress.name}
@@ -381,11 +395,35 @@ const makeStyles = (colors: Palette) =>
     streakText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.amber },
     avatar: { width: 34, height: 34, borderRadius: 12, alignItems: "center", justifyContent: "center" },
     avatarText: { fontFamily: fonts.display, fontSize: 15, color: colors.white },
+    editionChipWrap: { alignSelf: "flex-start", marginTop: 20, maxWidth: "100%" },
+    editionChip: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      paddingLeft: 6,
+      paddingRight: 10,
+      paddingVertical: 6,
+      borderRadius: radii.pill,
+      backgroundColor: colors.veil(0.05),
+      borderWidth: 1,
+      borderColor: colors.borderSoft,
+    },
+    editionYear: {
+      fontFamily: fonts.bodyExtra,
+      fontSize: 11,
+      color: colors.lilac,
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: radii.pill,
+      backgroundColor: colors.veil(0.07),
+      overflow: "hidden",
+    },
+    editionTitle: { flexShrink: 1, fontFamily: fonts.bodySemi, fontSize: 11.5, color: colors.muted },
     hello: {
       fontFamily: fonts.bodyMedium,
       fontSize: 13,
       color: colors.muted,
-      marginTop: 26,
+      marginTop: 18,
     },
     libraryRow: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 10 },
     libraryDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.emerald },

@@ -14,7 +14,7 @@ import { rememberPrice, usePlanStatus } from "@/lib/planStatus";
 import { isMaintenance, MAINTENANCE_MESSAGE } from "@/lib/api";
 import { success as hapticSuccess } from "@/lib/haptics";
 import { useResponsive } from "@/lib/responsive";
-import { colors, fonts, radii } from "@/lib/theme";
+import { fonts, radii, useColors, useThemedStyles, type Palette } from "@/lib/theme";
 
 // QPay bank/wallet deeplinks are used exactly as QPay returns them, never built or edited here.
 type Deeplink = { name: string; description: string; logo: string; link: string };
@@ -33,12 +33,16 @@ const FEATURES = [
 const STEPS = ["Нэхэмжлэх", "Төлөх", "Эрх нээгдэнэ"];
 
 export default function Upgrade() {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const auth = useAuth();
   const bank = useBank();
   const status = usePlanStatus();
   const { isTablet } = useResponsive();
   const mounted = useRef(true);
   const doneRef = useRef(false);
+  const reload = useRef({ refreshUser: auth.refreshUser });
+  reload.current = { refreshUser: auth.refreshUser };
   // Purchase, not access: like the web, admins without a purchase still see the checkout
   // (to test payments).
   const [paid, setPaid] = useState(!!auth.user?.paidAt || (auth.user?.role !== "ADMIN" && !!auth.user?.hasPaid));
@@ -65,13 +69,15 @@ export default function Upgrade() {
     };
   }, []);
 
-  // The server is the authority: it also reports a purchase made on the web.
+  // The server is the authority: it also reports a purchase made on the website. Then the
+  // account is re-read, which also reloads the full question bank (see BankProvider).
+  const userPaid = !!auth.user?.paidAt || !!auth.user?.hasPaid;
   useEffect(() => {
-    if (status.hasPaid) setPaid(true);
-  }, [status.hasPaid]);
+    if (!status.hasPaid) return;
+    setPaid(true);
+    if (!userPaid) void reload.current.refreshUser();
+  }, [status.hasPaid, userPaid]);
 
-  const reload = useRef({ refreshUser: auth.refreshUser, refreshBank: bank.refresh });
-  reload.current = { refreshUser: auth.refreshUser, refreshBank: bank.refresh };
 
   const finish = useCallback(() => {
     if (doneRef.current) return;
@@ -79,9 +85,8 @@ export default function Upgrade() {
     hapticSuccess();
     setJustPaid(true);
     setPaid(true);
-    // Access opened: reload the account and the full question bank.
+    // Access opened: re-read the account; BankProvider then reloads the full question bank.
     void reload.current.refreshUser();
-    void reload.current.refreshBank();
   }, []);
 
   const check = useCallback(
@@ -187,7 +192,7 @@ export default function Upgrade() {
               {EDITION.title} хувилбарын бүх ангилал, шалгалт танд нээлттэй.
             </Text>
             <PressableScale onPress={() => router.push("/subjects")} scaleTo={0.98} style={styles.fullWidth}>
-              <LinearGradient colors={["#4F5763", "#30353D"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.primaryButton}>
+              <LinearGradient colors={colors.gradAction} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.primaryButton}>
                 <Text style={styles.primaryText}>Бүх сорилго</Text>
                 <Icon name="arrowRight" size={16} color={colors.white} strokeWidth={2} />
               </LinearGradient>
@@ -348,7 +353,7 @@ export default function Upgrade() {
               </View>
               <PressableScale onPress={() => void start()} scaleTo={0.98} disabled={!accepted || busy}>
                 <LinearGradient
-                  colors={accepted ? ["#4F5763", "#30353D"] : ["rgba(255,255,255,0.10)", "rgba(255,255,255,0.06)"]}
+                  colors={accepted ? colors.gradAction : [colors.veil(0.10), colors.veil(0.06)]}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                   style={styles.primaryButton}
@@ -373,6 +378,8 @@ export default function Upgrade() {
 
 // Where the buyer is: invoice → pay in the bank app → access opens.
 function Steps({ stage }: { stage: 1 | 2 | 3 }) {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.steps} accessibilityLabel={`Төлбөрийн явц: ${stage}. ${STEPS[stage - 1]}`}>
       {STEPS.map((label, index) => {
@@ -392,7 +399,8 @@ function Steps({ stage }: { stage: 1 | 2 | 3 }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
   fullWidth: { alignSelf: "stretch" },
   center: { textAlign: "center" },
   left: { textAlign: "left" },
@@ -402,7 +410,7 @@ const styles = StyleSheet.create({
   heroTitle: { fontFamily: fonts.display, fontSize: 26, color: colors.text, letterSpacing: -0.6, marginTop: 14 },
   heroPrice: { fontFamily: fonts.display, fontSize: 38, color: colors.text, letterSpacing: -1.4, marginTop: 2 },
   heroMeta: { fontFamily: fonts.bodyMedium, fontSize: 11.5, color: colors.muted, marginTop: 4 },
-  features: { marginTop: 16, gap: 10, borderRadius: radii.md, borderWidth: 1, borderColor: colors.borderSoft, backgroundColor: "rgba(255,255,255,0.03)", padding: 12 },
+  features: { marginTop: 16, gap: 10, borderRadius: radii.md, borderWidth: 1, borderColor: colors.borderSoft, backgroundColor: colors.veil(0.03), padding: 12 },
   featureRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   featureCheck: { width: 22, height: 22, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: `${colors.emerald}14`, borderWidth: 1, borderColor: `${colors.emerald}30` },
   featureText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 12.5, color: colors.text, lineHeight: 18 },
@@ -412,36 +420,36 @@ const styles = StyleSheet.create({
   payDesc: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 17, color: colors.muted, marginTop: 4 },
   steps: { flexDirection: "row", gap: 8, marginTop: 16 },
   step: { flex: 1, gap: 7, minWidth: 0 },
-  stepBar: { height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.08)" },
+  stepBar: { height: 4, borderRadius: 2, backgroundColor: colors.veil(0.08) },
   stepBarOn: { backgroundColor: colors.lilac },
   stepLabel: { fontFamily: fonts.body, fontSize: 10.5, color: colors.dim },
   stepLabelReached: { color: colors.muted },
   stepLabelCurrent: { fontFamily: fonts.bodySemi, color: colors.text },
-  noticeBox: { flexDirection: "row", gap: 10, padding: 12, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: "rgba(255,255,255,0.04)", marginTop: 14 },
+  noticeBox: { flexDirection: "row", gap: 10, padding: 12, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.veil(0.04), marginTop: 14 },
   noticeText: { flex: 1, fontFamily: fonts.body, fontSize: 10.5, lineHeight: 15, color: colors.muted },
   termsRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52, marginTop: 14, paddingHorizontal: 12, borderRadius: radii.md, borderWidth: 1, borderColor: colors.borderSoft },
-  checkbox: { width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: "rgba(255,255,255,0.22)", alignItems: "center", justifyContent: "center" },
+  checkbox: { width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: colors.veil(0.22), alignItems: "center", justifyContent: "center" },
   checkboxOn: { backgroundColor: colors.lilac, borderColor: colors.lilac },
   termsText: { flex: 1, fontFamily: fonts.body, fontSize: 11.5, lineHeight: 17, color: colors.muted, paddingVertical: 10 },
   termsLink: { fontFamily: fonts.bodyBold, color: colors.text, textDecorationLine: "underline" },
   errorText: { fontFamily: fonts.body, fontSize: 11, lineHeight: 16, color: colors.rose, marginTop: 8 },
   primaryButton: { height: 50, borderRadius: 15, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 12, paddingHorizontal: 16 },
   primaryText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.white },
-  ghostButton: { height: 48, borderRadius: 15, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: "rgba(255,255,255,0.035)" },
+  ghostButton: { height: 48, borderRadius: 15, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.veil(0.035) },
   ghostText: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: colors.muted },
   pendingBox: { flexDirection: "row", alignItems: "center", gap: 10, padding: 12, borderRadius: radii.md, borderWidth: 1, borderColor: `${colors.amber}35`, backgroundColor: `${colors.amber}10`, marginTop: 14 },
   pendingDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.amber, marginTop: 4, alignSelf: "flex-start" },
   pendingTitle: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: colors.text },
   pendingDesc: { fontFamily: fonts.body, fontSize: 10.5, lineHeight: 15, color: colors.muted, marginTop: 2 },
-  checkButton: { minHeight: 40, paddingHorizontal: 14, borderRadius: radii.pill, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: colors.border, backgroundColor: "rgba(255,255,255,0.06)" },
+  checkButton: { minHeight: 40, paddingHorizontal: 14, borderRadius: radii.pill, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: colors.border, backgroundColor: colors.veil(0.06) },
   checkText: { fontFamily: fonts.bodySemi, fontSize: 11.5, color: colors.text },
   appsBlock: { marginTop: 18 },
   blockTitle: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: colors.text },
   appsGrid: { flexDirection: "row", flexWrap: "wrap", marginTop: 10, marginHorizontal: -2 },
   appCell: { alignItems: "center", gap: 6, paddingVertical: 8, paddingHorizontal: 2, borderRadius: radii.sm },
-  appCellPressed: { backgroundColor: "rgba(255,255,255,0.06)" },
+  appCellPressed: { backgroundColor: colors.veil(0.06) },
   appLogo: { width: 52, height: 52, borderRadius: 14, backgroundColor: colors.white },
-  appLogoFallback: { alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.08)" },
+  appLogoFallback: { alignItems: "center", justifyContent: "center", backgroundColor: colors.veil(0.08) },
   appLogoLetter: { fontFamily: fonts.bodyBold, fontSize: 18, color: colors.muted },
   appName: { fontFamily: fonts.body, fontSize: 10, lineHeight: 13, color: colors.muted, textAlign: "center" },
   qrBlock: { marginTop: 18, padding: 16, borderRadius: radii.md, borderWidth: 1, borderColor: colors.borderSoft, alignItems: "center", gap: 14 },
