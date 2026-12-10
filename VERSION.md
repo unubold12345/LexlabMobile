@@ -35,7 +35,7 @@ The date-based IDs below remain the implementation record. This table is a retro
 
 ## Versions (newest first)
 
-### v2026.12.10.3 — Dark design from references — PUSHED (branch `claude/beautiful-dijkstra-uqv97y`, not on `main`)
+### v2026.12.10.3 — Dark design from references — PUSHED `f880a86`, merged to `main` via PR #1
 
 **Date:** 2026-12-10 · **Product version after:** 0.9.3 (from 0.9.2; a visual change, not a new product area, so the smaller bump)
 
@@ -50,7 +50,7 @@ The date-based IDs below remain the implementation record. This table is a retro
 - References: Apple HIG Dark Mode, Color, Materials, Tab bars and Typography (read in full); Material dark theme (Material Components Android `Dark.md`, plus search summaries of the m2 spec, which could not be opened here); 2026 mobile trend round-ups (only search summaries were available, because their sites are blocked from this machine).
 
 
-### v2026.12.10.2 — Exam picker and access refresh — PUSHED (branch `claude/beautiful-dijkstra-uqv97y`, not on `main`)
+### v2026.12.10.2 — Exam picker and access refresh — PUSHED `db1af31`, merged to `main` via PR #1
 
 **Date:** 2026-12-10 · **Product version after:** 0.9.2 (from 0.9.1; small addition + fix)
 
@@ -60,7 +60,7 @@ The date-based IDs below remain the implementation record. This table is a retro
 - Access refresh: a purchase made on the website used to show only after an app restart. Now `src/lib/auth.tsx` re-reads the account when the app comes back to the foreground (at most every 15 s); `src/lib/bank.tsx` reloads the full bank as soon as the same account's access turns on; the Upgrade page re-reads the account when the server says the plan is owned. In-app QPay payment uses the same path.
 - Verification: `npx tsc --noEmit` clean; web export green (1,241 modules); Android export green (1,689 modules); Playwright against the mock API: picker/refresh suite 18/18 (login → picker at `/exams`, 125-question count from meta, free-trial note, 45,000₮ price link, coming-soon card, choose → Home with chip, chip → picker → "Үргэлжлүүлэх" → Home, website purchase + background/foreground → full bank and Profile "Бүтэн эрх нээгдсэн" without restart, website purchase then in-app Upgrade → "Эрх нээгдсэн" and full bank on Home, tablet picker, reload starts at picker, zero page errors) and the QPay suite 27/27 (updated for the picker).
 
-### v2026.12.10.1 — Web sync: QPay checkout, login required, Terms, maintenance — PUSHED `3004267` (branch `claude/beautiful-dijkstra-uqv97y`, not on `main`)
+### v2026.12.10.1 — Web sync: QPay checkout, login required, Terms, maintenance — PUSHED `3004267`, merged to `main` via PR #1
 
 **Date:** 2026-12-10 · **Product version after:** 0.9.1 (from 0.9.0; patch step: the app catches up with LawTest 1.4.5 rather than adding a new product area)
 
