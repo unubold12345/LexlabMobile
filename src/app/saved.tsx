@@ -134,7 +134,7 @@ const makeStyles = (colors: Palette) =>
       borderWidth: 1,
       borderColor: colors.borderSoft,
     },
-    emptyTitle: { fontFamily: fonts.display, fontSize: 16, color: colors.text, marginTop: 14 },
+    emptyTitle: { fontFamily: fonts.display, fontSize: 14, color: colors.text, marginTop: 14 },
     emptyText: { fontFamily: fonts.body, fontSize: 11, lineHeight: 17, color: colors.dim, marginTop: 6, textAlign: "center" },
     emptyBtn: {
       height: 44,

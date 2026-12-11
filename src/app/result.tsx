@@ -398,7 +398,7 @@ const makeStyles = (colors: Palette) =>
   StyleSheet.create({
     summary: { marginTop: 18, padding: 24, alignItems: "center" },
     ringWrap: { alignItems: "center", justifyContent: "center" },
-    ringPct: { fontFamily: fonts.display, fontSize: 44, lineHeight: 50, color: colors.text, letterSpacing: -1.5 },
+    ringPct: { fontFamily: fonts.display, fontSize: 34, lineHeight: 39, color: colors.text, letterSpacing: -1.5 },
     ringCount: { fontFamily: fonts.bodyMedium, ...typeScale.footnote, color: colors.muted, marginTop: 2 },
     badges: { flexDirection: "row", gap: 8, marginTop: 16 },
     badge: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radii.pill, backgroundColor: colors.cardStrong },

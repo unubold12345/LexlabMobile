@@ -209,7 +209,7 @@ const makeStyles = (colors: Palette) =>
       borderWidth: 1,
       borderColor: colors.onBrand(0.12),
     },
-    heroTitle: { fontFamily: fonts.display, fontSize: 17, color: colors.white },
+    heroTitle: { fontFamily: fonts.display, fontSize: 15, color: colors.white },
     heroText: { fontFamily: fonts.body, fontSize: 11, lineHeight: 16, color: colors.onBrand(0.55), marginTop: 3 },
     heroBtn: {
       width: 42,
@@ -286,7 +286,7 @@ const makeStyles = (colors: Palette) =>
       borderWidth: 1,
       borderColor: colors.borderSoft,
     },
-    emptyTitle: { fontFamily: fonts.display, fontSize: 16, color: colors.text, marginTop: 14 },
+    emptyTitle: { fontFamily: fonts.display, fontSize: 14, color: colors.text, marginTop: 14 },
     emptyText: { fontFamily: fonts.body, fontSize: 11, lineHeight: 17, color: colors.dim, marginTop: 6, textAlign: "center" },
     emptyBtn: {
       height: 44,

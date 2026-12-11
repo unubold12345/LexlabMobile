@@ -100,7 +100,7 @@ const makeStyles = (colors: Palette) =>
     },
     title: {
       fontFamily: fonts.display,
-      fontSize: 20,
+      fontSize: 17,
       lineHeight: 26,
       color: colors.text,
     },

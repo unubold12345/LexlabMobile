@@ -1,32 +1,29 @@
-import React, { useMemo } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import React, { useMemo, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
+import Svg, { Line } from "react-native-svg";
 import { Screen } from "@/components/Screen";
 import { Icon } from "@/components/Icon";
 import { NotificationBell } from "@/components/NotificationBell";
 import { ProgressRing } from "@/components/ProgressRing";
-import {
-  EmptyNote,
-  GlassCard,
-  PressableScale,
-  ProgressBar,
-  Reveal,
-  SectionHeader,
-  Tag,
-} from "@/components/ui";
+import { Label, ListCard, ListRow, PillButton, PressableScale, ProgressBar, Reveal } from "@/components/ui";
 import { useBank } from "@/lib/bank";
 import { useExam } from "@/lib/exam";
 import { useProgress } from "@/lib/progress";
-import { useResponsive } from "@/lib/responsive";
-import { greeting, relativeDay } from "@/lib/format";
+import { tap } from "@/lib/haptics";
 import { fonts, radii, typeScale, useColors, useThemedStyles, type Palette } from "@/lib/theme";
 
-const subjectTints = (colors: Palette) => [colors.lilac];
+const COUNTS = [5, 10, 20, 30, 50] as const;
+const RING = 176;
+const DIAL = 228;
+const TICKS = 12;
 
 function shortName(name: string): string {
   return name.replace(/^\d+\.\s+/, "");
 }
 
+// Home, built like Opal's home and timer screens: one ring with one number, one way to start,
+// then plain rows. It is not the website's dashboard.
 export default function Home() {
   const colors = useColors();
   const styles = useThemedStyles(makeStyles);
@@ -34,75 +31,47 @@ export default function Home() {
   const exam = useExam();
   const progress = useProgress();
   const router = useRouter();
-  const { width, gutter, maxContentWidth, isTablet, columns } = useResponsive();
-  const gridWidth = Math.min(width, maxContentWidth) - gutter * 2;
-  const subjectCardWidth = Math.floor((gridWidth - 12 * (columns - 1)) / columns);
+  const [countIndex, setCountIndex] = useState(1);
+  const [timed, setTimed] = useState(false);
+  const count = COUNTS[countIndex];
 
-  const heroMain = bank.mains[0];
-  const answeredInMain = useMemo(() => {
-    if (!heroMain) return 0;
-    return bank.questions.reduce(
-      (n, q) => n + (q.category === heroMain.name && progress.answered[q.id] ? 1 : 0),
-      0
-    );
-  }, [bank.questions, heroMain, progress.answered]);
-  const heroCoverage = answeredInMain / Math.max(1, heroMain?.total ?? 0);
-  const maxWeek = Math.max(1, ...progress.week.map((d) => d.count));
-  const latest = progress.history.slice(0, 2);
-  const initial = progress.name.trim().charAt(0).toUpperCase() || "L";
+  const subjects = useMemo(() => {
+    const seen: Record<string, number> = {};
+    for (const q of bank.questions) {
+      if (progress.answered[q.id]) seen[q.category] = (seen[q.category] ?? 0) + 1;
+    }
+    return bank.mains.map((main) => ({
+      name: main.name,
+      total: main.total,
+      done: Math.min(1, (seen[main.name] ?? 0) / Math.max(1, main.total)),
+    }));
+  }, [bank.mains, bank.questions, progress.answered]);
 
-  const startQuiz = (main: string, mode: "practice" | "exam", count = 10) => {
-    router.push({ pathname: "/quiz", params: { main, count: String(count), mode } });
-  };
-
-  const tints = subjectTints(colors);
-  const subjectCards = bank.mains.map((main, i) => {
-    const answered = bank.questions.reduce(
-      (n, q) => n + (q.category === main.name && progress.answered[q.id] ? 1 : 0),
-      0
-    );
-    const tint = tints[i % tints.length];
-    return (
-      <Reveal
-        key={main.name}
-        delay={80 + i * 50}
-        style={isTablet ? { width: subjectCardWidth } : undefined}
-      >
-        <PressableScale onPress={() => startQuiz(main.name, "practice", 10)}>
-          <GlassCard style={[styles.subjectCard, isTablet && styles.subjectCardTablet]}>
-            <View style={[styles.subjectIcon, { backgroundColor: `${tint}26` }]}>
-              <Text style={[styles.subjectLetter, { color: tint }]}>{shortName(main.name).charAt(0)}</Text>
-            </View>
-            <Text numberOfLines={2} style={styles.subjectName}>
-              {shortName(main.name)}
-            </Text>
-            <Text style={styles.subjectCount}>{main.total.toLocaleString()} асуулт</Text>
-            <View style={styles.subjectProgress}>
-              <View style={{ flex: 1 }}>
-                <ProgressBar progress={answered / Math.max(1, main.total)} height={4} from={tint} to={tint} />
-              </View>
-              <Text style={styles.subjectPct}>{Math.round((answered / Math.max(1, main.total)) * 100)}%</Text>
-            </View>
-          </GlassCard>
-        </PressableScale>
-      </Reveal>
-    );
-  });
-
+  const answeredTotal = useMemo(
+    () => bank.questions.reduce((n, q) => n + (progress.answered[q.id] ? 1 : 0), 0),
+    [bank.questions, progress.answered]
+  );
+  const coverage = answeredTotal / Math.max(1, bank.total);
   const wrongCount = Object.keys(progress.wrong).length;
-  const openWrong = () =>
+  const savedCount = progress.bookmarks.length;
+  const last = progress.history[0];
+  const initial = progress.name.trim().charAt(0).toUpperCase() || "L";
+  const problem = bank.maintenance
+    ? "Lexlab шинэчлэгдэж байна"
+    : bank.lastError
+    ? "Асуултын сан татагдсангүй"
+    : null;
+
+  const step = (by: number) => {
+    tap();
+    setCountIndex((i) => Math.max(0, Math.min(COUNTS.length - 1, i + by)));
+  };
+  const start = (main = "all") =>
+    router.push({ pathname: "/quiz", params: { main, count: String(count), mode: timed ? "exam" : "practice" } });
+  const review = (source: "wrong" | "bookmarked", available: number) =>
     router.push(
-      wrongCount > 0
-        ? { pathname: "/quiz", params: { main: "all", count: String(Math.min(10, wrongCount)), mode: "practice", source: "wrong" } }
-        : "/practice"
-    );
-  const openSaved = () =>
-    router.push(
-      progress.bookmarks.length > 0
-        ? {
-            pathname: "/quiz",
-            params: { main: "all", count: String(Math.min(10, progress.bookmarks.length)), mode: "practice", source: "bookmarked" },
-          }
+      available > 0
+        ? { pathname: "/quiz", params: { main: "all", count: String(Math.min(10, available)), mode: "practice", source } }
         : "/practice"
     );
 
@@ -110,22 +79,12 @@ export default function Home() {
     <Screen>
       <Reveal>
         <View style={styles.topBar}>
-          {exam.edition ? (
-            <PressableScale onPress={() => router.push("/exams")} scaleTo={0.96} accessibilityLabel="Шалгалт солих" style={styles.editionWrap}>
-              <View style={styles.editionChip}>
-                <Text style={styles.editionYear} numberOfLines={1}>
-                  {exam.edition.year}
-                </Text>
-                <Text style={styles.editionTitle} numberOfLines={1}>
-                  {exam.edition.examTitle}
-                </Text>
-                <Icon name="chevronRight" size={14} color={colors.dim} />
-              </View>
-            </PressableScale>
-          ) : (
-            <View style={styles.editionWrap} />
-          )}
+          <Text style={styles.wordmark}>Lexlab</Text>
           <View style={styles.topActions}>
+            <View style={styles.streak} accessibilityLabel={`${progress.streak} өдрийн цуваа`}>
+              <Icon name="flame" size={14} color={colors.amber} />
+              <Text style={styles.streakText}>{progress.streak}</Text>
+            </View>
             <NotificationBell />
             <PressableScale onPress={() => router.push("/profile")} scaleTo={0.92} accessibilityLabel="Профайл">
               <View style={styles.avatar}>
@@ -134,306 +93,229 @@ export default function Home() {
             </PressableScale>
           </View>
         </View>
+      </Reveal>
 
-        <Text style={styles.hello}>{greeting()},</Text>
-        <Text style={styles.name} numberOfLines={1}>
-          {progress.name}
-        </Text>
-        <PressableScale onPress={() => void bank.refresh()} scaleTo={0.98}>
-          <View style={styles.libraryRow}>
-            <View style={[styles.libraryDot, bank.lastError && { backgroundColor: colors.rose }]} />
-            <Text style={[styles.libraryText, bank.lastError && { color: colors.rose }]}>
-              {bank.maintenance
-                ? "Lexlab шинэчлэгдэж байна · Дахин оролдох"
-                : bank.lastError
-                ? "Асуултын сан татагдсангүй · Дахин оролдох"
-                : `${bank.total.toLocaleString()} асуулт · ${bank.mains.length} сэдэв`}
+      <Reveal delay={50}>
+        <PressableScale
+          onPress={() => router.push("/exams")}
+          scaleTo={0.97}
+          accessibilityLabel="Шалгалт солих"
+          style={styles.editionWrap}
+        >
+          <View style={styles.edition}>
+            <Text numberOfLines={1} style={styles.editionText}>
+              {exam.edition ? `${exam.edition.examTitle} · ${exam.edition.year}` : "Шалгалт сонгох"}
             </Text>
-            {bank.live ? <Tag text="Шинэ" tint={colors.emerald} /> : null}
+            <Icon name="chevronRight" size={12} color={colors.dim} />
           </View>
         </PressableScale>
-      </Reveal>
 
-      {/* Bento grid: one saturated focus tile, then smaller tiles of different sizes. */}
-      <Reveal delay={60}>
-        <PressableScale onPress={() => startQuiz(heroMain?.name ?? "all", "practice", 10)} scaleTo={0.985}>
-          <View style={[styles.focus, isTablet && styles.focusTablet]}>
-            <View style={styles.focusBody}>
-              <Text style={styles.focusEyebrow}>Өнөөдрийн фокус</Text>
-              <Text numberOfLines={2} style={[styles.focusTitle, isTablet && styles.focusTitleTablet]}>
-                {shortName(heroMain?.name ?? "Нийтийн эрх зүй")}
-              </Text>
-              <Text style={styles.focusMeta}>
-                {(heroMain?.total ?? 0).toLocaleString()} асуулт · {heroMain?.subs.length ?? 0} дэд сэдэв
-              </Text>
-              <View style={styles.focusButton}>
-                <Icon name="play" size={13} color={colors.indigoDeep} strokeWidth={2.6} />
-                <Text style={styles.focusButtonText}>Эхлэх</Text>
-              </View>
-            </View>
-            <ProgressRing
-              size={isTablet ? 124 : 100}
-              stroke={isTablet ? 10 : 9}
-              progress={heroCoverage}
-              from={colors.white}
-              to={colors.white}
-              track={colors.onBrand(0.22)}
-            >
-              <Text style={styles.focusRingValue}>{Math.round(heroCoverage * 100)}%</Text>
-              <Text style={styles.focusRingLabel}>{answeredInMain} үзсэн</Text>
-            </ProgressRing>
-          </View>
-        </PressableScale>
-      </Reveal>
-
-      <View style={styles.row}>
-        <Reveal delay={100} style={styles.flex}>
-          <View style={[styles.tile, styles.tileTall]}>
-            <View style={[styles.tileIcon, { backgroundColor: `${colors.amberDeep}26` }]}>
-              <Icon name="flame" size={18} color={colors.amberDeep} strokeWidth={2.2} />
-            </View>
-            <View>
-              <Text style={styles.tileBig}>{progress.streak}</Text>
-              <Text style={styles.tileLabel}>өдрийн цуваа</Text>
-            </View>
-          </View>
-        </Reveal>
-        <View style={[styles.flex, styles.stack]}>
-          <Reveal delay={140}>
-            <View style={styles.tile}>
-              <View style={styles.tileHead}>
-                <Text style={styles.tileLabel}>XP оноо</Text>
-                <Icon name="bolt" size={16} color={colors.lilac} strokeWidth={2.2} />
-              </View>
-              <Text style={styles.tileValue}>{progress.xp}</Text>
-            </View>
-          </Reveal>
-          <Reveal delay={180}>
-            <View style={styles.tile}>
-              <View style={styles.tileHead}>
-                <Text style={styles.tileLabel}>Нарийвчлал</Text>
-                <Icon name="target" size={16} color={colors.emerald} strokeWidth={2.2} />
-              </View>
-              <Text style={styles.tileValue}>{progress.accuracyPct}%</Text>
-            </View>
-          </Reveal>
+        <View style={styles.dial}>
+          <Svg width={DIAL} height={DIAL} style={StyleSheet.absoluteFill}>
+            {Array.from({ length: TICKS }, (_, i) => {
+              const angle = (i / TICKS) * Math.PI * 2;
+              const inner = RING / 2 + 12;
+              const outer = RING / 2 + (i % 3 === 0 ? 24 : 19);
+              const c = DIAL / 2;
+              return (
+                <Line
+                  key={i}
+                  x1={c + Math.cos(angle) * inner}
+                  y1={c + Math.sin(angle) * inner}
+                  x2={c + Math.cos(angle) * outer}
+                  y2={c + Math.sin(angle) * outer}
+                  stroke={colors.veil(0.16)}
+                  strokeWidth={1.5}
+                  strokeLinecap="round"
+                />
+              );
+            })}
+          </Svg>
+          <ProgressRing size={RING} stroke={13} progress={coverage} track={colors.veil(0.07)}>
+            <Text style={styles.dialValue}>{Math.round(coverage * 100)}%</Text>
+            <Label>Үзсэн</Label>
+          </ProgressRing>
         </View>
-      </View>
+      </Reveal>
 
-      <Reveal delay={200}>
-        <PressableScale onPress={() => startQuiz("all", "exam", 10)} scaleTo={0.985}>
-          <View style={[styles.tile, styles.examTile]}>
-            <View style={styles.examIcon}>
-              <Icon name="bolt" size={22} color={colors.bg} strokeWidth={2.4} />
+      {problem ? (
+        <PressableScale onPress={() => void bank.refresh()} scaleTo={0.97} style={styles.problemWrap}>
+          <Text style={styles.problem}>{problem} · Дахин оролдох</Text>
+        </PressableScale>
+      ) : null}
+
+      <Reveal delay={110}>
+        <View style={styles.stepper}>
+          <PressableScale onPress={() => step(-1)} disabled={countIndex === 0} scaleTo={0.9} accessibilityLabel="Асуулт цөөлөх">
+            <View style={[styles.stepButton, countIndex === 0 && styles.stepButtonOff]}>
+              <Text style={styles.stepSign}>−</Text>
             </View>
-            <View style={styles.flex}>
-              <Text style={styles.examTitle}>10 асуултын сорил</Text>
-              <Text style={styles.examMeta}>Холимог · хугацаатай · үр дүнгийн шинжилгээ</Text>
+          </PressableScale>
+          <View style={styles.stepValue}>
+            <Text style={styles.stepValueText}>{count} асуулт</Text>
+          </View>
+          <PressableScale
+            onPress={() => step(1)}
+            disabled={countIndex === COUNTS.length - 1}
+            scaleTo={0.9}
+            accessibilityLabel="Асуулт нэмэх"
+          >
+            <View style={[styles.stepButton, countIndex === COUNTS.length - 1 && styles.stepButtonOff]}>
+              <Text style={styles.stepSign}>+</Text>
             </View>
-            <Icon name="arrowRight" size={20} color={colors.text} strokeWidth={2.2} />
+          </PressableScale>
+        </View>
+
+        <PillButton variant="glass" icon="play" label="Эхлэх" onPress={() => start()} style={styles.start} />
+
+        <PressableScale
+          onPress={() => setTimed((v) => !v)}
+          scaleTo={0.95}
+          accessibilityLabel={`Хугацаатай: ${timed ? "тийм" : "үгүй"}`}
+          style={styles.modeWrap}
+        >
+          <View style={styles.mode}>
+            <Icon name="clock" size={13} color={timed ? colors.accent : colors.dim} />
+            <Text style={styles.modeText}>Хугацаатай</Text>
+            <Text style={[styles.modeValue, timed && { color: colors.accent }]}>{timed ? "Тийм" : "Үгүй"}</Text>
           </View>
         </PressableScale>
       </Reveal>
+
+      {subjects.length > 0 ? (
+        <Reveal delay={170}>
+          <PressableScale onPress={() => router.push("/subjects")} scaleTo={0.97} style={styles.headWrap}>
+            <View style={styles.head}>
+              <Text style={styles.headText}>Сэдэв</Text>
+              <Icon name="chevronRight" size={12} color={colors.dim} />
+            </View>
+          </PressableScale>
+          <ListCard>
+            {subjects.map((subject) => (
+              <ListRow
+                key={subject.name}
+                title={shortName(subject.name)}
+                value={`${Math.round(subject.done * 100)}%`}
+                onPress={() => start(subject.name)}
+                chevron={false}
+              >
+                <View style={styles.subjectBar}>
+                  <ProgressBar progress={subject.done} height={3} />
+                </View>
+              </ListRow>
+            ))}
+          </ListCard>
+        </Reveal>
+      ) : null}
 
       <Reveal delay={220}>
-        <View style={[styles.tile, styles.chartTile]}>
-          <View style={styles.tileHead}>
-            <Text style={styles.chartTitle}>7 хоногийн идэвх</Text>
-            <Text style={styles.chartToday}>
-              Өнөөдөр {progress.todaySessions} дасгал · {progress.todayMinutes}/{progress.dailyGoal} мин
-            </Text>
-          </View>
-          <View style={styles.chart}>
-            {progress.week.map((d, i) => (
-              <View key={i} style={styles.chartCol}>
-                <View style={styles.chartTrack}>
-                  <View
-                    style={[
-                      styles.chartBar,
-                      {
-                        height: `${Math.max(8, (d.count / maxWeek) * 100)}%`,
-                        backgroundColor: d.today ? colors.violet : colors.cardStrong,
-                        opacity: d.count === 0 && !d.today ? 0.6 : 1,
-                      },
-                    ]}
-                  />
-                </View>
-                <Text style={[styles.chartLabel, d.today && styles.chartLabelToday]}>{d.label}</Text>
-              </View>
-            ))}
-          </View>
+        <View style={styles.head}>
+          <Text style={styles.headText}>Давтах</Text>
         </View>
+        <ListCard>
+          <ListRow
+            icon="refresh"
+            iconTint={colors.rose}
+            title="Алдсан"
+            value={String(wrongCount)}
+            valueTint={colors.muted}
+            onPress={() => review("wrong", wrongCount)}
+          />
+          <ListRow
+            icon="bookmark"
+            title="Хадгалсан"
+            value={String(savedCount)}
+            valueTint={colors.muted}
+            onPress={() => review("bookmarked", savedCount)}
+          />
+          {last ? (
+            <ListRow
+              icon="trending"
+              iconTint={colors.emerald}
+              title="Сүүлийн дасгал"
+              value={`${last.correct}/${last.total}`}
+              valueTint={colors.muted}
+              onPress={() => router.push("/practice")}
+            />
+          ) : null}
+        </ListCard>
       </Reveal>
-
-      <View style={styles.row}>
-        <Reveal delay={240} style={styles.flex}>
-          <PressableScale onPress={openWrong} scaleTo={0.97}>
-            <View style={styles.tile}>
-              <View style={[styles.tileIcon, { backgroundColor: `${colors.rose}26` }]}>
-                <Icon name="refresh" size={17} color={colors.rose} strokeWidth={2.2} />
-              </View>
-              <Text style={styles.tileValue}>{wrongCount}</Text>
-              <Text style={styles.tileLabel}>Алдсан асуулт</Text>
-            </View>
-          </PressableScale>
-        </Reveal>
-        <Reveal delay={260} style={styles.flex}>
-          <PressableScale onPress={openSaved} scaleTo={0.97}>
-            <View style={styles.tile}>
-              <View style={[styles.tileIcon, { backgroundColor: `${colors.violet}26` }]}>
-                <Icon name="bookmark" size={17} color={colors.lilac} strokeWidth={2.2} />
-              </View>
-              <Text style={styles.tileValue}>{progress.bookmarks.length}</Text>
-              <Text style={styles.tileLabel}>Хадгалсан</Text>
-            </View>
-          </PressableScale>
-        </Reveal>
-      </View>
-
-      <SectionHeader title="Сэдвүүд" action="Бүгд" onAction={() => router.push("/subjects")} />
-      {isTablet ? (
-        <View style={styles.subjectGrid}>{subjectCards}</View>
-      ) : (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.subjectScroll}>
-          {subjectCards}
-        </ScrollView>
-      )}
-
-      <SectionHeader title="Сүүлийн дасгал" action={latest.length ? "Бүгд" : undefined} onAction={() => router.push("/practice")} />
-      {latest.length === 0 ? (
-        <EmptyNote text="Эхний дасгалаа хийгээд явцаа эндээс хянаарай." />
-      ) : (
-        <View style={[styles.historyList, isTablet && styles.historyListTablet]}>
-          {latest.map((item, i) => {
-            const pct = Math.round((item.correct / Math.max(1, item.total)) * 100);
-            const tint = pct >= 70 ? colors.emerald : pct >= 40 ? colors.amber : colors.rose;
-            return (
-              <Reveal key={item.id} delay={60 + i * 60} style={isTablet ? { width: (gridWidth - 12) / 2 } : undefined}>
-                <GlassCard style={styles.historyRow}>
-                  <View style={[styles.historyBadge, { backgroundColor: `${tint}26` }]}>
-                    <Text style={[styles.historyPct, { color: tint }]}>{pct}%</Text>
-                  </View>
-                  <View style={styles.flex}>
-                    <Text numberOfLines={1} style={styles.historyTitle}>
-                      {shortName(item.main) || "Холимог"}
-                    </Text>
-                    <Text style={styles.historyMeta}>
-                      {item.correct}/{item.total} зөв · {relativeDay(item.at)}
-                    </Text>
-                  </View>
-                  <Icon name="chevronRight" size={16} color={colors.dim} />
-                </GlassCard>
-              </Reveal>
-            );
-          })}
-        </View>
-      )}
     </Screen>
   );
 }
 
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
-    flex: { flex: 1 },
-    topBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
-    editionWrap: { flexShrink: 1 },
-    editionChip: {
-      flexDirection: "row",
+    topBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", height: 40 },
+    wordmark: { fontFamily: fonts.display, fontSize: 20, lineHeight: 24, letterSpacing: -0.5, color: colors.text },
+    topActions: { flexDirection: "row", alignItems: "center", gap: 12 },
+    streak: { flexDirection: "row", alignItems: "center", gap: 3 },
+    streakText: { fontFamily: fonts.bodySemi, ...typeScale.subhead, color: colors.amber },
+    avatar: {
+      width: 30,
+      height: 30,
+      borderRadius: 15,
       alignItems: "center",
-      gap: 8,
-      paddingLeft: 6,
-      paddingRight: 12,
-      paddingVertical: 6,
+      justifyContent: "center",
+      backgroundColor: colors.veil(0.1),
+      borderWidth: StyleSheet.hairlineWidth * 2,
+      borderColor: colors.veil(0.18),
+    },
+    avatarText: { fontFamily: fonts.bodySemi, ...typeScale.footnote, color: colors.text },
+
+    editionWrap: { alignSelf: "center", marginTop: 18 },
+    edition: { flexDirection: "row", alignItems: "center", gap: 3, maxWidth: 300 },
+    editionText: { fontFamily: fonts.bodyMedium, ...typeScale.subhead, color: colors.muted, flexShrink: 1 },
+
+    dial: { width: DIAL, height: DIAL, alignSelf: "center", alignItems: "center", justifyContent: "center", marginTop: 6 },
+    dialValue: { fontFamily: fonts.bodyMedium, fontSize: 36, lineHeight: 42, letterSpacing: -1, color: colors.text },
+
+    problemWrap: { alignSelf: "center", marginBottom: 10 },
+    problem: { fontFamily: fonts.bodyMedium, ...typeScale.footnote, color: colors.rose },
+
+    stepper: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, marginTop: 4 },
+    stepButton: {
+      width: 34,
+      height: 34,
+      borderRadius: 17,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.veil(0.07),
+      borderWidth: StyleSheet.hairlineWidth * 2,
+      borderColor: colors.veil(0.16),
+    },
+    stepButtonOff: { opacity: 0.35 },
+    stepSign: { fontFamily: fonts.body, fontSize: 18, lineHeight: 22, color: colors.text },
+    stepValue: {
+      minWidth: 128,
+      height: 42,
       borderRadius: radii.pill,
-      backgroundColor: colors.card,
-    },
-    editionYear: {
-      flexShrink: 0,
-      fontFamily: fonts.bodyExtra,
-      ...typeScale.footnote,
-      color: colors.bg,
-      paddingHorizontal: 9,
-      paddingVertical: 3,
-      borderRadius: radii.pill,
-      backgroundColor: colors.text,
-      overflow: "hidden",
-    },
-    editionTitle: { flexShrink: 1, fontFamily: fonts.bodySemi, ...typeScale.footnote, color: colors.text },
-    topActions: { flexDirection: "row", alignItems: "center", gap: 10 },
-    avatar: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: colors.indigoDeep },
-    avatarText: { fontFamily: fonts.display, ...typeScale.headline, color: colors.white },
-    hello: { fontFamily: fonts.bodySemi, ...typeScale.title3, color: colors.muted, marginTop: 26 },
-    name: { fontFamily: fonts.display, ...typeScale.largeTitle, color: colors.text, letterSpacing: -1 },
-    libraryRow: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 8 },
-    libraryDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.emerald },
-    libraryText: { fontFamily: fonts.bodyMedium, ...typeScale.footnote, color: colors.dim },
-    focus: {
-      marginTop: 22,
-      borderRadius: radii.xl,
-      padding: 22,
-      minHeight: 210,
-      flexDirection: "row",
       alignItems: "center",
-      gap: 14,
-      backgroundColor: colors.indigoDeep,
-    },
-    focusTablet: { padding: 30, minHeight: 240 },
-    focusBody: { flex: 1, gap: 6 },
-    focusEyebrow: { fontFamily: fonts.bodyBold, ...typeScale.footnote, color: colors.onBrand(0.8) },
-    focusTitle: { fontFamily: fonts.display, ...typeScale.title1, color: colors.white, letterSpacing: -0.8 },
-    focusTitleTablet: { ...typeScale.largeTitle },
-    focusMeta: { fontFamily: fonts.bodyMedium, ...typeScale.footnote, color: colors.onBrand(0.8) },
-    focusButton: {
-      alignSelf: "flex-start",
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 7,
-      marginTop: 12,
+      justifyContent: "center",
       paddingHorizontal: 20,
-      paddingVertical: 12,
-      borderRadius: radii.pill,
-      backgroundColor: colors.white,
+      backgroundColor: colors.veil(0.05),
+      borderWidth: StyleSheet.hairlineWidth * 2,
+      borderColor: colors.veil(0.14),
     },
-    focusButtonText: { fontFamily: fonts.bodyExtra, ...typeScale.subhead, color: colors.indigoDeep },
-    focusRingValue: { fontFamily: fonts.display, ...typeScale.title2, color: colors.white },
-    focusRingLabel: { fontFamily: fonts.bodySemi, ...typeScale.caption2, color: colors.onBrand(0.8) },
-    row: { flexDirection: "row", gap: 12, marginTop: 12 },
-    stack: { gap: 12 },
-    tile: { borderRadius: radii.lg, padding: 16, backgroundColor: colors.card, gap: 6 },
-    tileTall: { flex: 1, justifyContent: "space-between", minHeight: 176 },
-    tileHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-    tileIcon: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", marginBottom: 4 },
-    tileBig: { fontFamily: fonts.display, fontSize: 56, lineHeight: 62, color: colors.text, letterSpacing: -2 },
-    tileValue: { fontFamily: fonts.display, ...typeScale.title1, color: colors.text, letterSpacing: -0.6 },
-    tileLabel: { fontFamily: fonts.bodySemi, ...typeScale.footnote, color: colors.muted },
-    examTile: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 12, paddingVertical: 18 },
-    examIcon: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: colors.text },
-    examTitle: { fontFamily: fonts.bodyExtra, ...typeScale.headline, color: colors.text },
-    examMeta: { fontFamily: fonts.body, ...typeScale.footnote, color: colors.muted, marginTop: 2 },
-    chartTile: { marginTop: 12, gap: 14 },
-    chartTitle: { fontFamily: fonts.bodyExtra, ...typeScale.headline, color: colors.text },
-    chartToday: { flexShrink: 1, fontFamily: fonts.bodyMedium, ...typeScale.caption1, color: colors.muted, textAlign: "right" },
-    chart: { flexDirection: "row", alignItems: "flex-end", gap: 8, height: 112 },
-    chartCol: { flex: 1, alignItems: "center", gap: 8, height: "100%" },
-    chartTrack: { flex: 1, width: "100%", justifyContent: "flex-end" },
-    chartBar: { width: "100%", borderRadius: 10 },
-    chartLabel: { fontFamily: fonts.bodySemi, ...typeScale.caption2, color: colors.dim },
-    chartLabelToday: { color: colors.text, fontFamily: fonts.bodyExtra },
-    subjectScroll: { gap: 12, paddingRight: 20 },
-    subjectGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
-    subjectCard: { width: 168, padding: 16, minHeight: 168 },
-    subjectCardTablet: { width: "100%", minHeight: 176, padding: 18 },
-    subjectIcon: { width: 40, height: 40, borderRadius: 20, borderWidth: 0, alignItems: "center", justifyContent: "center" },
-    subjectLetter: { fontFamily: fonts.display, ...typeScale.headline },
-    subjectName: { fontFamily: fonts.bodyBold, ...typeScale.subhead, color: colors.text, marginTop: 14, minHeight: 40 },
-    subjectCount: { fontFamily: fonts.body, ...typeScale.caption1, color: colors.muted, marginTop: 4 },
-    subjectProgress: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 12 },
-    subjectPct: { fontFamily: fonts.bodyBold, ...typeScale.caption1, color: colors.text, width: 34, textAlign: "right" },
-    historyList: { gap: 10 },
-    historyListTablet: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
-    historyRow: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14 },
-    historyBadge: { width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center" },
-    historyPct: { fontFamily: fonts.display, ...typeScale.footnote },
-    historyTitle: { fontFamily: fonts.bodyBold, ...typeScale.subhead, color: colors.text },
-    historyMeta: { fontFamily: fonts.body, ...typeScale.caption1, color: colors.muted, marginTop: 3 },
+    stepValueText: { fontFamily: fonts.bodyMedium, ...typeScale.title3, color: colors.text },
+    start: { marginTop: 12, width: "100%", maxWidth: 300, alignSelf: "center" },
+    modeWrap: { alignSelf: "center", marginTop: 12 },
+    mode: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      height: 32,
+      paddingHorizontal: 13,
+      borderRadius: radii.pill,
+      backgroundColor: colors.veil(0.05),
+      borderWidth: StyleSheet.hairlineWidth * 2,
+      borderColor: colors.veil(0.14),
+    },
+    modeText: { fontFamily: fonts.bodyMedium, ...typeScale.footnote, color: colors.text },
+    modeValue: { fontFamily: fonts.bodyMedium, ...typeScale.footnote, color: colors.dim },
+
+    headWrap: { alignSelf: "flex-start" },
+    head: { flexDirection: "row", alignItems: "center", gap: 3, marginTop: 28, marginBottom: 10, paddingLeft: 4 },
+    headText: { fontFamily: fonts.bodyMedium, ...typeScale.subhead, color: colors.dim },
+    subjectBar: { marginTop: 8 },
   });

@@ -149,16 +149,7 @@ export function NotificationBell() {
 
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
-    bell: {
-      width: 34,
-      height: 34,
-      borderRadius: 12,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: colors.veil(0.05),
-      borderWidth: 1,
-      borderColor: colors.veil(0.1),
-    },
+    bell: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
     dot: {
       position: "absolute",
       top: 8,
@@ -193,7 +184,7 @@ const makeStyles = (colors: Palette) =>
     head: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
     eyebrow: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 0.6, color: colors.lilac },
     titleRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 },
-    title: { fontFamily: fonts.display, fontSize: 22, color: colors.text },
+    title: { fontFamily: fonts.display, fontSize: 18, color: colors.text },
     unreadPill: {
       paddingHorizontal: 8,
       paddingVertical: 3,

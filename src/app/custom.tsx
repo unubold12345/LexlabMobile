@@ -315,7 +315,7 @@ const makeStyles = (colors: Palette) =>
   StyleSheet.create({
     summary: { marginTop: 18, padding: 16 },
     summaryHead: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
-    summaryTitle: { fontFamily: fonts.display, fontSize: 17, color: colors.text },
+    summaryTitle: { fontFamily: fonts.display, fontSize: 15, color: colors.text },
     summaryCaption: { fontFamily: fonts.body, fontSize: 11, lineHeight: 16, color: colors.dim, marginTop: 4 },
     modeToggle: { flexDirection: "row", padding: 3, borderRadius: radii.pill, backgroundColor: colors.cardStrong },
     modeBtn: { paddingHorizontal: 12, height: 32, borderRadius: radii.pill, alignItems: "center", justifyContent: "center" },
@@ -333,7 +333,7 @@ const makeStyles = (colors: Palette) =>
       borderWidth: 1,
       borderColor: colors.borderSoft,
     },
-    miniValue: { fontFamily: fonts.display, fontSize: 16, color: colors.text, letterSpacing: -0.3 },
+    miniValue: { fontFamily: fonts.display, fontSize: 14, color: colors.text, letterSpacing: -0.3 },
     miniLabel: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 3 },
     startRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 13 },
     startBtn: {
@@ -398,7 +398,7 @@ const makeStyles = (colors: Palette) =>
       borderWidth: 1,
       borderColor: colors.borderSoft,
     },
-    mainLetter: { fontFamily: fonts.display, fontSize: 15, color: colors.lilac },
+    mainLetter: { fontFamily: fonts.display, fontSize: 14, color: colors.lilac },
     mainName: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.text },
     mainMeta: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 3 },
     allBtn: {
@@ -444,7 +444,7 @@ const makeStyles = (colors: Palette) =>
       borderColor: colors.borderSoft,
       backgroundColor: colors.veil(0.03),
     },
-    stepText: { fontFamily: fonts.bodySemi, fontSize: 15, color: colors.muted },
+    stepText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.muted },
     stepValue: { width: 34, height: 30, alignItems: "center", justifyContent: "center" },
     stepValueText: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.text },
     footer: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 18, opacity: 0.75 },

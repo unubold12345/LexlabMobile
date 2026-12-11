@@ -8,11 +8,11 @@ Status labels: `PUSHED <sha>`, `LOCAL`, `UNCOMMITTED`, `MIXED`. Every completed 
 
 ## Product maturity
 
-- **Product version: 0.9.5 — release candidate, branch `design/dark-2026`** (assessed 2026-12-11; `main` is 0.9.4). Core mobile flows are feature-complete and the app is account-only, in step with the web 1.4.5 (QPay checkout with the API price, Terms, maintenance notice, exam picker at the start of every session). This branch is a full visual redesign ("Midnight"): bento layouts, the iOS type scale and Apple system colours on a black page with dark grey cards, all from published references; the light theme and the Гэрэл/Харанхуй switch stay. Still not 1.0 until the production payment flow is verified and real-device/store release QA passes. The Expo app version `1.0.0` is configuration metadata, not a product-release claim.
+- **Product version: 0.9.6 — release candidate, branch `design/opal`** (assessed 2026-12-11; `design/dark-2026` is 0.9.5, `main` is 0.9.4). The `design/opal` branch rebuilds the look as a copy of the Opal app chosen by the user (see `v2026.12.11.4`). Core mobile flows are feature-complete and the app is account-only, in step with the web 1.4.5 (QPay checkout with the API price, Terms, maintenance notice, exam picker at the start of every session). This branch is a full visual redesign ("Midnight"): bento layouts, the iOS type scale and Apple system colours on a black page with dark grey cards, all from published references; the light theme and the Гэрэл/Харанхуй switch stay. Still not 1.0 until the production payment flow is verified and real-device/store release QA passes. The Expo app version `1.0.0` is configuration metadata, not a product-release claim.
 
 ## Retrospective product-version judgment
 
-The date-based IDs below remain the implementation record. This table is a retrospective judgment of how complete the mobile app was after each batch; it is not a claim that these were tagged releases. The current product version is **0.9.5** on `design/dark-2026` (0.9.4 on `main`).
+The date-based IDs below remain the implementation record. This table is a retrospective judgment of how complete the mobile app was after each batch; it is not a claim that these were tagged releases. The current product version is **0.9.6** on `design/opal` (0.9.5 on `design/dark-2026`, 0.9.4 on `main`).
 
 | Implementation | Effective product version | Judgment |
 | --- | --- | --- |
@@ -34,8 +34,22 @@ The date-based IDs below remain the implementation record. This table is a retro
 | v2026.12.11.1 | 0.9.3 | Web 1.4.5 sync (QPay, Terms, maintenance, lexlab.site) and exam picker, ported onto the local design. |
 | v2026.12.11.2 | 0.9.4 | Darker, minimal dark theme from references (M3 scheme from #6366F1, HIG dark mode). |
 | v2026.12.11.3 | 0.9.5 | Full "Midnight" redesign on branch `design/dark-2026`: bento layouts, HIG type scale, Apple system colours. |
+| v2026.12.11.4 | 0.9.6 | "Opal" redesign on branch `design/opal`: a copy of the Opal app the user picked; lists instead of box grids, new Home, Inter, filled icons. |
 
 ## Versions (newest first)
+
+### v2026.12.11.4 — "Opal" redesign on branch `design/opal` — LOCAL (branch `design/opal`, cut from `design/dark-2026`; `main` unchanged)
+
+**Date:** 2026-12-11 · **Product version after:** 0.9.6 (this branch only)
+
+- Why: the user rejected Midnight and the five follow-up designs (`design/editorial`, `design/glass`, `design/expressive`, `design/path`, `design/brutal`) as guessed, web-like and beginner-level, and asked for a clone of a real top app. From a board of seven real study and focus apps they picked Opal, and asked for: a simple exam picker, few words, no grids of square boxes, no useless text on login, no hand-drawn SVG icons, a completely new Home that is not a wall of statistics, colours and fonts first, and smaller phone-sized type.
+- Reference: Opal's six App Store screenshots (id1497465230) and opalapp.com. Colours were sampled from the screenshots in a canvas and read from the site's CSS; see `RULES.md` "Opal design system".
+- Tokens (`src/lib/theme.tsx`): near-black page with a slate light from the top, frosted `#111315` cards with hairline edges, white text at three strengths, one ice accent `#ABEEFB`, new `accent`/`onAccent`/`cta`/`onCta`/`glassSheen`. Font Manrope → Inter (`@expo-google-fonts/inter`). Smaller `typeScale` (body 15, title 22) and `radii`. 40 hard-coded sizes on other screens reduced to match.
+- Icons: all hand-drawn SVG icons replaced by filled Ionicons (`@react-native-vector-icons/ionicons`, config plugin added to `app.json`); the drawn logo (`LogoMark.tsx`) is deleted and the brand is a text wordmark.
+- Shared UI (`ui.tsx`): `PillButton` (solid, glass, quiet), `ListCard` + `ListRow`, `Label`, `Wordmark`; cards get a hairline edge; chips and section headings made smaller. Tab bar is a smaller frosted capsule with an ice active icon.
+- Screens: Login is the wordmark, two pill fields, one white button, two links and a terms link. The exam picker is one title and one row per exam. Home is new: coverage ring with one number, question-count stepper, glass «Эхлэх» pill, «Хугацаатай» chip, then subject rows and review rows. Subjects, Practice and Profile are lists instead of tile grids (Profile: avatar, three numbers, rows). The launch screen is the wordmark and a thin line. Quiz, result and the setup screens keep their layouts and take the new colours, font, sizes and icons.
+- Removed text: login tagline and field labels, exam picker hero copy, "how it works" steps and "coming soon" card, Home greeting and bank summary, static Language and Privacy rows in Profile, the Profile footer brand line.
+- Verified: `npx tsc --noEmit` clean; `npx expo export --platform web` succeeds. Expo web dev server at 390x844 in dark: login, exam picker, Home, Subjects, Practice, Profile, quiz. The preview ran without the API, so it used the bundled question bank and a seeded test session; a real sign-in was not tested. Light mode, tablet widths and the remaining secondary screens (result, exam setup, drill, custom, browse, plan, saved, mistakes, upgrade) were not checked by eye in this pass.
 
 ### v2026.12.11.3 — "Midnight" full redesign on branch `design/dark-2026` — LOCAL (branch `design/dark-2026`; `main` unchanged)
 

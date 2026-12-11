@@ -10,8 +10,8 @@ import { tap } from "@/lib/haptics";
 
 const TABS: { name: string; icon: IconName; label: string }[] = [
   { name: "index", icon: "home", label: "Нүүр" },
-  { name: "subjects", icon: "grid", label: "Сэдэв" },
-  { name: "practice", icon: "target", label: "Дасгал" },
+  { name: "subjects", icon: "book", label: "Сэдэв" },
+  { name: "practice", icon: "bolt", label: "Дасгал" },
   { name: "profile", icon: "user", label: "Профайл" },
 ];
 
@@ -64,8 +64,8 @@ export function FloatingTabBar({ state, emitter, navigateToTab, insets }: Bottom
                     ) : null}
                     <Icon
                       name={tab.icon}
-                      size={isTablet ? 23 : 21}
-                      color={isFocused ? colors.text : colors.dim}
+                      size={isTablet ? 21 : 19}
+                      color={isFocused ? colors.accent : colors.dim}
                       strokeWidth={isFocused ? 2.3 : 1.8}
                     />
                     <Text
@@ -90,39 +90,31 @@ export function FloatingTabBar({ state, emitter, navigateToTab, insets }: Bottom
 
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
-    wrap: { position: "absolute", left: 16, right: 16, alignItems: "center" },
+    wrap: { position: "absolute", left: 28, right: 28, alignItems: "center" },
     shadow: {
       shadowColor: colors.shadow,
       shadowOpacity: colors.isDark ? 0.5 : 0.12,
-      shadowRadius: 20,
+      shadowRadius: 18,
       shadowOffset: { width: 0, height: 8 },
       elevation: 16,
       borderRadius: radii.pill,
     },
+    // A small frosted capsule, like Opal's glass pills.
     bar: {
       overflow: "hidden",
       borderRadius: radii.pill,
-      borderWidth: 1,
-      borderColor: colors.veil(0.12),
+      borderWidth: StyleSheet.hairlineWidth * 2,
+      borderColor: colors.veil(0.14),
     },
     barTint: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.barTint },
-    row: { width: "100%", flexDirection: "row", height: 66, alignItems: "center", paddingHorizontal: 6 },
-    rowTablet: { height: 72, paddingHorizontal: 10 },
-    tab: { flex: 1, height: 56, alignItems: "center", justifyContent: "center" },
-    tabInner: { alignItems: "center", justifyContent: "center", gap: 3, paddingHorizontal: 12, paddingVertical: 7, borderRadius: radii.pill },
-    tabInnerTablet: { gap: 5, paddingHorizontal: 20, paddingVertical: 9 },
-    activePill: {
-      position: "absolute",
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      borderRadius: radii.pill,
-      backgroundColor: colors.veil(0.14),
-      overflow: "hidden",
-    },
+    row: { width: "100%", flexDirection: "row", height: 56, alignItems: "center", paddingHorizontal: 5 },
+    rowTablet: { height: 62, paddingHorizontal: 10 },
+    tab: { flex: 1, height: 46, alignItems: "center", justifyContent: "center" },
+    tabInner: { alignItems: "center", justifyContent: "center", gap: 2, paddingHorizontal: 12, paddingVertical: 5, borderRadius: radii.pill },
+    tabInnerTablet: { gap: 3, paddingHorizontal: 20, paddingVertical: 7 },
+    activePill: { display: "none" },
     activeSheen: { display: "none" },
-    label: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.2, color: colors.dim },
+    label: { fontFamily: fonts.bodyMedium, fontSize: 10, letterSpacing: 0.1, color: colors.dim },
     labelTablet: { fontSize: 11 },
-    labelActive: { color: colors.text, fontFamily: fonts.bodyBold },
+    labelActive: { color: colors.text },
   });

@@ -226,7 +226,7 @@ const makeStyles = (colors: Palette) =>
     },
     head: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 10 },
     eyebrow: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 0.6, color: colors.lilac },
-    title: { fontFamily: fonts.display, fontSize: 22, color: colors.text, marginTop: 4 },
+    title: { fontFamily: fonts.display, fontSize: 18, color: colors.text, marginTop: 4 },
     close: { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderSoft },
     search: {
       flexDirection: "row",

@@ -1,38 +1,27 @@
 import React, { useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
+import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { router } from "expo-router";
 import { Icon } from "@/components/Icon";
-import { LogoMark } from "@/components/LogoMark";
 import { Screen } from "@/components/Screen";
-import { GlassCard, PressableScale, Reveal, Tag } from "@/components/ui";
+import { ListCard, PillButton, PressableScale, Reveal, Wordmark } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { useBank } from "@/lib/bank";
 import { EDITIONS, formatPrice, type ExamEdition } from "@/lib/catalog";
 import { useExam } from "@/lib/exam";
 import { usePlanStatus } from "@/lib/planStatus";
-import { useResponsive } from "@/lib/responsive";
-import { fonts, radii, useColors, useThemedStyles, type Palette } from "@/lib/theme";
+import { fonts, typeScale, useColors, useThemedStyles, type Palette } from "@/lib/theme";
 
-const STEPS = [
-  ["01", "Төрлөө сонго", "Өгөх шалгалт болон оны хувилбараа сонгоно."],
-  ["02", "Үнэгүй турш", "Нээлттэй ангиллын асуултаар эхлээд туршаарай."],
-  ["03", "Бэлтгэлээ үргэлжлүүл", "Сонгосон хувилбарын эрхээ авч, ахицаа хянаарай."],
-] as const;
-
-// The exam picker, like the web's /exams page: every session starts here.
+// The exam picker: every session starts here. One title, one row per exam, one tap to go in.
 export default function Exams() {
   const colors = useColors();
   const styles = useThemedStyles(makeStyles);
   const auth = useAuth();
   const exam = useExam();
-  const { isTablet } = useResponsive();
   const hasFull = auth.user?.role === "ADMIN" || !!auth.user?.paidAt || !!auth.user?.hasPaid;
   const plan = usePlanStatus(!!auth.token && !hasFull);
   const total = useQuestionTotal();
-
-  const openLabel = (edition: ExamEdition) =>
-    exam.edition?.id === edition.id ? "Үргэлжлүүлэх" : `${edition.year} бэлтгэл рүү`;
+  // Centre the choice on the screen; the scroll view has no height of its own to centre in.
+  const { height } = useWindowDimensions();
 
   const open = (edition: ExamEdition) => {
     exam.choose(edition.id);
@@ -44,90 +33,57 @@ export default function Exams() {
   return (
     <Screen contentStyle={styles.content}>
       <Reveal>
-        <View style={styles.brandRow}>
-          <LogoMark size={34} glow={false} />
-          <View>
-            <Text style={styles.brand}>LEXLAB</Text>
-            <Text style={styles.brandSub}>ШАЛГАЛТЫН БЭЛТГЭЛ</Text>
-          </View>
-        </View>
-        <Text style={[styles.title, isTablet && styles.titleTablet]}>Шалгалтаа сонго.{"\n"}Бэлтгэлээ эхлүүл.</Text>
-        <Text style={styles.subtitle}>
-          Шалгалтын төрөл, оны хувилбараар бэлтгэлээ сонгоорой. Асуултын сан, сорилго, жишиг шалгалт — нэг дор.
-        </Text>
-      </Reveal>
-
-      <Reveal delay={60}>
-        <View style={styles.sectionHead}>
-          <View>
-            <Text style={styles.eyebrow}>ШАЛГАЛТЫН САН</Text>
-            <Text style={styles.sectionTitle}>Өөрийн шалгалтаа сонгоорой</Text>
-          </View>
-          <Text style={styles.sectionMeta}>{EDITIONS.length} хувилбар нээлттэй</Text>
+        <View style={styles.topBar}>
+          <Wordmark size={20} />
         </View>
       </Reveal>
 
-      <View style={[styles.grid, isTablet && styles.gridTablet]}>
-        {EDITIONS.map((edition, index) => (
-          <Reveal key={edition.id} delay={100 + index * 50} style={isTablet ? styles.cellTablet : undefined}>
-            <GlassCard style={styles.card}>
-              <View style={styles.cardTop}>
-                <View style={styles.yearBadge}>
-                  <Text style={styles.yearText}>{edition.year}</Text>
-                </View>
-                <View style={styles.readyRow}>
-                  <View style={styles.readyDot} />
-                  <Text style={styles.readyText}>Бэлтгэх боломжтой</Text>
-                </View>
-              </View>
-              <Text style={styles.cardTitle}>{edition.examTitle}</Text>
-              <Text style={styles.cardDesc}>{edition.description}</Text>
-              <Text style={styles.cardMeta}>
-                {total !== null ? `${total.toLocaleString("en-US")} асуулт` : "Асуултын сан"}
-                {edition.freeCategories.length > 0 && !hasFull ? "  ·  Үнэгүй турших боломжтой" : ""}
-              </Text>
-
-              <View style={styles.cardFoot}>
-                <PressableScale onPress={() => open(edition)} scaleTo={0.97} accessibilityLabel={openLabel(edition)}>
-                  <LinearGradient colors={colors.gradAction} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.openButton}>
-                    <Text style={styles.openText}>{openLabel(edition)}</Text>
-                    <Icon name="arrowRight" size={15} color={colors.white} strokeWidth={2} />
-                  </LinearGradient>
-                </PressableScale>
-                {hasFull ? (
-                  <Tag text="Бүтэн эрх нээгдсэн" tint={colors.emerald} />
-                ) : (
-                  <PressableScale onPress={() => router.push("/upgrade")} scaleTo={0.95} accessibilityLabel="Бүтэн эрх авах">
-                    <Text style={styles.planLink}>{formatPrice(plan.price)} · Бүтэн эрх</Text>
-                  </PressableScale>
-                )}
-              </View>
-            </GlassCard>
-          </Reveal>
-        ))}
-
-        <Reveal delay={100 + EDITIONS.length * 50} style={isTablet ? styles.cellTablet : undefined}>
-          <View style={styles.comingCard}>
-            <Icon name="plus" size={22} color={colors.dim} />
-            <Text style={styles.comingTitle}>Шинэ шалгалтууд нэмэгдэнэ</Text>
-            <Text style={styles.comingText}>
-              Шинэ төрлийн шалгалт болон дараагийн оны хувилбарууд тусдаа асуултын сан, тусдаа үнэтэй байна. Нээлттэй болмогц эндээс сонгох боломжтой.
-            </Text>
-          </View>
+      <View style={[styles.middle, { minHeight: Math.max(320, height - 260) }]}>
+        <Reveal delay={60}>
+          <Text style={styles.title}>Шалгалтаа сонго</Text>
         </Reveal>
-      </View>
 
-      <Reveal delay={240}>
-        <View style={[styles.steps, isTablet && styles.stepsTablet]}>
-          {STEPS.map(([n, title, text]) => (
-            <View key={n} style={isTablet ? styles.stepTablet : styles.step}>
-              <Text style={styles.stepNum}>{n}</Text>
-              <Text style={styles.stepTitle}>{title}</Text>
-              <Text style={styles.stepText}>{text}</Text>
-            </View>
-          ))}
-        </View>
-      </Reveal>
+        <Reveal delay={110}>
+          <ListCard>
+            {EDITIONS.map((edition) => {
+              const current = exam.edition?.id === edition.id;
+              return (
+                <PressableScale
+                  key={edition.id}
+                  onPress={() => open(edition)}
+                  scaleTo={0.985}
+                  accessibilityLabel={`${edition.examTitle} ${edition.year}`}
+                >
+                  <View style={styles.row}>
+                    <Text style={styles.year}>{edition.year}</Text>
+                    <View style={styles.rowBody}>
+                      <Text numberOfLines={3} style={styles.rowTitle}>
+                        {edition.examTitle}
+                      </Text>
+                      {total !== null ? (
+                        <Text style={styles.rowMeta}>{total.toLocaleString("en-US")} асуулт</Text>
+                      ) : null}
+                    </View>
+                    <Icon name={current ? "check" : "chevronRight"} size={15} color={current ? colors.accent : colors.dim} />
+                  </View>
+                </PressableScale>
+              );
+            })}
+          </ListCard>
+        </Reveal>
+
+        {hasFull ? null : (
+          <Reveal delay={160}>
+            <PillButton
+              variant="quiet"
+              icon="lock"
+              label={`Бүтэн эрх · ${formatPrice(plan.price)}`}
+              onPress={() => router.push("/upgrade")}
+              style={styles.plan}
+            />
+          </Reveal>
+        )}
+      </View>
     </Screen>
   );
 }
@@ -161,61 +117,21 @@ function useQuestionTotal(): number | null {
 
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
-  content: { paddingBottom: 60 },
-  brandRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 6 },
-  brand: { fontFamily: fonts.display, fontSize: 15, letterSpacing: 2.4, color: colors.text },
-  brandSub: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 0.6, color: colors.dim, marginTop: 2 },
-  title: { fontFamily: fonts.display, fontSize: 28, lineHeight: 35, letterSpacing: -0.9, color: colors.text, marginTop: 30 },
-  titleTablet: { fontSize: 38, lineHeight: 46 },
-  subtitle: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: colors.muted, marginTop: 12, maxWidth: 520 },
-  sectionHead: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 10, marginTop: 30, flexWrap: "wrap" },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 0.6, color: colors.dim },
-  sectionTitle: { fontFamily: fonts.bodyBold, fontSize: 17, color: colors.text, marginTop: 6 },
-  sectionMeta: { fontFamily: fonts.body, fontSize: 11, color: colors.dim },
-  grid: { marginTop: 14, gap: 12 },
-  gridTablet: { flexDirection: "row", alignItems: "stretch" },
-  cellTablet: { flex: 1 },
-  card: { padding: 18, flex: 1 },
-  cardTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  yearBadge: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 12, backgroundColor: colors.veil(0.07), borderWidth: 1, borderColor: colors.borderSoft },
-  yearText: { fontFamily: fonts.display, fontSize: 17, color: colors.lilac },
-  readyRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  readyDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.emerald },
-  readyText: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.emerald },
-  cardTitle: { fontFamily: fonts.bodyExtra, fontSize: 17, color: colors.text, marginTop: 18 },
-  cardDesc: { fontFamily: fonts.body, fontSize: 12, lineHeight: 18, color: colors.muted, marginTop: 6 },
-  cardMeta: { fontFamily: fonts.bodySemi, fontSize: 12, color: colors.text, marginTop: 14 },
-  cardFoot: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    flexWrap: "wrap",
-    gap: 12,
-    marginTop: 18,
-    paddingTop: 16,
-    borderTopWidth: 1,
-    borderTopColor: colors.borderSoft,
-  },
-  openButton: { height: 46, borderRadius: radii.pill, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 18 },
-  openText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.white },
-  planLink: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.lilac, paddingVertical: 10 },
-  comingCard: {
-    flex: 1,
-    padding: 18,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderStyle: "dashed",
-    borderColor: colors.veil(0.14),
-    justifyContent: "center",
-    gap: 8,
-  },
-  comingTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.text, marginTop: 4 },
-  comingText: { fontFamily: fonts.body, fontSize: 12, lineHeight: 19, color: colors.dim },
-  steps: { marginTop: 18, gap: 14, padding: 18, borderRadius: radii.lg, backgroundColor: colors.veil(0.03) },
-  stepsTablet: { flexDirection: "row", gap: 20 },
-  step: {},
-  stepTablet: { flex: 1 },
-  stepNum: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.lilac },
-  stepTitle: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.text, marginTop: 4 },
-  stepText: { fontFamily: fonts.body, fontSize: 11, lineHeight: 16, color: colors.dim, marginTop: 3 },
-});
+    content: { flexGrow: 1, paddingBottom: 40 },
+    topBar: { height: 40, justifyContent: "center" },
+    middle: { justifyContent: "center" },
+    title: {
+      fontFamily: fonts.display,
+      ...typeScale.title1,
+      color: colors.text,
+      letterSpacing: -0.4,
+      textAlign: "center",
+      marginBottom: 20,
+    },
+    row: { flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 16, paddingVertical: 16 },
+    year: { fontFamily: fonts.display, ...typeScale.title2, color: colors.accent, letterSpacing: -0.3 },
+    rowBody: { flex: 1, minWidth: 0 },
+    rowTitle: { fontFamily: fonts.bodyMedium, ...typeScale.callout, color: colors.text },
+    rowMeta: { fontFamily: fonts.body, ...typeScale.footnote, color: colors.dim, marginTop: 2 },
+    plan: { alignSelf: "center", marginTop: 16 },
+  });

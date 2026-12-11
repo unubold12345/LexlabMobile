@@ -438,7 +438,7 @@ const makeStyles = (colors: Palette) =>
       borderWidth: 1,
       borderColor: colors.borderSoft,
     },
-    cardTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.text },
+    cardTitle: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text },
     cardCaption: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 3, lineHeight: 16 },
     badge: {
       minWidth: 36,
@@ -504,7 +504,7 @@ const makeStyles = (colors: Palette) =>
       borderColor: colors.borderSoft,
     },
     miniStatDark: { backgroundColor: colors.onBrand(0.07), borderColor: colors.onBrand(0.1) },
-    miniValue: { fontFamily: fonts.display, fontSize: 17, color: colors.text, letterSpacing: -0.3 },
+    miniValue: { fontFamily: fonts.display, fontSize: 15, color: colors.text, letterSpacing: -0.3 },
     miniLabel: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 3 },
     hint: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 10, lineHeight: 16 },
     primary: {
@@ -549,7 +549,7 @@ const makeStyles = (colors: Palette) =>
       overflow: "hidden",
     },
     mainIcon: { backgroundColor: colors.onBrand(0.09), borderColor: colors.onBrand(0.14) },
-    mainTitle: { fontFamily: fonts.display, fontSize: 17, color: colors.white, letterSpacing: -0.3 },
+    mainTitle: { fontFamily: fonts.display, fontSize: 15, color: colors.white, letterSpacing: -0.3 },
     mainCaption: { fontFamily: fonts.body, fontSize: 11, lineHeight: 16, color: colors.onBrand(0.55), marginTop: 4 },
     mainStats: { flexDirection: "row", gap: 8, marginTop: 14 },
     tagRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 12 },

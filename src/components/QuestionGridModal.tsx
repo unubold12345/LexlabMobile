@@ -150,7 +150,7 @@ const makeStyles = (colors: Palette) =>
       padding: 16,
     },
     head: { flexDirection: "row", alignItems: "center", gap: 10 },
-    title: { fontFamily: fonts.display, fontSize: 17, color: colors.text },
+    title: { fontFamily: fonts.display, fontSize: 15, color: colors.text },
     meta: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 3 },
     metaAccent: { color: colors.emerald },
     close: {

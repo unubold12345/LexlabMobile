@@ -115,7 +115,7 @@ export function SectionHeader({
         <PressableScale onPress={onAction} scaleTo={0.94}>
           <View style={styles.sectionAction}>
             <Text style={styles.sectionActionText}>{action}</Text>
-            <Icon name="chevronRight" size={14} color={colors.lilac} />
+            <Icon name="chevronRight" size={13} color={colors.dim} />
           </View>
         </PressableScale>
       ) : null}
@@ -140,12 +140,12 @@ export function Chip({
     <PressableScale onPress={onPress} scaleTo={0.95}>
       {active ? (
         <View style={[styles.chip, styles.chipActive]}>
-          {icon ? <Icon name={icon} size={14} color={colors.bg} strokeWidth={2} /> : null}
+          {icon ? <Icon name={icon} size={13} color={colors.onCta} /> : null}
           <Text style={styles.chipTextActive}>{label}</Text>
         </View>
       ) : (
         <View style={styles.chip}>
-          {icon ? <Icon name={icon} size={14} color={colors.muted} /> : null}
+          {icon ? <Icon name={icon} size={13} color={colors.muted} /> : null}
           <Text style={styles.chipText}>{label}</Text>
         </View>
       )}
@@ -155,7 +155,7 @@ export function Chip({
 
 export function ProgressBar({
   progress,
-  height = 6,
+  height = 4,
   from,
   to,
   track,
@@ -256,7 +256,7 @@ export function StatTile({
     <Reveal delay={delay} style={{ flex: 1 }}>
       <GlassCard style={styles.statCard}>
         <View style={[styles.statIcon, { backgroundColor: `${tone}24` }]}>
-          <Icon name={icon} size={16} color={tone} strokeWidth={2.1} />
+          <Icon name={icon} size={14} color={tone} />
         </View>
         <Text style={styles.statValue}>{value}</Text>
         <Text style={styles.statLabel}>{label}</Text>
@@ -280,7 +280,6 @@ export function ScreenTitle({ title, subtitle }: { title: string; subtitle?: str
   const styles = useThemedStyles(makeStyles);
   return (
     <Reveal>
-      <Text style={styles.screenKicker}>LEXLAB</Text>
       <Text style={styles.screenTitle}>{title}</Text>
       {subtitle ? <Text style={styles.screenSubtitle}>{subtitle}</Text> : null}
     </Reveal>
@@ -300,82 +299,226 @@ export function EmptyNote({ text }: { text: string }) {
   );
 }
 
+// The brand as plain type, the way Opal shows its name: no badge, no drawn logo.
+export function Wordmark({ size = 19, style }: { size?: number; style?: StyleProp<TextStyle> }) {
+  const styles = useThemedStyles(makeStyles);
+  return (
+    <Text accessibilityRole="header" style={[styles.wordmark, { fontSize: size, lineHeight: Math.round(size * 1.2) }, style]}>
+      Lexlab
+    </Text>
+  );
+}
+
+// Opal's wide glass pill ("Start Timer"): the one main action of a screen.
+export function PillButton({
+  label,
+  icon,
+  onPress,
+  disabled,
+  variant = "primary",
+  style,
+}: {
+  label: string;
+  icon?: IconName;
+  onPress?: () => void;
+  disabled?: boolean;
+  /** primary: solid pill. glass: Opal's frosted "Start Timer" pill. quiet: a faint outline pill. */
+  variant?: "primary" | "glass" | "quiet";
+  style?: StyleProp<ViewStyle>;
+}) {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
+  // The frosted pill needs a dark page behind it; in light mode it becomes the solid pill.
+  const kind = variant === "glass" && !colors.isDark ? "primary" : variant;
+  const ink = kind === "primary" ? colors.onCta : colors.text;
+  return (
+    <PressableScale onPress={onPress} disabled={disabled} scaleTo={0.97} accessibilityLabel={label} style={style}>
+      <View
+        style={[
+          styles.pill,
+          kind === "primary" ? styles.pillPrimary : kind === "glass" ? styles.pillGlass : styles.pillQuiet,
+          disabled && styles.pillDisabled,
+        ]}
+      >
+        {kind === "glass" ? (
+          <LinearGradient
+            colors={[colors.veil(0.1), colors.glassSheen, colors.veil(0.1)]}
+            locations={[0, 0.5, 1]}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }}
+            style={StyleSheet.absoluteFill}
+          />
+        ) : null}
+        {icon ? <Icon name={icon} size={13} color={ink} /> : null}
+        <Text style={[styles.pillText, { color: ink }]}>{label}</Text>
+      </View>
+    </PressableScale>
+  );
+}
+
+// One frosted card holding plain rows with hairlines between them (Opal's "Insights" card),
+// used instead of grids of boxes.
+export function ListCard({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
+  const styles = useThemedStyles(makeStyles);
+  const rows = React.Children.toArray(children).filter(Boolean);
+  return (
+    <GlassCard style={style}>
+      {rows.map((row, i) => (
+        <View key={i}>
+          {i > 0 ? <View style={styles.rowLine} /> : null}
+          {row}
+        </View>
+      ))}
+    </GlassCard>
+  );
+}
+
+export function ListRow({
+  icon,
+  iconTint,
+  title,
+  subtitle,
+  value,
+  valueTint,
+  onPress,
+  chevron = true,
+  children,
+}: {
+  icon?: IconName;
+  iconTint?: string;
+  title: string;
+  subtitle?: string;
+  value?: string;
+  valueTint?: string;
+  onPress?: () => void;
+  chevron?: boolean;
+  children?: React.ReactNode;
+}) {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
+  const body = (
+    <View style={styles.listRow}>
+      {icon ? <Icon name={icon} size={16} color={iconTint ?? colors.accent} /> : null}
+      <View style={styles.listRowBody}>
+        <Text numberOfLines={2} style={styles.listRowTitle}>
+          {title}
+        </Text>
+        {subtitle ? (
+          <Text numberOfLines={1} style={styles.listRowSub}>
+            {subtitle}
+          </Text>
+        ) : null}
+        {children}
+      </View>
+      {value ? <Text style={[styles.listRowValue, valueTint ? { color: valueTint } : null]}>{value}</Text> : null}
+      {onPress && chevron ? <Icon name="chevronRight" size={14} color={colors.dim} /> : null}
+    </View>
+  );
+  if (!onPress) return body;
+  return (
+    <PressableScale onPress={onPress} scaleTo={0.985} accessibilityLabel={title}>
+      {body}
+    </PressableScale>
+  );
+}
+
+// Small uppercase label above a value (Opal's "SCORE", "SCREEN TIME").
+export function Label({ children, style }: { children: React.ReactNode; style?: StyleProp<TextStyle> }) {
+  const styles = useThemedStyles(makeStyles);
+  return <Text style={[styles.label, style]}>{children}</Text>;
+}
+
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
-    // Containment by a brighter solid surface, no outline or sheen (HIG Dark Mode).
+    // Opal's frosted card: a slightly lifted dark fill with a hairline light edge.
     glass: {
       backgroundColor: colors.card,
-      borderWidth: 0,
-      borderColor: "transparent",
+      borderWidth: StyleSheet.hairlineWidth * 2,
+      borderColor: colors.border,
       borderRadius: radii.lg,
       overflow: "hidden",
     },
     sheen: { display: "none" },
     sectionRow: {
       flexDirection: "row",
-      alignItems: "flex-end",
+      alignItems: "center",
       justifyContent: "space-between",
-      marginTop: 34,
-      marginBottom: 14,
+      marginTop: 26,
+      marginBottom: 10,
     },
-    sectionTitle: {
-      fontFamily: fonts.display,
-      ...typeScale.title2,
-      color: colors.text,
-      letterSpacing: -0.4,
-    },
-    sectionCaption: {
-      fontFamily: fonts.body,
-      fontSize: 13,
-      color: colors.dim,
-      marginTop: 3,
-    },
-    sectionAction: { flexDirection: "row", alignItems: "center", gap: 4, paddingBottom: 2 },
-    sectionActionText: { fontFamily: fonts.bodyBold, ...typeScale.subhead, color: colors.lilac },
+    sectionTitle: { fontFamily: fonts.bodyMedium, ...typeScale.subhead, color: colors.dim },
+    sectionCaption: { fontFamily: fonts.body, ...typeScale.footnote, color: colors.dim, marginTop: 2 },
+    sectionAction: { flexDirection: "row", alignItems: "center", gap: 2 },
+    sectionActionText: { fontFamily: fonts.bodyMedium, ...typeScale.subhead, color: colors.muted },
     chip: {
       flexDirection: "row",
       alignItems: "center",
       gap: 6,
-      paddingHorizontal: 16,
-      paddingVertical: 10,
+      paddingHorizontal: 13,
+      paddingVertical: 8,
       borderRadius: radii.pill,
-      backgroundColor: colors.cardStrong,
+      backgroundColor: colors.veil(0.06),
+      borderWidth: StyleSheet.hairlineWidth * 2,
+      borderColor: colors.border,
     },
     chipActive: {
       flexDirection: "row",
       alignItems: "center",
       gap: 6,
-      paddingHorizontal: 16,
-      paddingVertical: 10,
+      paddingHorizontal: 13,
+      paddingVertical: 8,
       borderRadius: radii.pill,
-      backgroundColor: colors.text,
+      backgroundColor: colors.cta,
+      borderWidth: StyleSheet.hairlineWidth * 2,
+      borderColor: colors.cta,
     },
-    chipText: { fontFamily: fonts.bodySemi, ...typeScale.subhead, color: colors.muted },
-    chipTextActive: { fontFamily: fonts.bodyBold, ...typeScale.subhead, color: colors.bg },
+    chipText: { fontFamily: fonts.bodyMedium, ...typeScale.subhead, color: colors.muted },
+    chipTextActive: { fontFamily: fonts.bodySemi, ...typeScale.subhead, color: colors.onCta },
     track: { width: "100%", overflow: "hidden" },
-    statCard: { padding: 14, paddingBottom: 15, gap: 8 },
-    statIcon: {
-      width: 30,
-      height: 30,
-      borderRadius: 10,
-      borderWidth: 0,
+    statCard: { padding: 14, gap: 6 },
+    statIcon: { width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center" },
+    statValue: { fontFamily: fonts.display, ...typeScale.title1, color: colors.accent, letterSpacing: -0.4 },
+    statLabel: {
+      fontFamily: fonts.bodyMedium,
+      ...typeScale.caption2,
+      color: colors.muted,
+      letterSpacing: 0.6,
+      textTransform: "uppercase",
+    },
+    tag: { alignSelf: "flex-start", borderRadius: radii.pill, paddingHorizontal: 8, paddingVertical: 4 },
+    tagText: { fontFamily: fonts.bodySemi, ...typeScale.caption2, letterSpacing: 0.5, textTransform: "uppercase" },
+    screenKicker: { display: "none" },
+    screenTitle: { fontFamily: fonts.display, ...typeScale.title1, color: colors.text, letterSpacing: -0.4 },
+    screenSubtitle: { fontFamily: fonts.body, ...typeScale.subhead, color: colors.dim, marginTop: 4 },
+    wordmark: { fontFamily: fonts.display, color: colors.text, letterSpacing: -0.5 },
+    pill: {
+      height: 46,
+      borderRadius: radii.pill,
+      flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
+      gap: 8,
+      paddingHorizontal: 22,
+      borderWidth: StyleSheet.hairlineWidth * 2,
     },
-    statValue: { fontFamily: fonts.display, ...typeScale.title1, color: colors.text, letterSpacing: -0.6 },
-    statLabel: { fontFamily: fonts.bodyMedium, ...typeScale.footnote, color: colors.muted },
-    tag: { alignSelf: "flex-start", borderRadius: radii.pill, borderWidth: 0, paddingHorizontal: 10, paddingVertical: 5 },
-    tagText: { fontFamily: fonts.bodyBold, ...typeScale.caption2, letterSpacing: 0.4, textTransform: "uppercase" },
-    screenKicker: {
-      fontFamily: fonts.bodyBold,
-      fontSize: 11,
-      letterSpacing: 0.6,
-      color: colors.lilac,
-      opacity: 0.8,
-      marginBottom: 8,
+    pillPrimary: { backgroundColor: colors.cta, borderColor: colors.cta },
+    pillGlass: { backgroundColor: colors.veil(0.06), borderColor: colors.veil(0.26), overflow: "hidden" },
+    pillQuiet: { backgroundColor: colors.veil(0.08), borderColor: colors.veil(0.16) },
+    pillDisabled: { opacity: 0.4 },
+    pillText: { fontFamily: fonts.bodySemi, ...typeScale.callout },
+    rowLine: { height: StyleSheet.hairlineWidth * 2, backgroundColor: colors.borderSoft, marginLeft: 16 },
+    listRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 13 },
+    listRowBody: { flex: 1, minWidth: 0 },
+    listRowTitle: { fontFamily: fonts.bodyMedium, ...typeScale.callout, color: colors.text },
+    listRowSub: { fontFamily: fonts.body, ...typeScale.footnote, color: colors.dim, marginTop: 2 },
+    listRowValue: { fontFamily: fonts.bodyMedium, ...typeScale.subhead, color: colors.accent },
+    label: {
+      fontFamily: fonts.bodyMedium,
+      ...typeScale.caption2,
+      color: colors.dim,
+      letterSpacing: 0.8,
+      textTransform: "uppercase",
     },
-    screenTitle: { fontFamily: fonts.display, ...typeScale.largeTitle, color: colors.text, letterSpacing: -0.8 },
-    screenSubtitle: { fontFamily: fonts.body, fontSize: 15, color: colors.muted, marginTop: 6, lineHeight: 22 },
-    empty: { padding: 18, flexDirection: "row", alignItems: "center", gap: 10 },
-    emptyText: { fontFamily: fonts.body, fontSize: 13, color: colors.muted, flex: 1 },
+    empty: { padding: 16, flexDirection: "row", alignItems: "center", gap: 10 },
+    emptyText: { fontFamily: fonts.body, ...typeScale.subhead, color: colors.muted, flex: 1 },
   });

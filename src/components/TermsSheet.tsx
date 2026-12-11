@@ -69,7 +69,7 @@ const makeStyles = (colors: Palette) =>
     borderBottomWidth: 1,
     borderBottomColor: colors.borderSoft,
   },
-  headTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.text },
+  headTitle: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.text },
   close: {
     width: 36,
     height: 36,
