@@ -50,7 +50,7 @@ export function LoadingScreen({ ready = true, onFinish }: { ready?: boolean; onF
     <Animated.View style={[StyleSheet.absoluteFill, styles.root, screenStyle]}>
       <Aurora intense />
       <Animated.View style={markStyle}>
-        <Wordmark size={30} />
+        <Wordmark size={30} stacked />
       </Animated.View>
       <View style={styles.track}>
         <Animated.View style={[styles.fill, barStyle]} />

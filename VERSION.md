@@ -8,11 +8,11 @@ Status labels: `PUSHED <sha>`, `LOCAL`, `UNCOMMITTED`, `MIXED`. Every completed 
 
 ## Product maturity
 
-- **Product version: 0.9.7 — release candidate, branch `design/opal`** (assessed 2026-12-11; `design/dark-2026` is 0.9.5, `main` is 0.9.4). The `design/opal` branch rebuilds the look as a copy of the Opal app chosen by the user (see `v2026.12.11.4`). Core mobile flows are feature-complete and the app is account-only, in step with the web 1.4.5 (QPay checkout with the API price, Terms, maintenance notice, exam picker at the start of every session). This branch is a full visual redesign ("Midnight"): bento layouts, the iOS type scale and Apple system colours on a black page with dark grey cards, all from published references; the light theme and the Гэрэл/Харанхуй switch stay. Still not 1.0 until the production payment flow is verified and real-device/store release QA passes. The Expo app version `1.0.0` is configuration metadata, not a product-release claim.
+- **Product version: 0.9.8 — release candidate, branch `design/opal`** (assessed 2026-12-11; `design/dark-2026` is 0.9.5, `main` is 0.9.4). The `design/opal` branch rebuilds the look as a copy of the Opal app chosen by the user (see `v2026.12.11.4`). Core mobile flows are feature-complete and the app is account-only, in step with the web 1.4.5 (QPay checkout with the API price, Terms, maintenance notice, exam picker at the start of every session). This branch is a full visual redesign ("Midnight"): bento layouts, the iOS type scale and Apple system colours on a black page with dark grey cards, all from published references; the light theme and the Гэрэл/Харанхуй switch stay. Still not 1.0 until the production payment flow is verified and real-device/store release QA passes. The Expo app version `1.0.0` is configuration metadata, not a product-release claim.
 
 ## Retrospective product-version judgment
 
-The date-based IDs below remain the implementation record. This table is a retrospective judgment of how complete the mobile app was after each batch; it is not a claim that these were tagged releases. The current product version is **0.9.7** on `design/opal` (0.9.5 on `design/dark-2026`, 0.9.4 on `main`).
+The date-based IDs below remain the implementation record. This table is a retrospective judgment of how complete the mobile app was after each batch; it is not a claim that these were tagged releases. The current product version is **0.9.8** on `design/opal` (0.9.5 on `design/dark-2026`, 0.9.4 on `main`).
 
 | Implementation | Effective product version | Judgment |
 | --- | --- | --- |
@@ -36,8 +36,21 @@ The date-based IDs below remain the implementation record. This table is a retro
 | v2026.12.11.3 | 0.9.5 | Full "Midnight" redesign on branch `design/dark-2026`: bento layouts, HIG type scale, Apple system colours. |
 | v2026.12.11.4 | 0.9.6 | "Opal" redesign on branch `design/opal`: a copy of the Opal app the user picked; lists instead of box grids, new Home, Inter, filled icons. |
 | v2026.12.11.5 | 0.9.7 | Opal light mode: sky-to-white page, white frosted controls, deep sky-blue accent. |
+| v2026.12.11.6 | 0.9.8 | Outline icons, original logo with a heavier name, light theme rebuilt as the inverse of dark. |
 
 ## Versions (newest first)
+
+### v2026.12.11.6 — Outline icons, original logo, light theme again — LOCAL (branch `design/opal`)
+
+**Date:** 2026-12-11 · **Product version after:** 0.9.8 (this branch only)
+
+- Why: the user asked for "cool transparent minimalistic icons", said the light theme was not as good as the dark one, and asked for the original Lexlab logo and a heavier Lexlab name.
+- Icons: `src/components/Icon.tsx` now maps every name to an outline Ionicons glyph instead of a filled one. No call sites changed.
+- Logo: `src/components/LogoMark.tsx` is back as the original mark (same drawing and gradient as `assets/icon.png`). `Wordmark` in `ui.tsx` shows the mark beside the name, or above it with `stacked` (login, launch screen). New palette tokens `brandMark` and `brandMarkFill`.
+- Name: new `fonts.brand` = Inter 800 (`Inter_800ExtraBold`, loaded in `src/app/_layout.tsx`), used only by `Wordmark`.
+- Light theme (`src/lib/theme.tsx`, light only): replaces the sky-blue scheme of `v2026.12.11.5`. Pearl page with a soft cool light at the top, white cards, ink solid buttons, and the dark theme's ice hue deepened to `#0B6B84` as the one accent. `indigoDeep` and `gradAction` are ink in light, so filled buttons and the main exam card match the main button instead of being blue. The "glass" pill no longer falls back to the solid pill in light: it is a white pill with the ice light. New token `sceneBottom`; `Aurora` now draws top, page, bottom.
+- Dark theme: palette values unchanged; it gets the outline icons and the logo.
+- Verified: `npx tsc --noEmit` clean. Expo web dev server at 390x844: light login, exam picker, Home, Subjects, Practice, Profile, exam setup, quiz with a selected answer; dark Home and Subjects. Not checked: result, drill, custom, browse, plan, saved, mistakes, upgrade, tablet widths, a native build.
 
 ### v2026.12.11.5 — Opal light mode colours — LOCAL (branch `design/opal`)
 

@@ -6,7 +6,7 @@ import { Screen } from "@/components/Screen";
 import { Icon } from "@/components/Icon";
 import { NotificationBell } from "@/components/NotificationBell";
 import { ProgressRing } from "@/components/ProgressRing";
-import { Label, ListCard, ListRow, PillButton, PressableScale, ProgressBar, Reveal } from "@/components/ui";
+import { Label, ListCard, ListRow, PillButton, PressableScale, ProgressBar, Reveal, Wordmark } from "@/components/ui";
 import { useBank } from "@/lib/bank";
 import { useExam } from "@/lib/exam";
 import { useProgress } from "@/lib/progress";
@@ -79,7 +79,7 @@ export default function Home() {
     <Screen>
       <Reveal>
         <View style={styles.topBar}>
-          <Text style={styles.wordmark}>Lexlab</Text>
+          <Wordmark size={20} />
           <View style={styles.topActions}>
             <View style={styles.streak} accessibilityLabel={`${progress.streak} өдрийн цуваа`}>
               <Icon name="flame" size={14} color={colors.amber} />
@@ -247,7 +247,6 @@ export default function Home() {
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
     topBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", height: 40 },
-    wordmark: { fontFamily: fonts.display, fontSize: 20, lineHeight: 24, letterSpacing: -0.5, color: colors.text },
     topActions: { flexDirection: "row", alignItems: "center", gap: 12 },
     streak: { flexDirection: "row", alignItems: "center", gap: 3 },
     streakText: { fontFamily: fonts.bodySemi, ...typeScale.subhead, color: colors.amber },

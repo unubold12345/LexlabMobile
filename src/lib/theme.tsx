@@ -20,6 +20,8 @@ export type Palette = {
   sceneEffects: boolean;
   /** Aurora gradient start (top of the screen). */
   sceneTop: string;
+  /** Colour the page background ends in at the bottom of the screen. */
+  sceneBottom: string;
   /** Aurora radial glow tint. */
   sceneGlow: string;
   /** Colour of the ledger dot pattern. */
@@ -79,6 +81,10 @@ export type Palette = {
   veil: (alpha: number) => string;
   /** White wash used for content placed on top of brand (indigo) gradients. */
   onBrand: (alpha: number) => string;
+  /** The Lexlab logo gradient (indigo, violet, pink), the same in both themes. */
+  brandMark: readonly [string, string, string];
+  /** Soft violet fill inside the logo. */
+  brandMarkFill: string;
   gradBrand: GradientStops;
   gradAction: GradientStops;
   gradAvatar: GradientStops;
@@ -103,6 +109,7 @@ const darkColors: Palette = {
   bg: "#07080A",
   bgSoft: "#101214",
   sceneTop: "#161D23", // slate glow behind the top of each screen
+  sceneBottom: "#07080A",
   sceneGlow: "rgba(171,238,251,0.05)",
   dotsFill: "#07080A",
   vignette: "rgba(0,0,0,0)",
@@ -141,6 +148,8 @@ const darkColors: Palette = {
   statusBarStyle: "light",
   veil: veilFor("255,255,255"),
   onBrand: veilFor("255,255,255"),
+  brandMark: ["#818CF8", "#8B5CF6", "#F472B6"],
+  brandMarkFill: "rgba(139,92,246,0.2)",
   gradBrand: ["#1F4450", "#1F4450"],
   gradAction: ["#1F4450", "#1F4450"],
   gradAvatar: ["#1F4450", "#1F4450"],
@@ -151,58 +160,63 @@ const darkColors: Palette = {
   gradDanger: ["#FF8088", "#FF8088"],
 };
 
-// Light mode takes its colours from the light panels of Opal's App Store screenshots: an
-// ice-blue sky at the top (#BBEAFC there) that fades into a cool white page, near-black
-// type (#0A1116), white cards, and a deep sky blue from the same family as the accent.
+// Light mode is the dark design turned inside out, not a second colour scheme: a quiet
+// pearl page with a soft cool light at the top (dark has a slate light on near-black),
+// white cards with a hairline edge, near-black type at three strengths, an ink main button
+// (dark: white), and the same ice hue as the one accent, deepened until it reads on white.
+// The sky tints come from the light panels of Opal's App Store screenshots.
 const lightColors: Palette = {
   mode: "light",
   isDark: false,
   sceneEffects: true,
-  bg: "#EEF5FA",
+  bg: "#F4F6F8",
   bgSoft: "#FFFFFF",
-  sceneTop: "#CFEBFA", // sky light behind the top of each screen
+  sceneTop: "#DCEFF8", // cool light behind the top of each screen
+  sceneBottom: "#EDF1F6",
   sceneGlow: "rgba(255,255,255,0)",
-  dotsFill: "#EEF5FA",
+  dotsFill: "#F4F6F8",
   vignette: "rgba(0,0,0,0)",
   card: "#FFFFFF",
-  cardStrong: "#E3EDF5",
-  border: "#D6E3ED",
-  borderSoft: "#E6EEF5",
-  text: "#0A1116", // 19.0:1 on white
-  muted: "#3A4650", // 9.7:1 on white
-  dim: "#5A6772", // 5.8:1 on white, 4.7:1 on the sky
+  cardStrong: "#EBEFF3",
+  border: "#DFE5EA",
+  borderSoft: "#EBEFF3",
+  text: "#0B0D10", // 19.4:1 on white
+  muted: "#3B434B", // 10.0:1 on white
+  dim: "#5C6670", // 5.9:1 on white, 5.4:1 on the page
   white: "#FFFFFF",
-  accent: "#1668A8", // 5.9:1 on white, 4.7:1 on the sky
-  glass: "rgba(255,255,255,0.74)",
-  glassEdge: "rgba(22,74,112,0.16)",
-  track: "rgba(22,104,168,0.13)",
-  glassSheen: "rgba(22,104,168,0.18)",
+  accent: "#0B6B84", // the ice hue, deep: 6.1:1 on white, 5.1:1 on the top light
+  glass: "rgba(255,255,255,0.82)",
+  glassEdge: "rgba(11,13,16,0.1)",
+  track: "rgba(11,13,16,0.07)",
+  glassSheen: "rgba(171,238,251,0.9)",
   onAccent: "#FFFFFF",
-  cta: "#0A1116",
+  cta: "#0B0D10",
   onCta: "#FFFFFF",
-  indigo: "#1668A8",
-  indigoDeep: "#1668A8",
-  violet: "#1668A8",
-  lilac: "#1668A8",
-  pink: "#1668A8",
+  indigo: "#0B6B84",
+  indigoDeep: "#0B0D10", // fills under white labels are ink, like the main button
+  violet: "#0B6B84",
+  lilac: "#0B6B84",
+  pink: "#0B6B84",
   emerald: "#047857", // 5.5:1 on white
   emeraldDeep: "#047857",
   rose: "#C81E45", // 5.6:1 on white
   roseDeep: "#A8163A",
   amber: "#925600",
   amberDeep: "#7A4700",
-  shadow: "#3B5568",
+  shadow: "#1F2A33",
   sheet: "#FFFFFF",
-  scrim: "rgba(10,17,22,0.36)",
-  barTint: "rgba(255,255,255,0.78)",
+  scrim: "rgba(11,13,16,0.4)",
+  barTint: "rgba(255,255,255,0.8)",
   blurTint: "light",
   statusBarStyle: "dark",
-  veil: veilFor("10,17,22"),
+  veil: veilFor("11,13,16"),
   onBrand: veilFor("255,255,255"),
-  gradBrand: ["#1668A8", "#1668A8"],
-  gradAction: ["#1668A8", "#1668A8"],
-  gradAvatar: ["#1668A8", "#1668A8"],
-  gradAccent: ["#6DB6E8", "#1668A8"], // the ring: sky to deep
+  brandMark: ["#818CF8", "#8B5CF6", "#F472B6"],
+  brandMarkFill: "rgba(139,92,246,0.14)",
+  gradBrand: ["#0B0D10", "#0B0D10"],
+  gradAction: ["#0B0D10", "#0B0D10"],
+  gradAvatar: ["#0B0D10", "#0B0D10"],
+  gradAccent: ["#7FD9F2", "#0E8FB3"], // the ring: ice to deep ice
   gradCard: ["#FFFFFF", "#FFFFFF"],
   gradGold: ["#E0A63A", "#C97F1E"],
   gradSuccess: ["#047857", "#047857"],
@@ -215,6 +229,8 @@ export const palettes: Record<ThemeMode, Palette> = { dark: darkColors, light: l
 // match, has Mongolian Cyrillic, and looks the same on Android, iOS and web. Weights stay at
 // Regular to Semibold like the reference; nothing is extra-bold.
 export const fonts = {
+  /** The Lexlab name only. */
+  brand: "Inter_800ExtraBold",
   display: "Inter_600SemiBold",
   displayMedium: "Inter_500Medium",
   body: "Inter_400Regular",

@@ -77,7 +77,7 @@ export default function Login() {
       <Screen contentStyle={styles.content}>
         <View style={[styles.formColumn, isTablet && styles.formColumnTablet]}>
           <Reveal delay={40}>
-            <Wordmark size={26} style={styles.brand} />
+            <Wordmark size={26} stacked style={styles.brand} />
           </Reveal>
 
           <Reveal delay={100}>

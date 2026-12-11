@@ -13,8 +13,8 @@ export function Aurora({ intense = false }: { intense?: boolean }) {
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg }]}>
       <LinearGradient
-        colors={[colors.sceneTop, colors.bg]}
-        locations={[0, intense ? 0.62 : 0.42]}
+        colors={[colors.sceneTop, colors.bg, colors.sceneBottom]}
+        locations={[0, intense ? 0.62 : 0.42, 1]}
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
         style={StyleSheet.absoluteFill}

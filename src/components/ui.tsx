@@ -13,6 +13,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { fonts, radii, typeScale, useColors, useThemedStyles, type Palette } from "@/lib/theme";
 import { tap } from "@/lib/haptics";
 import { Icon, IconName } from "@/components/Icon";
+import { LogoMark } from "@/components/LogoMark";
 
 export function PressableScale({
   children,
@@ -299,13 +300,25 @@ export function EmptyNote({ text }: { text: string }) {
   );
 }
 
-// The brand as plain type, the way Opal shows its name: no badge, no drawn logo.
-export function Wordmark({ size = 19, style }: { size?: number; style?: StyleProp<TextStyle> }) {
+// The brand: the original Lexlab mark with the name in heavy type beside it, or under it
+// when `stacked` (login, launch).
+export function Wordmark({
+  size = 19,
+  mark = true,
+  stacked = false,
+  style,
+}: {
+  size?: number;
+  mark?: boolean;
+  stacked?: boolean;
+  style?: StyleProp<ViewStyle>;
+}) {
   const styles = useThemedStyles(makeStyles);
   return (
-    <Text accessibilityRole="header" style={[styles.wordmark, { fontSize: size, lineHeight: Math.round(size * 1.2) }, style]}>
-      Lexlab
-    </Text>
+    <View style={[stacked ? styles.brandStacked : styles.brandRow, style]} accessibilityRole="header">
+      {mark ? <LogoMark size={Math.round(size * (stacked ? 2.3 : 1.35))} /> : null}
+      <Text style={[styles.wordmark, { fontSize: size, lineHeight: Math.round(size * 1.2) }]}>Lexlab</Text>
+    </View>
   );
 }
 
@@ -322,15 +335,15 @@ export function PillButton({
   icon?: IconName;
   onPress?: () => void;
   disabled?: boolean;
-  /** primary: solid pill. glass: Opal's frosted "Start Timer" pill. quiet: a faint outline pill. */
+  /** primary: solid pill. glass: Opal's frosted "Start Timer" pill with the ice light. quiet: a faint outline pill. */
   variant?: "primary" | "glass" | "quiet";
   style?: StyleProp<ViewStyle>;
 }) {
   const colors = useColors();
   const styles = useThemedStyles(makeStyles);
-  // The frosted pill needs a dark page behind it; in light mode it becomes the solid pill.
-  const kind = variant === "glass" && !colors.isDark ? "primary" : variant;
+  const kind = variant;
   const ink = kind === "primary" ? colors.onCta : colors.text;
+  const glassEdgeStop = colors.isDark ? colors.veil(0.1) : colors.glass;
   return (
     <PressableScale onPress={onPress} disabled={disabled} scaleTo={0.97} accessibilityLabel={label} style={style}>
       <View
@@ -342,7 +355,7 @@ export function PillButton({
       >
         {kind === "glass" ? (
           <LinearGradient
-            colors={[colors.veil(0.1), colors.glassSheen, colors.veil(0.1)]}
+            colors={[glassEdgeStop, colors.glassSheen, glassEdgeStop]}
             locations={[0, 0.5, 1]}
             start={{ x: 0, y: 0.5 }}
             end={{ x: 1, y: 0.5 }}
@@ -490,7 +503,9 @@ const makeStyles = (colors: Palette) =>
     screenKicker: { display: "none" },
     screenTitle: { fontFamily: fonts.display, ...typeScale.title1, color: colors.text, letterSpacing: -0.4 },
     screenSubtitle: { fontFamily: fonts.body, ...typeScale.subhead, color: colors.dim, marginTop: 4 },
-    wordmark: { fontFamily: fonts.display, color: colors.text, letterSpacing: -0.5 },
+    brandRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+    brandStacked: { alignItems: "center", gap: 14 },
+    wordmark: { fontFamily: fonts.brand, color: colors.text, letterSpacing: -0.6 },
     pill: {
       height: 46,
       borderRadius: radii.pill,
@@ -502,7 +517,11 @@ const makeStyles = (colors: Palette) =>
       borderWidth: StyleSheet.hairlineWidth * 2,
     },
     pillPrimary: { backgroundColor: colors.cta, borderColor: colors.cta },
-    pillGlass: { backgroundColor: colors.veil(0.06), borderColor: colors.veil(0.26), overflow: "hidden" },
+    pillGlass: {
+      backgroundColor: colors.isDark ? colors.veil(0.06) : colors.glass,
+      borderColor: colors.isDark ? colors.veil(0.26) : colors.glassEdge,
+      overflow: "hidden",
+    },
     pillQuiet: { backgroundColor: colors.glass, borderColor: colors.glassEdge },
     pillDisabled: { opacity: 0.4 },
     pillText: { fontFamily: fonts.bodySemi, ...typeScale.callout },
