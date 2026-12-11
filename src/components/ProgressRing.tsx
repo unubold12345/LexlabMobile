@@ -26,7 +26,7 @@ export function ProgressRing({
   const colors = useColors();
   const ringFrom = from ?? colors.gradAccent[0];
   const ringTo = to ?? colors.gradAccent[1];
-  const ringTrack = track ?? colors.veil(0.08);
+  const ringTrack = track ?? colors.track;
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const p = useSharedValue(0);

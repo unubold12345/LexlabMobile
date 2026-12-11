@@ -47,6 +47,12 @@ export type Palette = {
   accent: string;
   /** Text and icons on an accent fill. */
   onAccent: string;
+  /** Fill of frosted controls (pill fields, chips, round buttons): faint white in dark, milky white in light. */
+  glass: string;
+  /** Hairline edge of frosted controls. */
+  glassEdge: string;
+  /** Empty part of rings and progress bars. */
+  track: string;
   /** Ice light in the middle of the frosted "glass" pill. */
   glassSheen: string;
   /** Primary button fill (white pill in dark, ink pill in light). */
@@ -109,6 +115,9 @@ const darkColors: Palette = {
   dim: "#8A8F94", // about white 54%: 5.7:1 on card
   white: "#FFFFFF",
   accent: "#ABEEFB",
+  glass: "rgba(255,255,255,0.07)",
+  glassEdge: "rgba(255,255,255,0.16)",
+  track: "rgba(255,255,255,0.08)",
   glassSheen: "rgba(171,238,251,0.34)",
   onAccent: "#07080A",
   cta: "#FFFFFF",
@@ -142,56 +151,62 @@ const darkColors: Palette = {
   gradDanger: ["#FF8088", "#FF8088"],
 };
 
+// Light mode takes its colours from the light panels of Opal's App Store screenshots: an
+// ice-blue sky at the top (#BBEAFC there) that fades into a cool white page, near-black
+// type (#0A1116), white cards, and a deep sky blue from the same family as the accent.
 const lightColors: Palette = {
   mode: "light",
   isDark: false,
-  sceneEffects: false,
-  bg: "#F3F5F7",
+  sceneEffects: true,
+  bg: "#EEF5FA",
   bgSoft: "#FFFFFF",
-  sceneTop: "#F3F5F7",
-  sceneGlow: "rgba(243,245,247,0)",
-  dotsFill: "#F3F5F7",
+  sceneTop: "#CFEBFA", // sky light behind the top of each screen
+  sceneGlow: "rgba(255,255,255,0)",
+  dotsFill: "#EEF5FA",
   vignette: "rgba(0,0,0,0)",
   card: "#FFFFFF",
-  cardStrong: "#E6EAEE",
-  border: "#D5DADF",
-  borderSoft: "#E6EAEE",
-  text: "#0A0C0E",
-  muted: "#3D4349",
-  dim: "#5F666D",
+  cardStrong: "#E3EDF5",
+  border: "#D6E3ED",
+  borderSoft: "#E6EEF5",
+  text: "#0A1116", // 19.0:1 on white
+  muted: "#3A4650", // 9.7:1 on white
+  dim: "#5A6772", // 5.8:1 on white, 4.7:1 on the sky
   white: "#FFFFFF",
-  accent: "#0B6F86", // the ice accent darkened for 5.8:1 on white
-  glassSheen: "rgba(11,111,134,0.2)",
+  accent: "#1668A8", // 5.9:1 on white, 4.7:1 on the sky
+  glass: "rgba(255,255,255,0.74)",
+  glassEdge: "rgba(22,74,112,0.16)",
+  track: "rgba(22,104,168,0.13)",
+  glassSheen: "rgba(22,104,168,0.18)",
   onAccent: "#FFFFFF",
-  cta: "#0A0C0E",
+  cta: "#0A1116",
   onCta: "#FFFFFF",
-  indigo: "#0B6F86",
-  indigoDeep: "#0B6F86",
-  violet: "#0B6F86",
-  lilac: "#0B6F86",
-  pink: "#0B6F86",
-  emerald: "#059669",
+  indigo: "#1668A8",
+  indigoDeep: "#1668A8",
+  violet: "#1668A8",
+  lilac: "#1668A8",
+  pink: "#1668A8",
+  emerald: "#047857", // 5.5:1 on white
   emeraldDeep: "#047857",
-  rose: "#E11D48",
-  roseDeep: "#BE123C",
-  amber: "#A16207",
-  amberDeep: "#854D0E",
-  shadow: "#000000",
+  rose: "#C81E45", // 5.6:1 on white
+  roseDeep: "#A8163A",
+  amber: "#925600",
+  amberDeep: "#7A4700",
+  shadow: "#3B5568",
   sheet: "#FFFFFF",
-  scrim: "rgba(0,0,0,0.32)",
-  barTint: "rgba(255,255,255,0.72)",
+  scrim: "rgba(10,17,22,0.36)",
+  barTint: "rgba(255,255,255,0.78)",
   blurTint: "light",
   statusBarStyle: "dark",
-  veil: veilFor("10,12,14"),
+  veil: veilFor("10,17,22"),
   onBrand: veilFor("255,255,255"),
-  gradBrand: ["#0B6F86", "#0B6F86"],
-  gradAction: ["#0B6F86", "#0B6F86"],
-  gradAvatar: ["#0B6F86", "#0B6F86"],
-  gradAccent: ["#0B6F86", "#3FA9C2"],
+  gradBrand: ["#1668A8", "#1668A8"],
+  gradAction: ["#1668A8", "#1668A8"],
+  gradAvatar: ["#1668A8", "#1668A8"],
+  gradAccent: ["#6DB6E8", "#1668A8"], // the ring: sky to deep
   gradCard: ["#FFFFFF", "#FFFFFF"],
-  gradGold: ["#FFCC00", "#FF8D28"],
-  gradSuccess: ["#34C759", "#34C759"],
-  gradDanger: ["#FF383C", "#FF383C"],
+  gradGold: ["#E0A63A", "#C97F1E"],
+  gradSuccess: ["#047857", "#047857"],
+  gradDanger: ["#C81E45", "#C81E45"],
 };
 
 export const palettes: Record<ThemeMode, Palette> = { dark: darkColors, light: lightColors };

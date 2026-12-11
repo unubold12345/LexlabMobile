@@ -104,7 +104,7 @@ const makeStyles = (colors: Palette) =>
       overflow: "hidden",
       borderRadius: radii.pill,
       borderWidth: StyleSheet.hairlineWidth * 2,
-      borderColor: colors.veil(0.14),
+      borderColor: colors.glassEdge,
     },
     barTint: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.barTint },
     row: { width: "100%", flexDirection: "row", height: 56, alignItems: "center", paddingHorizontal: 5 },

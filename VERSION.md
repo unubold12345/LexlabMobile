@@ -8,11 +8,11 @@ Status labels: `PUSHED <sha>`, `LOCAL`, `UNCOMMITTED`, `MIXED`. Every completed 
 
 ## Product maturity
 
-- **Product version: 0.9.6 — release candidate, branch `design/opal`** (assessed 2026-12-11; `design/dark-2026` is 0.9.5, `main` is 0.9.4). The `design/opal` branch rebuilds the look as a copy of the Opal app chosen by the user (see `v2026.12.11.4`). Core mobile flows are feature-complete and the app is account-only, in step with the web 1.4.5 (QPay checkout with the API price, Terms, maintenance notice, exam picker at the start of every session). This branch is a full visual redesign ("Midnight"): bento layouts, the iOS type scale and Apple system colours on a black page with dark grey cards, all from published references; the light theme and the Гэрэл/Харанхуй switch stay. Still not 1.0 until the production payment flow is verified and real-device/store release QA passes. The Expo app version `1.0.0` is configuration metadata, not a product-release claim.
+- **Product version: 0.9.7 — release candidate, branch `design/opal`** (assessed 2026-12-11; `design/dark-2026` is 0.9.5, `main` is 0.9.4). The `design/opal` branch rebuilds the look as a copy of the Opal app chosen by the user (see `v2026.12.11.4`). Core mobile flows are feature-complete and the app is account-only, in step with the web 1.4.5 (QPay checkout with the API price, Terms, maintenance notice, exam picker at the start of every session). This branch is a full visual redesign ("Midnight"): bento layouts, the iOS type scale and Apple system colours on a black page with dark grey cards, all from published references; the light theme and the Гэрэл/Харанхуй switch stay. Still not 1.0 until the production payment flow is verified and real-device/store release QA passes. The Expo app version `1.0.0` is configuration metadata, not a product-release claim.
 
 ## Retrospective product-version judgment
 
-The date-based IDs below remain the implementation record. This table is a retrospective judgment of how complete the mobile app was after each batch; it is not a claim that these were tagged releases. The current product version is **0.9.6** on `design/opal` (0.9.5 on `design/dark-2026`, 0.9.4 on `main`).
+The date-based IDs below remain the implementation record. This table is a retrospective judgment of how complete the mobile app was after each batch; it is not a claim that these were tagged releases. The current product version is **0.9.7** on `design/opal` (0.9.5 on `design/dark-2026`, 0.9.4 on `main`).
 
 | Implementation | Effective product version | Judgment |
 | --- | --- | --- |
@@ -35,8 +35,19 @@ The date-based IDs below remain the implementation record. This table is a retro
 | v2026.12.11.2 | 0.9.4 | Darker, minimal dark theme from references (M3 scheme from #6366F1, HIG dark mode). |
 | v2026.12.11.3 | 0.9.5 | Full "Midnight" redesign on branch `design/dark-2026`: bento layouts, HIG type scale, Apple system colours. |
 | v2026.12.11.4 | 0.9.6 | "Opal" redesign on branch `design/opal`: a copy of the Opal app the user picked; lists instead of box grids, new Home, Inter, filled icons. |
+| v2026.12.11.5 | 0.9.7 | Opal light mode: sky-to-white page, white frosted controls, deep sky-blue accent. |
 
 ## Versions (newest first)
+
+### v2026.12.11.5 — Opal light mode colours — LOCAL (branch `design/opal`)
+
+**Date:** 2026-12-11 · **Product version after:** 0.9.7 (this branch only)
+
+- Why: the user approved the Opal dark mode and asked for the light mode colours to be polished. Before this, light was a flat grey page with a teal accent and grey controls.
+- Reference: the light panels of Opal's App Store screenshots (sky `#BBEAFC` to `#9CC3EA`, type `#0A1116`), sampled in a canvas.
+- Tokens (`src/lib/theme.tsx`, light only): page `#EEF5FA` with a `#CFEBFA` sky light from the top (`sceneEffects` on), white cards with a cool hairline, text `#0A1116` / `#3A4650` / `#5A6772`, accent `#1668A8`, ring `#6DB6E8` to `#1668A8`, darker green/red/amber for 4.5:1 on white. New tokens in both themes: `glass`, `glassEdge`, `track`.
+- Frosted controls (login fields, chips, quiet pill, Home stepper and chip, avatars, tab bar edge) and ring/bar tracks now use the new tokens instead of `veil()`, so they are milky white in light. In dark the same tokens are within 0.03 alpha of the old values.
+- Verified: `npx tsc --noEmit` clean. Expo web dev server at 390x844 in light: login, exam picker, Home, Practice, Profile, exam setup, quiz (idle and selected answer). Dark Home rechecked and unchanged. Not checked in light: result, drill, custom, browse, plan, saved, mistakes, upgrade, tablet widths.
 
 ### v2026.12.11.4 — "Opal" redesign on branch `design/opal` — LOCAL (branch `design/opal`, cut from `design/dark-2026`; `main` unchanged)
 

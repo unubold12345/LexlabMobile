@@ -170,7 +170,7 @@ export function ProgressBar({
   const styles = useThemedStyles(makeStyles);
   const fillFrom = from ?? colors.gradAccent[0];
   const fillTo = to ?? colors.gradAccent[1];
-  const trackColor = track ?? colors.veil(0.08);
+  const trackColor = track ?? colors.track;
   const p = useSharedValue(0);
   useEffect(() => {
     p.value = withTiming(Math.max(0, Math.min(1, progress)), {
@@ -457,9 +457,9 @@ const makeStyles = (colors: Palette) =>
       paddingHorizontal: 13,
       paddingVertical: 8,
       borderRadius: radii.pill,
-      backgroundColor: colors.veil(0.06),
+      backgroundColor: colors.glass,
       borderWidth: StyleSheet.hairlineWidth * 2,
-      borderColor: colors.border,
+      borderColor: colors.glassEdge,
     },
     chipActive: {
       flexDirection: "row",
@@ -503,7 +503,7 @@ const makeStyles = (colors: Palette) =>
     },
     pillPrimary: { backgroundColor: colors.cta, borderColor: colors.cta },
     pillGlass: { backgroundColor: colors.veil(0.06), borderColor: colors.veil(0.26), overflow: "hidden" },
-    pillQuiet: { backgroundColor: colors.veil(0.08), borderColor: colors.veil(0.16) },
+    pillQuiet: { backgroundColor: colors.glass, borderColor: colors.glassEdge },
     pillDisabled: { opacity: 0.4 },
     pillText: { fontFamily: fonts.bodySemi, ...typeScale.callout },
     rowLine: { height: StyleSheet.hairlineWidth * 2, backgroundColor: colors.borderSoft, marginLeft: 16 },

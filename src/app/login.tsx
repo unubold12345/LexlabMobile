@@ -195,12 +195,12 @@ const makeStyles = (colors: Palette) =>
       gap: 10,
       paddingHorizontal: 18,
       borderRadius: radii.pill,
-      backgroundColor: colors.veil(0.06),
+      backgroundColor: colors.glass,
       borderWidth: StyleSheet.hairlineWidth * 2,
-      borderColor: colors.border,
+      borderColor: colors.glassEdge,
     },
     fieldGap: { marginTop: 10 },
-    fieldFocused: { borderColor: colors.accent, backgroundColor: colors.veil(0.09) },
+    fieldFocused: { borderColor: colors.accent },
     // The field edge above already shows focus, so drop the browser's second focus ring on web.
     input: {
       flex: 1,

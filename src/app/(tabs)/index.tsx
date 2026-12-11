@@ -131,7 +131,7 @@ export default function Home() {
               );
             })}
           </Svg>
-          <ProgressRing size={RING} stroke={13} progress={coverage} track={colors.veil(0.07)}>
+          <ProgressRing size={RING} stroke={13} progress={coverage}>
             <Text style={styles.dialValue}>{Math.round(coverage * 100)}%</Text>
             <Label>Үзсэн</Label>
           </ProgressRing>
@@ -257,9 +257,9 @@ const makeStyles = (colors: Palette) =>
       borderRadius: 15,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: colors.veil(0.1),
+      backgroundColor: colors.glass,
       borderWidth: StyleSheet.hairlineWidth * 2,
-      borderColor: colors.veil(0.18),
+      borderColor: colors.glassEdge,
     },
     avatarText: { fontFamily: fonts.bodySemi, ...typeScale.footnote, color: colors.text },
 
@@ -280,9 +280,9 @@ const makeStyles = (colors: Palette) =>
       borderRadius: 17,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: colors.veil(0.07),
+      backgroundColor: colors.glass,
       borderWidth: StyleSheet.hairlineWidth * 2,
-      borderColor: colors.veil(0.16),
+      borderColor: colors.glassEdge,
     },
     stepButtonOff: { opacity: 0.35 },
     stepSign: { fontFamily: fonts.body, fontSize: 18, lineHeight: 22, color: colors.text },
@@ -293,9 +293,9 @@ const makeStyles = (colors: Palette) =>
       alignItems: "center",
       justifyContent: "center",
       paddingHorizontal: 20,
-      backgroundColor: colors.veil(0.05),
+      backgroundColor: colors.glass,
       borderWidth: StyleSheet.hairlineWidth * 2,
-      borderColor: colors.veil(0.14),
+      borderColor: colors.glassEdge,
     },
     stepValueText: { fontFamily: fonts.bodyMedium, ...typeScale.title3, color: colors.text },
     start: { marginTop: 12, width: "100%", maxWidth: 300, alignSelf: "center" },
@@ -307,9 +307,9 @@ const makeStyles = (colors: Palette) =>
       height: 32,
       paddingHorizontal: 13,
       borderRadius: radii.pill,
-      backgroundColor: colors.veil(0.05),
+      backgroundColor: colors.glass,
       borderWidth: StyleSheet.hairlineWidth * 2,
-      borderColor: colors.veil(0.14),
+      borderColor: colors.glassEdge,
     },
     modeText: { fontFamily: fonts.bodyMedium, ...typeScale.footnote, color: colors.text },
     modeValue: { fontFamily: fonts.bodyMedium, ...typeScale.footnote, color: colors.dim },
