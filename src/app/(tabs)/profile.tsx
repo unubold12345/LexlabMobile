@@ -144,18 +144,10 @@ export default function Profile() {
         <ListCard>
           <ListRow
             icon={hasFull ? "shield" : "lock"}
-            iconTint={hasFull ? colors.emerald : colors.accent}
             title={hasFull ? "Бүтэн эрх" : "Эрх авах"}
             value={hasFull ? "Нээлттэй" : price}
             valueTint={hasFull ? colors.emerald : colors.accent}
             onPress={() => router.push("/upgrade")}
-          />
-          <ListRow
-            icon="refresh"
-            iconTint={colors.dim}
-            title={progress.serverSyncing ? "Шинэчилж байна" : "Синхрон хийх"}
-            onPress={progress.serverSyncing ? undefined : () => void progress.syncServer()}
-            chevron={false}
           />
         </ListCard>
       </Reveal>
@@ -184,7 +176,6 @@ export default function Profile() {
             <ListRow
               key={a.title}
               icon={a.unlocked ? a.icon : "lock"}
-              iconTint={a.unlocked ? colors.accent : colors.dim}
               title={a.title}
               value={a.desc}
               valueTint={colors.dim}
@@ -218,7 +209,6 @@ export default function Profile() {
         <PressableScale onPress={reset} scaleTo={0.97} style={styles.dangerWrap} accessibilityLabel="Локал явцыг устгах">
           <Text style={styles.dangerText}>Локал явцыг устгах</Text>
         </PressableScale>
-        <Text style={styles.footerText}>Сургалтын зориулалттай. Албан ёсны шалгалтын төлөөлөгч биш.</Text>
       </Reveal>
 
       <ConfirmDialog
@@ -364,7 +354,6 @@ const makeStyles = (colors: Palette) =>
     logout: { marginTop: 26, alignSelf: "center", minWidth: 160 },
     dangerWrap: { alignSelf: "center", marginTop: 16 },
     dangerText: { fontFamily: fonts.bodyMedium, ...typeScale.footnote, color: colors.rose },
-    footerText: { fontFamily: fonts.body, ...typeScale.caption1, color: colors.dim, textAlign: "center", marginTop: 22 },
     settingRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 14, minHeight: 60 },
     settingBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.veil(0.18) },
     settingIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.cardStrong, alignItems: "center", justifyContent: "center" },

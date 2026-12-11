@@ -7,7 +7,7 @@ import { useColors } from "@/lib/theme";
 // works in Expo Go).
 const GLYPHS = {
   home: "home-outline",
-  grid: "albums-outline",
+  grid: "grid-outline",
   target: "disc-outline",
   user: "person-outline",
   search: "search-outline",
@@ -18,6 +18,7 @@ const GLYPHS = {
   x: "close",
   chevronRight: "chevron-forward",
   chevronLeft: "chevron-back",
+  chevronDown: "chevron-down",
   close: "close",
   bookmark: "bookmark-outline",
   settings: "settings-outline",

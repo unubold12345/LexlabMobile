@@ -1,9 +1,9 @@
 import React from "react";
-import { StyleSheet, Text } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Screen } from "@/components/Screen";
 import { IconName } from "@/components/Icon";
-import { ListCard, ListRow, Reveal, ScreenTitle } from "@/components/ui";
+import { ListCard, ListRow, Reveal } from "@/components/ui";
 import { useBank } from "@/lib/bank";
 import { fonts, typeScale, useColors, useThemedStyles, type Palette } from "@/lib/theme";
 
@@ -28,7 +28,8 @@ export default function Subjects() {
   const bank = useBank();
   return (
     <Screen>
-      <ScreenTitle title="Сэдэв" />
+      {/* No title; its space stays so the list sits where it did. */}
+      <View style={styles.titleSpace} />
       <Reveal delay={60} style={styles.first}>
         <ListCard>
           {MODES.map((mode) => (
@@ -65,6 +66,7 @@ export default function Subjects() {
 
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
+    titleSpace: { height: typeScale.title1.lineHeight },
     first: { marginTop: 18 },
     heading: { fontFamily: fonts.bodyMedium, ...typeScale.subhead, color: colors.dim, marginTop: 26, marginBottom: 10, paddingLeft: 4 },
   });

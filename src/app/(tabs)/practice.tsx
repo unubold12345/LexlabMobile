@@ -2,8 +2,8 @@ import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Screen } from "@/components/Screen";
-import { Icon, IconName } from "@/components/Icon";
-import { ListCard, ListRow, PillButton, PressableScale, Reveal, ScreenTitle } from "@/components/ui";
+import { IconName } from "@/components/Icon";
+import { ListCard, ListRow, PillButton, Reveal } from "@/components/ui";
 import { useBank } from "@/lib/bank";
 import { useProgress } from "@/lib/progress";
 import { fonts, typeScale, useColors, useThemedStyles, type Palette } from "@/lib/theme";
@@ -30,21 +30,11 @@ export default function Practice() {
   const bank = useBank();
   const progress = useProgress();
   const wrongCount = Object.keys(progress.wrong).length;
-  const state = bank.maintenance ? "Шинэчлэлт" : bank.lastError ? "Сан алдаатай" : bank.live ? "Онлайн" : "Локал";
-  const stateTint = bank.lastError ? colors.rose : bank.live ? colors.emerald : colors.amber;
 
   return (
     <Screen>
-      <View style={styles.titleRow}>
-        <ScreenTitle title="Дасгал" />
-        <PressableScale onPress={() => void bank.refresh()} scaleTo={0.94} accessibilityLabel="Асуултын санг шинэчлэх">
-          <View style={styles.sync}>
-            <View style={[styles.syncDot, { backgroundColor: stateTint }]} />
-            <Text style={styles.syncText}>{state}</Text>
-            <Icon name="refresh" size={12} color={colors.dim} />
-          </View>
-        </PressableScale>
-      </View>
+      {/* No title and no sync state here; the space they took stays so the number sits where it did. */}
+      <View style={styles.titleSpace} />
 
       <Reveal delay={60}>
         <Text style={styles.count}>{bank.total.toLocaleString()}</Text>
@@ -79,10 +69,7 @@ export default function Practice() {
 
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
-    titleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-    sync: { flexDirection: "row", alignItems: "center", gap: 6 },
-    syncDot: { width: 6, height: 6, borderRadius: 3 },
-    syncText: { fontFamily: fonts.bodyMedium, ...typeScale.footnote, color: colors.muted },
+    titleSpace: { height: typeScale.title1.lineHeight },
     count: {
       fontFamily: fonts.bodyMedium,
       fontSize: 36,

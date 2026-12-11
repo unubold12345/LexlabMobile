@@ -97,14 +97,6 @@ export default function Drill() {
             <Text style={styles.metaValue}>{totalAnswered.toLocaleString()}</Text>
             <Text style={styles.metaLabel}>үзсэн</Text>
           </View>
-          <View style={{ flex: 1 }} />
-          <PressableScale onPress={() => bank.refresh()} scaleTo={0.94}>
-            <View style={styles.sync}>
-              <View style={[styles.syncDot, { backgroundColor: bank.live ? colors.emerald : colors.amber }]} />
-              <Text style={styles.syncText}>{bank.syncing ? "Шинэчилж байна" : bank.live ? "Онлайн сан" : "Локал сан"}</Text>
-              <Icon name="refresh" size={13} color={colors.dim} />
-            </View>
-          </PressableScale>
         </View>
       </Reveal>
 
@@ -193,13 +185,6 @@ export default function Drill() {
         ) : null}
       </View>
 
-      <Reveal delay={220}>
-        <View style={styles.footer}>
-          <Icon name="shield" size={14} color={colors.dim} />
-          <Text style={styles.footerText}>Асуултын сан Lexlab серверээс автоматаар шинэчлэгдэнэ.</Text>
-        </View>
-      </Reveal>
-
       <QuizSetupSheet
         visible={setup !== null}
         main={setup?.main ?? "all"}
@@ -273,9 +258,6 @@ const makeStyles = (colors: Palette) =>
     metaValue: { fontFamily: fonts.display, fontSize: 14, color: colors.text },
     metaLabel: { fontFamily: fonts.body, fontSize: 11, color: colors.dim },
     metaDivider: { width: 1, height: 24, backgroundColor: colors.borderSoft },
-    sync: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, paddingVertical: 7, borderRadius: radii.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderSoft },
-    syncDot: { width: 5, height: 5, borderRadius: 3 },
-    syncText: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.muted },
     chips: { gap: 8, paddingTop: 18, paddingRight: 20, paddingBottom: 2 },
     mainHead: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, paddingBottom: 10 },
     mainIcon: { width: 42, height: 42, borderRadius: 14, borderWidth: 1, alignItems: "center", justifyContent: "center" },
@@ -291,6 +273,4 @@ const makeStyles = (colors: Palette) =>
     subMeta: { fontFamily: fonts.body, fontSize: 11, color: colors.dim, marginTop: 3 },
     subStart: { width: 30, height: 30, borderRadius: 10, borderWidth: 1, alignItems: "center", justifyContent: "center" },
     emptyText: { fontFamily: fonts.body, fontSize: 13, color: colors.muted, textAlign: "center" },
-    footer: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 22, opacity: 0.75 },
-    footerText: { flex: 1, fontFamily: fonts.body, fontSize: 11, color: colors.dim, lineHeight: 16 },
   });

@@ -489,9 +489,15 @@ export default function Quiz() {
           </View>
         </PressableScale>
         <View style={styles.counterWrap}>
-          <Text style={styles.counter}>
-            {index + 1} <Text style={styles.counterMuted}>/ {questions.length}</Text>
-          </Text>
+          <PressableScale onPress={() => setNavOpen(true)} scaleTo={0.95} accessibilityLabel="Бүх сорилгыг харах">
+            <View style={styles.counterPill}>
+              <Icon name="grid" size={14} color={colors.accent} />
+              <Text style={styles.counter}>
+                {index + 1} <Text style={styles.counterMuted}>/ {questions.length}</Text>
+              </Text>
+              <Icon name="chevronDown" size={13} color={colors.muted} />
+            </View>
+          </PressableScale>
           <Text numberOfLines={1} style={styles.counterTag}>{boot.tag}</Text>
         </View>
         <View style={[styles.timerPill, timerDanger && styles.timerDanger]}>
@@ -504,11 +510,6 @@ export default function Quiz() {
         <View style={{ flex: 1 }}>
           <ProgressBar progress={(index + 1) / questions.length} height={4} />
         </View>
-        <PressableScale onPress={() => setNavOpen(true)} scaleTo={0.9} accessibilityLabel="Сорилгуудын жагсаалт">
-          <View style={styles.smallBtn}>
-            <Icon name="grid" size={14} color={colors.muted} />
-          </View>
-        </PressableScale>
         <PressableScale onPress={() => setPaused(true)} scaleTo={0.9} accessibilityLabel="Түр зогсоох">
           <View style={styles.smallBtn}>
             <View style={styles.pauseIcon}>
@@ -522,12 +523,14 @@ export default function Quiz() {
       <ScrollView
         ref={scrollRef}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.scroll, { paddingHorizontal: gutter, paddingBottom: insets.bottom + 152 }]}
+        contentContainerStyle={[styles.scroll, { paddingHorizontal: gutter, paddingBottom: insets.bottom + 176 }]}
       >
         <View style={[styles.readingColumn, { maxWidth: readingMaxWidth }]}>
         <Animated.View key={current.id} entering={FadeInDown.duration(260)}>
           <View style={styles.metaRow}>
-            <Tag text={`Асуулт ${index + 1}`} />
+            <View>
+              <Tag text={`Асуулт ${index + 1}`} />
+            </View>
             <Text numberOfLines={1} style={styles.category}>{current.subCategory}</Text>
             <View style={{ flex: 1 }} />
             <PressableScale onPress={() => progress.toggleBookmark(current.id)} scaleTo={0.9}>
@@ -584,13 +587,6 @@ export default function Quiz() {
                 </View>
               ) : null}
             </View>
-          ) : boot.mode === "exam" ? (
-            <View style={styles.examHint}>
-              <Icon name="clock" size={13} color={colors.dim} />
-              <Text style={styles.examHintText}>
-                Хариултаа сонгоод дараах сорилго руу шилжинэ. Хариултыг шалгах боломжгүй.
-              </Text>
-            </View>
           ) : null}
         </Animated.View>
         </View>
@@ -635,8 +631,10 @@ export default function Quiz() {
           </PressableScale>
         </View>
         {boot.mode === "practice" && !isChecked ? (
-          <PressableScale onPress={advance} scaleTo={0.95}>
-            <Text style={styles.skipLink}>Алгасах</Text>
+          <PressableScale onPress={advance} scaleTo={0.98} accessibilityLabel="Алгасах">
+            <View style={styles.skipBtn}>
+              <Text style={styles.skipText}>Алгасах</Text>
+            </View>
           </PressableScale>
         ) : null}
         </View>
@@ -719,10 +717,21 @@ const makeStyles = (colors: Palette) =>
     emptyBtnText: { fontFamily: fonts.bodyBold, ...typeScale.callout, color: colors.text },
     top: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 20, paddingBottom: 10 },
     topBtn: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: colors.card },
-    counterWrap: { flex: 1, minWidth: 0 },
+    counterWrap: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 10 },
+    counterPill: {
+      height: 40,
+      paddingHorizontal: 12,
+      borderRadius: radii.pill,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 7,
+      backgroundColor: colors.card,
+      borderWidth: StyleSheet.hairlineWidth * 2,
+      borderColor: colors.glassEdge,
+    },
     counter: { fontFamily: fonts.display, ...typeScale.headline, color: colors.text },
     counterMuted: { fontFamily: fonts.bodyMedium, ...typeScale.footnote, color: colors.muted },
-    counterTag: { fontFamily: fonts.body, ...typeScale.caption1, color: colors.muted, marginTop: 1 },
+    counterTag: { flex: 1, fontFamily: fonts.body, ...typeScale.caption1, color: colors.muted },
     timerPill: { height: 36, paddingHorizontal: 12, borderRadius: radii.pill, flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: colors.card },
     timerDanger: { backgroundColor: `${colors.rose}26` },
     timerText: { fontFamily: fonts.bodyBold, ...typeScale.footnote, color: colors.text, fontVariant: ["tabular-nums"] },
@@ -748,9 +757,7 @@ const makeStyles = (colors: Palette) =>
     explanation: { fontFamily: fonts.body, fontSize: typeScale.subhead.fontSize, lineHeight: 22, color: colors.muted, marginTop: 12 },
     lawRef: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 12 },
     lawRefText: { flex: 1, fontFamily: fonts.body, ...typeScale.footnote, color: colors.muted },
-    examHint: { flexDirection: "row", alignItems: "flex-start", gap: 8, marginTop: 16, padding: 14, borderRadius: radii.md, backgroundColor: colors.card },
-    examHintText: { flex: 1, fontFamily: fonts.body, ...typeScale.footnote, color: colors.muted },
-    bottomFade: { position: "absolute", left: 0, right: 0, bottom: 0, height: 130 },
+    bottomFade: { position: "absolute", left: 0, right: 0, bottom: 0, height: 160 },
     bottom: { position: "absolute", left: 0, right: 0, bottom: 0, alignItems: "center", paddingTop: 8 },
     bottomInner: { width: "100%", alignSelf: "center" },
     bottomRow: { flexDirection: "row", alignItems: "center", gap: 10 },
@@ -758,7 +765,17 @@ const makeStyles = (colors: Palette) =>
     prevText: { fontFamily: fonts.bodyBold, ...typeScale.subhead, color: colors.text },
     primary: { height: 56, borderRadius: radii.pill, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, overflow: "hidden" },
     primaryText: { fontFamily: fonts.bodyExtra, ...typeScale.headline, color: colors.white },
-    skipLink: { fontFamily: fonts.bodySemi, ...typeScale.footnote, color: colors.muted, textAlign: "center", marginTop: 10 },
+    skipBtn: {
+      height: 48,
+      borderRadius: radii.pill,
+      alignItems: "center",
+      justifyContent: "center",
+      marginTop: 8,
+      backgroundColor: colors.card,
+      borderWidth: StyleSheet.hairlineWidth * 2,
+      borderColor: colors.glassEdge,
+    },
+    skipText: { fontFamily: fonts.bodyBold, ...typeScale.subhead, color: colors.text },
     pauseOverlay: {
       position: "absolute",
       top: 0,

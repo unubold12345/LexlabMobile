@@ -277,16 +277,6 @@ export function Tag({ text, tint }: { text: string; tint?: string }) {
   );
 }
 
-export function ScreenTitle({ title, subtitle }: { title: string; subtitle?: string }) {
-  const styles = useThemedStyles(makeStyles);
-  return (
-    <Reveal>
-      <Text style={styles.screenTitle}>{title}</Text>
-      {subtitle ? <Text style={styles.screenSubtitle}>{subtitle}</Text> : null}
-    </Reveal>
-  );
-}
-
 export function EmptyNote({ text }: { text: string }) {
   const colors = useColors();
   const styles = useThemedStyles(makeStyles);
@@ -388,7 +378,6 @@ export function ListCard({ children, style }: { children: React.ReactNode; style
 
 export function ListRow({
   icon,
-  iconTint,
   title,
   subtitle,
   value,
@@ -398,7 +387,6 @@ export function ListRow({
   children,
 }: {
   icon?: IconName;
-  iconTint?: string;
   title: string;
   subtitle?: string;
   value?: string;
@@ -411,7 +399,7 @@ export function ListRow({
   const styles = useThemedStyles(makeStyles);
   const body = (
     <View style={styles.listRow}>
-      {icon ? <Icon name={icon} size={16} color={iconTint ?? colors.accent} /> : null}
+      {icon ? <Icon name={icon} size={16} color={colors.muted} /> : null}
       <View style={styles.listRowBody}>
         <Text numberOfLines={2} style={styles.listRowTitle}>
           {title}
@@ -501,8 +489,6 @@ const makeStyles = (colors: Palette) =>
     tag: { alignSelf: "flex-start", borderRadius: radii.pill, paddingHorizontal: 8, paddingVertical: 4 },
     tagText: { fontFamily: fonts.bodySemi, ...typeScale.caption2, letterSpacing: 0.5, textTransform: "uppercase" },
     screenKicker: { display: "none" },
-    screenTitle: { fontFamily: fonts.display, ...typeScale.title1, color: colors.text, letterSpacing: -0.4 },
-    screenSubtitle: { fontFamily: fonts.body, ...typeScale.subhead, color: colors.dim, marginTop: 4 },
     brandRow: { flexDirection: "row", alignItems: "center", gap: 8 },
     brandStacked: { alignItems: "center", gap: 14 },
     wordmark: { fontFamily: fonts.brand, color: colors.text, letterSpacing: -0.6 },

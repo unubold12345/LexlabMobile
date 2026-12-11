@@ -68,13 +68,21 @@ async function fetchQuestions(url: string, token: string | null, timeoutMs: numb
   }
 }
 
-function sortMains(a: string, b: string): number {
-  const na = parseInt(a, 10);
-  const nb = parseInt(b, 10);
-  if (!Number.isNaN(na) && !Number.isNaN(nb) && na !== nb) return na - nb;
-  if (!Number.isNaN(na) && Number.isNaN(nb)) return -1;
-  if (Number.isNaN(na) && !Number.isNaN(nb)) return 1;
-  return a.localeCompare(b);
+// Orders names by their leading number, part by part, so "1.2" comes before "1.10" and
+// "2." before "10.". Names without a number go last, in alphabetical order.
+export function compareNumbered(a: string, b: string): number {
+  const pa = a.match(/^\s*(\d+(?:\.\d+)*)/)?.[1].split(".").map(Number);
+  const pb = b.match(/^\s*(\d+(?:\.\d+)*)/)?.[1].split(".").map(Number);
+  if (pa && !pb) return -1;
+  if (!pa && pb) return 1;
+  if (pa && pb) {
+    const len = Math.max(pa.length, pb.length);
+    for (let i = 0; i < len; i++) {
+      const diff = (pa[i] ?? -1) - (pb[i] ?? -1);
+      if (diff !== 0) return diff;
+    }
+  }
+  return a.localeCompare(b, "mn");
 }
 
 type BankValue = {
@@ -211,10 +219,10 @@ export function BankProvider({ children }: { children: React.ReactNode }) {
         total: [...subs.values()].reduce((a, b) => a + b, 0),
         subs: [...subs.entries()]
           .map(([subName, count]) => ({ name: subName, count }))
-          .sort((a, b) => a.name.localeCompare(b.name, "mn")),
+          .sort((a, b) => compareNumbered(a.name, b.name)),
       }))
       .sort((a, b) => {
-        const byName = sortMains(a.name, b.name);
+        const byName = compareNumbered(a.name, b.name);
         return byName !== 0 ? byName : b.total - a.total;
       });
   }, [questions]);

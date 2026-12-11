@@ -8,11 +8,11 @@ Status labels: `PUSHED <sha>`, `LOCAL`, `UNCOMMITTED`, `MIXED`. Every completed 
 
 ## Product maturity
 
-- **Product version: 0.9.8 — release candidate, branch `design/opal`** (assessed 2026-12-11; `design/dark-2026` is 0.9.5, `main` is 0.9.4). The `design/opal` branch rebuilds the look as a copy of the Opal app chosen by the user (see `v2026.12.11.4`). Core mobile flows are feature-complete and the app is account-only, in step with the web 1.4.5 (QPay checkout with the API price, Terms, maintenance notice, exam picker at the start of every session). This branch is a full visual redesign ("Midnight"): bento layouts, the iOS type scale and Apple system colours on a black page with dark grey cards, all from published references; the light theme and the Гэрэл/Харанхуй switch stay. Still not 1.0 until the production payment flow is verified and real-device/store release QA passes. The Expo app version `1.0.0` is configuration metadata, not a product-release claim.
+- **Product version: 0.9.9 — release candidate, branch `design/opal`** (assessed 2026-12-11; `design/dark-2026` is 0.9.5, `main` is 0.9.4). The `design/opal` branch rebuilds the look as a copy of the Opal app chosen by the user (see `v2026.12.11.4`). Core mobile flows are feature-complete and the app is account-only, in step with the web 1.4.5 (QPay checkout with the API price, Terms, maintenance notice, exam picker at the start of every session). This branch is a full visual redesign ("Midnight"): bento layouts, the iOS type scale and Apple system colours on a black page with dark grey cards, all from published references; the light theme and the Гэрэл/Харанхуй switch stay. Still not 1.0 until the production payment flow is verified and real-device/store release QA passes. The Expo app version `1.0.0` is configuration metadata, not a product-release claim.
 
 ## Retrospective product-version judgment
 
-The date-based IDs below remain the implementation record. This table is a retrospective judgment of how complete the mobile app was after each batch; it is not a claim that these were tagged releases. The current product version is **0.9.8** on `design/opal` (0.9.5 on `design/dark-2026`, 0.9.4 on `main`).
+The date-based IDs below remain the implementation record. This table is a retrospective judgment of how complete the mobile app was after each batch; it is not a claim that these were tagged releases. The current product version is **0.9.9** on `design/opal` (0.9.5 on `design/dark-2026`, 0.9.4 on `main`).
 
 | Implementation | Effective product version | Judgment |
 | --- | --- | --- |
@@ -37,8 +37,21 @@ The date-based IDs below remain the implementation record. This table is a retro
 | v2026.12.11.4 | 0.9.6 | "Opal" redesign on branch `design/opal`: a copy of the Opal app the user picked; lists instead of box grids, new Home, Inter, filled icons. |
 | v2026.12.11.5 | 0.9.7 | Opal light mode: sky-to-white page, white frosted controls, deep sky-blue accent. |
 | v2026.12.11.6 | 0.9.8 | Outline icons, original logo with a heavier name, light theme rebuilt as the inverse of dark. |
+| v2026.12.11.7 | 0.9.9 | Neutral list icons, no tab titles or sync info, quiz grid pill, bigger skip button, number-order lists. |
 
 ## Versions (newest first)
+
+### v2026.12.11.7 — Cleanup from user screenshots — LOCAL (branch `design/opal`)
+
+**Date:** 2026-12-11 · **Product version after:** 0.9.9 (this branch only)
+
+- Why: the user sent six screenshots and four numbered problems.
+- List icons: `ListRow` lost its `iconTint` prop; every row icon is `colors.muted` (Home "Давтах", Profile, Subjects, Practice).
+- Removed: the "Сэдэв" and "Дасгал" tab titles (a spacer of the same height stays), the sync chip on Practice and on the drill screen, the "Синхрон хийх" row and the disclaimer footer on Profile, the server-update note on the drill screen, and the exam-mode hint under the answers in the quiz. `ScreenTitle` was deleted from `ui.tsx` (no users left). Progress still syncs by itself on sign-in (`src/lib/progress.tsx`), and Home still shows a retry line when the question bank fails to load.
+- Quiz (`src/app/quiz.tsx`): the question counter is now a bordered pill with a grid icon and a down arrow that opens the question grid; the old unlabelled round button is gone. "Алгасах" in practice mode is a 48 px pill instead of a text link. The "Асуулт N" tag is centred on the same line as the category name (the tag's own `alignSelf` had pinned it to the top of the row).
+- Order: `compareNumbered` in `src/lib/bank.tsx` sorts main and sub categories by their leading numbers part by part, so 1.2 comes before 1.10.
+- Icons: `grid` maps to the grid glyph; new `chevronDown`.
+- Verified: `npx tsc --noEmit` clean. Expo web dev server at 390x844, dark: Home, Subjects, Practice, Profile, drill list order (1.1 to 1.46 read from the page), practice quiz with the grid opened from the pill. Not checked: exam-mode quiz after the hint removal, light mode for these changes, a native build.
 
 ### v2026.12.11.6 — Outline icons, original logo, light theme again — LOCAL (branch `design/opal`)
 

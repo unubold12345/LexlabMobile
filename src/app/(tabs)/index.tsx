@@ -215,7 +215,6 @@ export default function Home() {
         <ListCard>
           <ListRow
             icon="refresh"
-            iconTint={colors.rose}
             title="Алдсан"
             value={String(wrongCount)}
             valueTint={colors.muted}
@@ -231,7 +230,6 @@ export default function Home() {
           {last ? (
             <ListRow
               icon="trending"
-              iconTint={colors.emerald}
               title="Сүүлийн дасгал"
               value={`${last.correct}/${last.total}`}
               valueTint={colors.muted}
